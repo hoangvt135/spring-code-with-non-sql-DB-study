@@ -31,7 +31,7 @@
 
             <label>Ảnh sản phẩm</label>
             <!-- Ảnh hiện tại (sản phẩm mới / chưa có ảnh → ảnh mặc định) -->
-            <img class="preview" th:src="@{${@productService.imageUrl(product)}}" alt="Ảnh hiện tại">
+            <img class="preview" th:src="@{${imageUrl}}" alt="Ảnh hiện tại">
             <input class="form_controll" type="file" name="imageFile" accept=".jpg,.jpeg,.png,.gif,.webp">
             <small class="muted">Bỏ trống = giữ ảnh hiện tại. Nhận jpg, png, gif, webp, tối đa 5MB.</small>
             

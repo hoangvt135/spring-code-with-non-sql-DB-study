@@ -123,4 +123,12 @@ public class ProductService {
         }
         return result;
     }
+
+        public Map<Long, String> imageUrls(List<Product> products) {
+        Map<Long, String> urls = new HashMap<>();
+        for (Product p : products) {
+            urls.put(p.getId(), imageUrl(p));
+        }
+        return urls;
+    }
 }

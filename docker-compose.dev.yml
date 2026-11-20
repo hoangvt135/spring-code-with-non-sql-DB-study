@@ -67,7 +67,7 @@ services:
       retries: 10
   # ----- App chạy bằng Gradle (hot reload) -----
   app-dev:
-    image: gradle:8.11-jdk21
+    image: gradle:9.8.2-jdk25
     container_name: demo-app-dev
     # Chạy dưới user 1000:1000 để file build/ tạo ra thuộc quyền bạn, không phải root
     user: "1000:1000"

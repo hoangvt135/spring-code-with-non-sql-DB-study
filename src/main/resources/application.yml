@@ -19,13 +19,9 @@ spring:
     properties:
       hibernate:
         format_sql: true
-        dialect: org.hibernate.dialect.MySQLDialect
+  mongodb:
+    uri: mongodb://${MONGO_USERNAME:demo_user}:${MONGO_PASSWORD:demo_pass}@${MONGO_HOST:localhost}:${MONGO_PORT:27017}/${MONGO_DB:demo_mongo}?authSource=admin
   data:
-    mongodb:
-      # mongodb://user:pass@host:port/tên_database?authSource=admin
-      # authSource=admin: user root do MONGO_INITDB_ROOT_* tạo ra nằm trong database "admin",
-      # không nằm trong demo_mongo → thiếu tham số này là báo "Authentication failed"
-      uri: mongodb://${MONGO_USERNAME:demo_user}:${MONGO_PASSWORD:demo_pass}@${MONGO_HOST:localhost}:${MONGO_PORT:27017}/${MONGO_DB:demo_mongo}?authSource=admin
     redis:
       host: ${REDIS_HOST:localhost}
       port: ${REDIS_PORT:6379}
@@ -36,11 +32,11 @@ spring:
     multipart:
       max-file-size: 5MB
       max-request-size: 6MB
-
+  web:
+    error:
+      include-message: always
 server:
   port: 8080
-  error:
-    include-message: always
 
 # Ghi log ra file (ngoài việc vẫn in ra console như cũ).
 logging:

@@ -10,7 +10,7 @@
         <p><a th:href="@{/products}">← Danh sách sản phẩm</a></p>
 
         <div class="detail">
-            <img class="preview" th:src="@{${@productService.imageUrl(product)}}" th:alt="${product.name}">
+            <img class="preview" th:src="@{${imageUrl}}" th:alt="${product.name}">
             <div>
                 <h1 th:text="${product.name}">Tên sản phẩm</h1>
                 <p class="price"
@@ -31,7 +31,7 @@
             <h2>Bạn vừa xem</h2>
             <div class="recent">
                 <a th:each="r : ${recent}" th:href="@{/products/{id}(id=${r.id})}">
-                    <img class="thumb" th:src="@{${@productService.imageUrl(r)}}" th:alt="${r.name}" loading="lazy">
+                    <img class="thumb" th:src="@{${imageUrls[r.id]}}" th:alt="${r.name}" loading="lazy">
                     <span th:text="${r.name}">Tên</span>
                 </a>
             </div>

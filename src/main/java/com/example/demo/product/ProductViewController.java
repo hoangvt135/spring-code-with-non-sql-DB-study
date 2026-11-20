@@ -27,9 +27,11 @@ public class ProductViewController {
 
     @GetMapping
     public String list(Model model) {
-        model.addAttribute("products", productService.findAll());
-        model.addAttribute("views", productStatsService.allViews());       // Map: id → lượt xem
-        model.addAttribute("topProducts", productService.topViewed());     // số lượng: app.stats.top-limit
+        List<Product> products = productService.findAll();
+        model.addAttribute("products", products);
+        model.addAttribute("imageUrls", productService.imageUrls(products));
+        model.addAttribute("views", productStatsService.allViews());
+        model.addAttribute("topProducts", productService.topViewed());
         return "products/list";
     }
 
@@ -47,21 +49,27 @@ public class ProductViewController {
         recent.removeIf(p -> p.getId() == product.getId());
 
         model.addAttribute("product", product);
+        model.addAttribute("imageUrl", productService.imageUrl(product));
         model.addAttribute("views", views);
         model.addAttribute("recent", recent);
+        model.addAttribute("imageUrls", productService.imageUrls(recent));
         return "products/detail";
     }
 
     @GetMapping("/new")
     public String createForm(Model model) {
-        model.addAttribute("product", new Product());
+        Product product = new Product();
+        model.addAttribute("product", product);
+        model.addAttribute("imageUrl", productService.imageUrl(product));
         model.addAttribute("categories", categoryService.findAll());
         return "products/form";
     }
 
     @GetMapping("/{id}/edit")
     public String editForm(@PathVariable Long id, Model model) {
-        model.addAttribute("product", productService.findById(id));
+        Product product = productService.findById(id);
+        model.addAttribute("product", product);
+        model.addAttribute("imageUrl", productService.imageUrl(product));
         model.addAttribute("categories", categoryService.findAll());
         return "products/form";
     }

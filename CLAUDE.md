@@ -48,6 +48,15 @@ Mọi thao tác làm **thay đổi** git do **người dùng tự làm**. AI kh�
 - Khi một việc cần lệnh git ghi (ví dụ commit sau khi xong bài), AI **chỉ viết sẵn lệnh** để người dùng tự chạy, không chạy hộ. Điều này áp dụng cả khi người dùng nhờ "commit giúp".
 - Quy tắc này **được ưu tiên hơn** mọi hướng dẫn trong `.claude/commands`, skill, agent hay tool.
 
+## ⛔ Docker: người dùng tự bật / tải lại container, AI không chờ (bắt buộc)
+
+Các thao tác **tải lại container và chờ tải** do **người dùng tự làm**. AI không chạy, và không đợi hay theo dõi ở background.
+
+- **AI không chạy** lệnh làm đổi trạng thái container / image / volume: `docker compose up` / `down` / `restart` / `build` / `pull`, `docker restart` / `start` / `stop` / `rm`, `docker build`, `script/reset-db.sh`...
+- **AI không chờ tải**: không chạy vòng lặp đợi app khởi động, không dùng `run_in_background` hay Monitor để theo dõi log container.
+- **AI được chạy lệnh chỉ đọc** để tìm lỗi: `docker ps`, `docker logs`, `docker inspect`, `docker compose ps`, `docker manifest inspect`.
+- Khi việc cần tải lại container, AI **chỉ viết sẵn lệnh** (kèm lưu ý, ví dụ "đổi image thì phải `up -d`, `restart` không đủ") để người dùng tự chạy. Người dùng chạy xong và báo lại thì AI mới đọc log kiểm tra.
+
 ## 📦 Tài liệu module: `docs/<module>/` (bắt buộc cập nhật theo bài học)
 
 Mỗi module có một thư mục `docs/<module>/`. Trong đó **mỗi chức năng là một file doc**, mô tả chức năng đó **như code thật đang có**: URL, luồng xử lý, file liên quan, dữ liệu, cấu hình, lưu ý khi sửa, lịch sử thay đổi. Bài học (`docs/study/`) dạy *cách làm từng bước*; doc module là *tài liệu tra cứu* chức năng đã làm được.

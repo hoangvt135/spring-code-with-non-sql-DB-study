@@ -29,7 +29,7 @@
             <tbody>
                 <tr th:each="p : ${products}">
                     <td>
-                        <img class="thumb" th:src="@{${@productService.imageUrl(p)}}" th:alt="${p.name}" loading="lazy">
+                        <img class="thumb" th:src="@{${imageUrls[p.id]}}" th:alt="${p.name}" loading="lazy">
                     </td>
                     <td>
                         <!-- Tên thành link sang trang chi tiết -->

@@ -1,6 +1,6 @@
 plugins {
     id 'java'
-    id 'org.springframework.boot' version '3.4.1'
+    id 'org.springframework.boot' version '4.1.2'
     id 'io.spring.dependency-management' version '1.1.7'
 }
 
@@ -11,7 +11,7 @@ java {
     // Dùng Java 21 (LTS). Docker sẽ build với đúng phiên bản này,
     // nên không phụ thuộc vào Java 25 đang cài trên máy bạn.
     toolchain {
-        languageVersion = JavaLanguageVersion.of(21)
+        languageVersion = JavaLanguageVersion.of(25)
     }
 }
 
@@ -21,7 +21,7 @@ repositories {
 
 dependencies {
     // Web: tạo REST API / controller
-    implementation 'org.springframework.boot:spring-boot-starter-web'
+    implementation 'org.springframework.boot:spring-boot-starter-webmvc'
     // JPA: làm việc với DB qua entity (dùng khi bạn thực hành CRUD)
     implementation 'org.springframework.boot:spring-boot-starter-data-jpa'
     // Validation: kiểm tra dữ liệu đầu vào (@Valid)
@@ -39,7 +39,7 @@ dependencies {
     // Test
     testImplementation 'org.springframework.boot:spring-boot-starter-test'
     testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
-    implementation 'nz.net.ultraq.thymeleaf:thymeleaf-layout-dialect:3.4.0'
+    implementation 'nz.net.ultraq.thymeleaf:thymeleaf-layout-dialect'
     
     implementation 'org.springframework.boot:spring-boot-starter-security'
     implementation 'org.thymeleaf.extras:thymeleaf-extras-springsecurity6'
@@ -49,4 +49,8 @@ dependencies {
 
 tasks.named('test') {
     useJUnitPlatform()
+}
+
+tasks.withType(JavaCompile).configureEach {
+    options.compilerArgs << '-Xlint:deprecation'
 }

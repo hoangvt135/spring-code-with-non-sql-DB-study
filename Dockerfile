@@ -1,6 +1,6 @@
 # ---------- Giai đoạn 1: Build ----------
-# Dùng image có sẵn JDK 21 + Gradle để build, không phụ thuộc máy bạn.
-FROM gradle:8.11-jdk21 AS build
+# Dùng image có sẵn JDK 25 + Gradle 9 để build, không phụ thuộc máy bạn.
+FROM gradle:9.8.2-jdk25 AS build
 WORKDIR /app
 
 # Copy file cấu hình build trước để tận dụng cache của Docker
@@ -15,7 +15,7 @@ RUN gradle bootJar --no-daemon -x test
 
 # ---------- Giai đoạn 2: Run ----------
 # Image gọn nhẹ chỉ chứa JRE để chạy app
-FROM eclipse-temurin:21-jre
+FROM eclipse-temurin:25-jre
 WORKDIR /app
 
 # Copy file jar đã build từ giai đoạn trên
