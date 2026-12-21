@@ -1,8 +1,8 @@
 # Spring Data JPA & Hibernate
 
-> **Dùng trong project từ:** [bài 02](../study/02-thuc-hanh-crud.md) · **Phiên bản:** Spring Data JPA 3.4.1, Hibernate ORM 6.6.4.Final, Jakarta Persistence 3.1 (theo Spring Boot 3.4.1 trong `build.gradle`) · **Tài liệu chính thức:** [Spring Data JPA](https://docs.spring.io/spring-data/jpa/reference/3.4/), [Hibernate ORM 6.6 User Guide](https://docs.hibernate.org/orm/6.6/userguide/html_single/Hibernate_User_Guide.html)
+> **Dùng trong project từ:** [bài 02](../study/archived/02-thuc-hanh-crud.md) · **Phiên bản:** Spring Data JPA 4.1.2 (Spring Data 2026.0.2), Hibernate ORM 7.4.13.Final, Jakarta Persistence 3.2 (theo Spring Boot 4.1.2 trong `build.gradle`) · **Tài liệu chính thức:** [Spring Data JPA](https://docs.spring.io/spring-data/jpa/reference/4.1/), [Hibernate ORM 7.4 User Guide](https://docs.hibernate.org/orm/7.4/userguide/html_single/Hibernate_User_Guide.html)
 >
-> 🔼 **Sau [bài 16.5](../study/16.5-nang-cap-spring-boot-4.md)** (người học chưa làm): Hibernate **7.4**, Spring Data **2026.0**. Bỏ dòng `hibernate.dialect` (cảnh báo `HHH90000025`, Bước 2). Entity và Repository không phải sửa.
+> 🔼 **Đổi ở [bài 16.5](../study/archived/16.5-nang-cap-spring-boot-4.md)** (đã làm): Hibernate 6.6 → **7.4**, Spring Data 2024.1 → **2026.0**. Bỏ dòng `hibernate.dialect` (cảnh báo `HHH90000025`, Bước 2). Entity và Repository không phải sửa.
 
 ## Nó là gì, giải quyết vấn đề gì
 
@@ -19,7 +19,7 @@ Cách thứ hai gọi là **ORM** (Object-Relational Mapping): ánh xạ **một
 | **Hibernate** | **Thư viện làm thật** bản đặc tả JPA: sinh SQL, gửi tới MySQL qua JDBC, đổ kết quả vào object | Giống phần lõi của Eloquent | Dòng `Hibernate: select ...` trong log; `ddl-auto` tạo bảng |
 | **Spring Data JPA** | Lớp **tiện ích của Spring** đặt trên JPA: chỉ cần khai báo interface `extends JpaRepository`, Spring tự sinh class làm sẵn `save`, `findAll`... | Giống các hàm có sẵn `find()`, `all()`, `where()` của Eloquent | `ProductRepository`, `CategoryRepository`, `UserRepository` |
 
-Tất cả có được nhờ một dòng trong `build.gradle`: `spring-boot-starter-data-jpa`. Driver `mysql-connector-j` (bản 9.1.0 theo Spring Boot 3.4.1) là phần JDBC nói chuyện thật với MySQL, giống extension `pdo_mysql` bên PHP.
+Tất cả có được nhờ một dòng trong `build.gradle`: `spring-boot-starter-data-jpa`. Driver `mysql-connector-j` (bản 9.7.0 theo Spring Boot 4.1.2) là phần JDBC nói chuyện thật với MySQL, giống extension `pdo_mysql` bên PHP.
 
 Một khác biệt lớn so với Eloquent: Eloquent là **Active Record** (object tự lưu mình: `$product->save()`), còn JPA là **Data Mapper**: entity chỉ chứa dữ liệu, việc lưu do Repository lo (`productRepository.save(product)`). Vì vậy `Product` trong project không có hàm `save()` nào.
 
@@ -81,7 +81,7 @@ public interface UserRepository extends JpaRepository<User, Long> {
 | `countBy...` | Đếm | `long` |
 | `deleteBy...` | Xoá theo điều kiện | `void` hoặc `long` (số dòng xoá) |
 
-Phần sau `By` là tên **trường trong entity** (không phải tên cột), ghép thêm từ khoá: `findByNameContaining` (`LIKE %...%`), `findByPriceLessThan`, `findByNameAndPrice`, `findByCategoryId` (đi xuyên quan hệ `category.id`, xem [bài 06 Bước 5](../study/06-quan-he-model.md#bước-5--truy-vấn-theo-quan-hệ-lấy-product-của-1-category)). Gõ sai tên trường thì app **không khởi động được** (`No property '...' found for type ...`), nên lỗi lộ ra sớm.
+Phần sau `By` là tên **trường trong entity** (không phải tên cột), ghép thêm từ khoá: `findByNameContaining` (`LIKE %...%`), `findByPriceLessThan`, `findByNameAndPrice`, `findByCategoryId` (đi xuyên quan hệ `category.id`, xem [bài 06 Bước 5](../study/archived/06-quan-he-model.md#bước-5--truy-vấn-theo-quan-hệ-lấy-product-của-1-category)). Gõ sai tên trường thì app **không khởi động được** (`No property '...' found for type ...`), nên lỗi lộ ra sớm.
 
 Với `existsBy...`, SQL thật mà Spring Data JPA sinh ra có dạng `select u.id from users u where u.username=? limit ?` (chỉ lấy tối đa 1 dòng). Bài 12 ghi `SELECT COUNT(*) > 0` cho dễ hiểu, ý nghĩa thì như nhau.
 
@@ -108,7 +108,7 @@ private List<Product> products = new ArrayList<>();
 - Gán `product.setCategory(phone)` rồi `save(product)` → cột `category_id` được ghi. ✅
 - Chỉ thêm `phone.getProducts().add(product)` rồi `save(phone)` → **không** ghi gì vào `category_id`, vì `Category.products` là phía phụ. ❌
 
-Đó là lý do mọi chỗ trong project (form ở bài 11, `DataSeeder` ở bài 13) đều gán danh mục **từ phía `Product`**. Giải thích bằng hình: [bài 06 mục 2](../study/06-quan-he-model.md#2-hai-phía-của-quan-hệ-chủ-và-phụ).
+Đó là lý do mọi chỗ trong project (form ở bài 11, `DataSeeder` ở bài 13) đều gán danh mục **từ phía `Product`**. Giải thích bằng hình: [bài 06 mục 2](../study/archived/06-quan-he-model.md#2-hai-phía-của-quan-hệ-chủ-và-phụ).
 
 So với Eloquent: `@ManyToOne` ≈ `belongsTo`, `@OneToMany(mappedBy)` ≈ `hasMany`. Khác ở chỗ Eloquent chỉ cần cột `category_id` có sẵn, còn JPA cần cả hai trường được khai báo và khớp tên với nhau.
 
@@ -133,9 +133,9 @@ LAZY nghĩa là `products` lúc đầu chỉ là một "vỏ" (Hibernate gọi l
 spring.jpa.hibernate.ddl-auto: update
 ```
 
-Lúc khởi động, Hibernate so entity với bảng trong MySQL rồi **chỉ thêm** những gì còn thiếu: bảng mới, cột mới, khoá ngoại mới. Nó **không** sửa kiểu/độ dài cột đã có, **không** xoá cột, **không** đổi tên cột. Bảng đầy đủ "sửa gì thì cần reset": [bài 15.5 — Khi nào cần reset?](../study/15.5-reset-du-lieu-va-chay-lai-seeder.md#khi-nào-cần-reset). 5 giá trị của `ddl-auto` và vì sao project giữ `update`: [bài 15.5](../study/15.5-reset-du-lieu-va-chay-lai-seeder.md#sao-không-đổi-luôn-sang-ddl-auto-create-cho-khỏi-phải-reset).
+Lúc khởi động, Hibernate so entity với bảng trong MySQL rồi **chỉ thêm** những gì còn thiếu: bảng mới, cột mới, khoá ngoại mới. Nó **không** sửa kiểu/độ dài cột đã có, **không** xoá cột, **không** đổi tên cột. Bảng đầy đủ "sửa gì thì cần reset": [bài 15.5 — Khi nào cần reset?](../study/archived/15.5-reset-du-lieu-va-chay-lai-seeder.md#khi-nào-cần-reset). 5 giá trị của `ddl-auto` và vì sao project giữ `update`: [bài 15.5](../study/archived/15.5-reset-du-lieu-va-chay-lai-seeder.md#sao-không-đổi-luôn-sang-ddl-auto-create-cho-khỏi-phải-reset).
 
-So với Laravel: không có file migration nào. Phần "migrate" do Hibernate đoán từ entity, phần "seed" do `DataSeeder` làm ([bài 13](../study/13-du-lieu-mau-seeder.md#migrate-hay-seed-hai-việc-khác-nhau)). Dự án thật thường dùng `validate` + Flyway/Liquibase, vì `update` không có lịch sử thay đổi và không làm được việc sửa/xoá cột.
+So với Laravel: không có file migration nào. Phần "migrate" do Hibernate đoán từ entity, phần "seed" do `DataSeeder` làm ([bài 13](../study/archived/13-du-lieu-mau-seeder.md#migrate-hay-seed-hai-việc-khác-nhau)). Dự án thật thường dùng `validate` + Flyway/Liquibase, vì `update` không có lịch sử thay đổi và không làm được việc sửa/xoá cột.
 
 ### `show-sql`, `format_sql`: xem SQL Hibernate gửi đi
 
@@ -181,7 +181,7 @@ save(entity)
                                      trả về object managed, có thể là MỘT OBJECT KHÁC
 ```
 
-Vì nhánh `merge` có thể trả về object khác, quy tắc an toàn là: **luôn dùng giá trị `save()` trả về**. `DataSeeder.createCategory()` làm đúng như vậy: `return categoryRepository.save(category);` ([bài 13](../study/13-du-lieu-mau-seeder.md)).
+Vì nhánh `merge` có thể trả về object khác, quy tắc an toàn là: **luôn dùng giá trị `save()` trả về**. `DataSeeder.createCategory()` làm đúng như vậy: `return categoryRepository.save(category);` ([bài 13](../study/archived/13-du-lieu-mau-seeder.md)).
 
 ⚠️ Từ **Hibernate 6.6**: `merge` một entity có id tự sinh, mà id đó **không có trong DB**, sẽ ném `OptimisticLockException` (bản cũ thì lặng lẽ `INSERT` dòng mới). Ví dụ: `POST /api/products` gửi kèm `"id": 999` không tồn tại → lỗi 500 (`ObjectOptimisticLockingFailureException`). Gửi kèm id **đã có** thì ngược lại: dòng đó bị ghi đè.
 
@@ -221,13 +221,13 @@ Ba điều hay bị hiểu sai về `@Transactional`:
 
 | File | Dùng gì | Bài học |
 |---|---|---|
-| `product/Product.java` | `@Entity`, `@Table(name="Product")` (bảng thật `product`), `long id`, `@Column(nullable=false)` cho `name`, `@Column(length=2000)` cho `description`, `@ManyToOne` + `@JoinColumn(name="category_id")` | [02](../study/02-thuc-hanh-crud.md#bước-1--entity-mô-tả-bảng-dữ-liệu), [06](../study/06-quan-he-model.md#bước-2--thêm-quan-hệ-vào-product), [15](../study/15-anh-va-mo-ta-san-pham.md#bước-3--thêm-2-trường-vào-product) |
-| `category/Category.java` | `Long id`, `@OneToMany(mappedBy="category")` + `@JsonIgnore` | [06](../study/06-quan-he-model.md) |
-| `user/User.java` | `@Table(name="users")`, `@Column(nullable=false, unique=true)` cho `username` | [12](../study/12-dang-nhap-spring-security.md#bước-2--entity-user) |
-| `*Repository.java` | `ProductRepository`, `CategoryRepository` không có hàm tự khai báo. `UserRepository` có 2 query method `findByUsername`, `existsByUsername` | [02](../study/02-thuc-hanh-crud.md#bước-2--repository-thao-tác-với-db), [12](../study/12-dang-nhap-spring-security.md#bước-3--userrepository) |
-| `product/ProductService.java` | `findAll`, `findById(...).orElseThrow(...)`, `save`, `delete(entity)`, `findAllById(ids)` (bài 16: lấy nhiều sản phẩm bằng một câu `WHERE id IN (...)`, rồi tự xếp lại thứ tự) | [02](../study/02-thuc-hanh-crud.md#bước-3--service-chứa-logic-nghiệp-vụ), [11](../study/11-chon-danh-muc-cho-san-pham.md#bước-5--productserviceupdate-phải-copy-cả-category), [16](../study/16-luot-xem-top-san-pham-redis.md) |
-| `seed/DataSeeder.java` | `existsByUsername`, `count()`, `save()` và dùng object được trả về để gán danh mục cho sản phẩm | [13](../study/13-du-lieu-mau-seeder.md) |
-| `application.yml` | `ddl-auto: update`, `show-sql: true`, `format_sql: true`, `dialect: org.hibernate.dialect.MySQLDialect` | [02](../study/02-thuc-hanh-crud.md), [15.5](../study/15.5-reset-du-lieu-va-chay-lai-seeder.md) |
+| `product/Product.java` | `@Entity`, `@Table(name="Product")` (bảng thật `product`), `long id`, `@Column(nullable=false)` cho `name`, `@Column(length=2000)` cho `description`, `@ManyToOne` + `@JoinColumn(name="category_id")` | [02](../study/archived/02-thuc-hanh-crud.md#bước-1--entity-mô-tả-bảng-dữ-liệu), [06](../study/archived/06-quan-he-model.md#bước-2--thêm-quan-hệ-vào-product), [15](../study/archived/15-anh-va-mo-ta-san-pham.md#bước-3--thêm-2-trường-vào-product) |
+| `category/Category.java` | `Long id`, `@OneToMany(mappedBy="category")` + `@JsonIgnore` | [06](../study/archived/06-quan-he-model.md) |
+| `user/User.java` | `@Table(name="users")`, `@Column(nullable=false, unique=true)` cho `username` | [12](../study/archived/12-dang-nhap-spring-security.md#bước-2--entity-user) |
+| `*Repository.java` | `ProductRepository`, `CategoryRepository` không có hàm tự khai báo. `UserRepository` có 2 query method `findByUsername`, `existsByUsername` | [02](../study/archived/02-thuc-hanh-crud.md#bước-2--repository-thao-tác-với-db), [12](../study/archived/12-dang-nhap-spring-security.md#bước-3--userrepository) |
+| `product/ProductService.java` | `findAll`, `findById(...).orElseThrow(...)`, `save`, `delete(entity)`, `findAllById(ids)` (bài 16: lấy nhiều sản phẩm bằng một câu `WHERE id IN (...)`, rồi tự xếp lại thứ tự) | [02](../study/archived/02-thuc-hanh-crud.md#bước-3--service-chứa-logic-nghiệp-vụ), [11](../study/archived/11-chon-danh-muc-cho-san-pham.md#bước-5--productserviceupdate-phải-copy-cả-category), [16](../study/archived/16-luot-xem-top-san-pham-redis.md) |
+| `seed/DataSeeder.java` | `existsByUsername`, `count()`, `save()` và dùng object được trả về để gán danh mục cho sản phẩm | [13](../study/archived/13-du-lieu-mau-seeder.md) |
+| `application.yml` | `ddl-auto: update`, `show-sql: true`, `format_sql: true` (dòng `dialect` đã bỏ ở [16.5 Bước 2](../study/archived/16.5-nang-cap-spring-boot-4.md#bước-2--applicationyml-bỏ-dòng-dialect)) | [02](../study/archived/02-thuc-hanh-crud.md), [15.5](../study/archived/15.5-reset-du-lieu-va-chay-lai-seeder.md) |
 
 Đoạn đáng chú ý nhất là `update()` của `ProductService` (bài 11 Bước 5):
 
@@ -249,7 +249,6 @@ Mô tả chức năng theo từng module: [Quản lý sản phẩm](../product/q
 Chỗ code khác bài học (liên quan tới JPA):
 
 - Bài 02 khai báo `Long id` cho `Product`, code là `long id` (giải thích ở [trên](#vì-sao-productid-là-long-mà-categoryid-là-long)).
-- Bài 06 Bước 5 thêm `ProductRepository.findByCategoryId(...)`, code **không có** hàm này.
 - Bài 12 Bước 2 khai báo `role` là `@Column(nullable = false)`, code là `nullable = true` (thừa, vì `true` là mặc định).
 
 ## Tra cứu nhanh
@@ -286,24 +285,24 @@ Chỗ code khác bài học (liên quan tới JPA):
 
 | Triệu chứng | Nguyên nhân | Cách sửa |
 |---|---|---|
-| `Data too long for column 'description'` dù entity đã ghi `length = 2000` | Cột được tạo trước khi thêm `length`. `ddl-auto: update` không sửa cột cũ | `ALTER TABLE product MODIFY description VARCHAR(2000);` hoặc reset ([bài 15.5](../study/15.5-reset-du-lieu-va-chay-lai-seeder.md)) |
+| `Data too long for column 'description'` dù entity đã ghi `length = 2000` | Cột được tạo trước khi thêm `length`. `ddl-auto: update` không sửa cột cũ | `ALTER TABLE product MODIFY description VARCHAR(2000);` hoặc reset ([bài 15.5](../study/archived/15.5-reset-du-lieu-va-chay-lai-seeder.md)) |
 | `Field 'xxx' doesn't have a default value` khi thêm mới | Đã xoá/đổi tên trường trong entity, cột cũ `NOT NULL` vẫn còn trong bảng | Reset DB, hoặc `ALTER TABLE ... DROP COLUMN xxx;` |
 | App không khởi động, log `No property 'xxx' found for type 'Product'` | Tên query method không khớp tên trường | Sửa tên hàm theo đúng tên trường (phân biệt hoa thường) |
-| `Infinite recursion` / `StackOverflowError` khi trả JSON | Quan hệ 2 chiều, hai phía in JSON lẫn nhau | `@JsonIgnore` ở phía `@OneToMany` ([bài 06](../study/06-quan-he-model.md)) |
+| `Infinite recursion` / `StackOverflowError` khi trả JSON | Quan hệ 2 chiều, hai phía in JSON lẫn nhau | `@JsonIgnore` ở phía `@OneToMany` ([bài 06](../study/archived/06-quan-he-model.md)) |
 | Lưu xong mà `category_id` vẫn `NULL` | Chỉ thêm vào `category.getProducts()` (phía phụ), hoặc JSON thiếu `"category":{"id":1}` | Gán từ phía chủ: `product.setCategory(...)` |
-| Sửa sản phẩm xong mất danh mục / mất ảnh | `update()` quên chép trường, hoặc `save()` thẳng object từ form | Nạp bản cũ rồi chép từng trường ([bài 11 Bước 5](../study/11-chon-danh-muc-cho-san-pham.md#bước-5--productserviceupdate-phải-copy-cả-category)) |
+| Sửa sản phẩm xong mất danh mục / mất ảnh | `update()` quên chép trường, hoặc `save()` thẳng object từ form | Nạp bản cũ rồi chép từng trường ([bài 11 Bước 5](../study/archived/11-chon-danh-muc-cho-san-pham.md#bước-5--productserviceupdate-phải-copy-cả-category)) |
 | `LazyInitializationException: could not initialize proxy - no Session` | Đọc trường LAZY ngoài phiên làm việc (seeder, thread khác, hoặc đã tắt open-in-view) | Nạp dữ liệu cần dùng ngay trong method `@Transactional`, hoặc viết query method riêng |
 | `NullPointerException` ở `data.getId() == 0` | Đã đổi `Product.id` sang `Long` | Đổi điều kiện thành `data.getId() == null` |
 | `POST /api/products` có `"id": 999` → 500, log `ObjectOptimisticLockingFailureException` | Hibernate 6.6: `merge` entity có id không tồn tại thì ném lỗi | Không gửi `id` khi thêm mới |
-| Log có `HHH90000025: MySQLDialect does not need to be specified explicitly` | `application.yml` ghi `hibernate.dialect`, Hibernate 6 tự nhận diện được | Xoá dòng `dialect` (không bắt buộc, chỉ là cảnh báo) |
+| Log có `HHH90000025: MySQLDialect does not need to be specified explicitly` | `application.yml` ghi `hibernate.dialect`, Hibernate 6 trở lên tự nhận diện được | Xoá dòng `dialect` (project đã xoá ở bài 16.5) |
 | `DataIntegrityViolationException` khi xoá danh mục | Còn sản phẩm trỏ tới danh mục đó (khoá ngoại) | Kiểm tra `getProducts().isEmpty()` trước khi xoá ([mysql.md](mysql.md#khoá-ngoại-category_id-và-chuyện-xoá-danh-mục)) |
 | Xoá id không tồn tại mà không thấy lỗi 404 | `deleteById` của Spring Data 3 bỏ qua id không có | Gọi `findById(...).orElseThrow(...)` trước rồi `delete(entity)`, như `ProductService.delete()` |
 
 ## Đọc thêm
 
-- [Spring Data JPA — Defining Query Methods](https://docs.spring.io/spring-data/jpa/reference/3.4/repositories/query-methods-details.html): toàn bộ từ khoá dùng được trong tên hàm (`Containing`, `Between`, `OrderBy`...).
-- [Spring Data JPA — Persisting Entities](https://docs.spring.io/spring-data/jpa/reference/3.4/jpa/entity-persistence.html): cách `save()` xác định entity mới.
-- [Spring Boot — Data access: JPA](https://docs.spring.io/spring-boot/3.4/reference/data/sql.html#data.sql.jpa-and-spring-data): `ddl-auto`, open-in-view, các cấu hình `spring.jpa.*`.
+- [Spring Data JPA — Defining Query Methods](https://docs.spring.io/spring-data/jpa/reference/4.1/repositories/query-methods-details.html): toàn bộ từ khoá dùng được trong tên hàm (`Containing`, `Between`, `OrderBy`...).
+- [Spring Data JPA — Persisting Entities](https://docs.spring.io/spring-data/jpa/reference/4.1/jpa/entity-persistence.html): cách `save()` xác định entity mới.
+- [Spring Boot — Data access: JPA](https://docs.spring.io/spring-boot/4.1/reference/data/sql.html#data.sql.jpa-and-spring-data): `ddl-auto`, open-in-view, các cấu hình `spring.jpa.*`.
 - [Hibernate 6.6 Migration Guide](https://docs.hibernate.org/orm/6.6/migration-guide/migration-guide.html): thay đổi hành vi `merge` nêu ở trên.
 - Trong repo: [mysql.md](mysql.md) (phía DB), [spring-boot.md](spring-boot.md) (bean, dependency injection), [lombok.md](lombok.md) (bài 17: `@Getter`/`@Setter` cho entity, không dùng `@Data`).
 
@@ -313,7 +312,7 @@ Các câu hỏi phát sinh trong lúc học, chuyển từ sổ tay chung sang �
 
 ### `@Column`: vì sao có trường khai báo, có trường không?
 
-> Hỏi ở: [Bài 15 — Bước 3: Thêm 2 trường vào `Product`](../study/15-anh-va-mo-ta-san-pham.md#bước-3--thêm-2-trường-vào-product). `@Column` xuất hiện lần đầu ở [Bài 02 — Bước 1: Entity](../study/02-thuc-hanh-crud.md#bước-1--entity-mô-tả-bảng-dữ-liệu).
+> Hỏi ở: [Bài 15 — Bước 3: Thêm 2 trường vào `Product`](../study/archived/15-anh-va-mo-ta-san-pham.md#bước-3--thêm-2-trường-vào-product). `@Column` xuất hiện lần đầu ở [Bài 02 — Bước 1: Entity](../study/archived/02-thuc-hanh-crud.md#bước-1--entity-mô-tả-bảng-dữ-liệu).
 
 #### Mọi trường của `@Entity` đều tự thành cột, không cần `@Column`
 

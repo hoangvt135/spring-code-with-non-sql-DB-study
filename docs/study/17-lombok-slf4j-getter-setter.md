@@ -7,7 +7,7 @@
 
 Bài này dùng thư viện **Lombok** để bỏ 2 kiểu code đó. Bài cũng thêm một mục ngắn về cách **dùng log cho đúng**.
 
-> **Làm sau [bài 16.5](16.5-nang-cap-spring-boot-4.md)** (nâng cấp Spring Boot 4.1.2). Bài này dùng được trên cả 2 nền, chỉ khác số phiên bản Lombok mà Spring Boot tự chọn.
+> **Làm sau [bài 16.5](archived/16.5-nang-cap-spring-boot-4.md)** (nâng cấp Spring Boot 4.1.2). Bài này dùng được trên cả 2 nền, chỉ khác số phiên bản Lombok mà Spring Boot tự chọn.
 
 Mục tiêu khi xong bài:
 
@@ -104,7 +104,7 @@ Hai dòng làm 2 việc khác nhau, **thiếu dòng nào cũng lỗi**:
 - `compileOnly`: cho `javac` thấy các annotation `@Getter`, `@Slf4j`... để code `import lombok.Getter;` biên dịch được. Thư viện **không** được đóng gói vào app khi chạy.
 - `annotationProcessor`: bảo `javac` **chạy** Lombok trong lúc biên dịch. Thiếu dòng này thì `javac` vẫn hiểu chữ `@Getter`, nhưng không ai sinh getter cả.
 
-Không ghi số phiên bản: plugin `io.spring.dependency-management` lấy phiên bản Lombok mà Spring Boot đã chọn sẵn (Spring Boot 4.1.2 sau [bài 16.5](16.5-nang-cap-spring-boot-4.md) chọn `1.18.48`; nếu bạn chưa làm bài 16.5 thì Spring Boot 3.4.1 chọn `1.18.36`), giống như các `spring-boot-starter-*` khác.
+Không ghi số phiên bản: plugin `io.spring.dependency-management` lấy phiên bản Lombok mà Spring Boot đã chọn sẵn (Spring Boot 4.1.2 sau [bài 16.5](archived/16.5-nang-cap-spring-boot-4.md) chọn `1.18.48`; nếu bạn chưa làm bài 16.5 thì Spring Boot 3.4.1 chọn `1.18.36`), giống như các `spring-boot-starter-*` khác.
 
 > Chỉ khi viết test trong `src/test/` có dùng Lombok mới cần thêm `testCompileOnly` và `testAnnotationProcessor` (cùng tên thư viện). Project hiện chưa có test nên chưa cần.
 

@@ -1,8 +1,8 @@
 # MongoDB
 
-> **Dùng trong project từ:** [bài 14](../study/14-moi-truong-mongodb-redis.md) (dựng môi trường), bài 18 (đánh giá sản phẩm, chưa viết) · **Phiên bản:** `mongo:8.0` (theo `docker-compose.dev.yml`), Spring Data MongoDB đi kèm Spring Boot 3.4.1 · **Tài liệu chính thức:** [mongodb.com/docs/manual](https://www.mongodb.com/docs/manual/) · [mongosh](https://www.mongodb.com/docs/mongodb-shell/) · [Spring Data MongoDB](https://docs.spring.io/spring-data/mongodb/reference/)
+> **Dùng trong project từ:** [bài 14](../study/archived/14-moi-truong-mongodb-redis.md) (dựng môi trường), bài 18 (đánh giá sản phẩm, chưa viết) · **Phiên bản:** `mongo:8.0` (theo `docker-compose.dev.yml`), Spring Data MongoDB 5.1.2 + MongoDB Java Driver 5.8.1 (theo Spring Boot 4.1.2) · **Tài liệu chính thức:** [mongodb.com/docs/manual](https://www.mongodb.com/docs/manual/) · [mongosh](https://www.mongodb.com/docs/mongodb-shell/) · [Spring Data MongoDB](https://docs.spring.io/spring-data/mongodb/reference/)
 >
-> 🔼 **Sau [bài 16.5](../study/16.5-nang-cap-spring-boot-4.md)** (người học chưa làm): Driver Mongo **5.8**. Property kết nối đổi `spring.data.mongodb.uri` → **`spring.mongodb.uri`**. Quên đổi thì app lặng lẽ kết nối `localhost:27017` (Bước 7).
+> 🔼 **Đổi ở [bài 16.5](../study/archived/16.5-nang-cap-spring-boot-4.md)** (đã làm): Driver Mongo 5.2 → **5.8**. Property kết nối đổi `spring.data.mongodb.uri` → **`spring.mongodb.uri`**. Riêng các thuộc tính của Spring Data (ví dụ `spring.data.mongodb.auto-index-creation`) vẫn giữ tên cũ. Quên đổi thì app lặng lẽ kết nối `localhost:27017` (Bước 7).
 
 ## Nó là gì, giải quyết vấn đề gì
 
@@ -36,7 +36,7 @@ MongoDB hợp với dữ liệu:
 
 MongoDB **không hợp** với dữ liệu có nhiều quan hệ chéo và cần ràng buộc chặt: đơn hàng, tiền, tồn kho, user và phân quyền. Những thứ đó vẫn ở MySQL.
 
-Trong project, MongoDB là **DB phụ**, chạy song song với MySQL và Redis ([bài 14 — Ý tưởng](../study/14-moi-truong-mongodb-redis.md)). Hiện mới chỉ có một collection để thử kết nối. Bài 18 mới dùng thật.
+Trong project, MongoDB là **DB phụ**, chạy song song với MySQL và Redis ([bài 14 — Ý tưởng](../study/archived/14-moi-truong-mongodb-redis.md)). Hiện mới chỉ có một collection để thử kết nối. Bài 18 mới dùng thật.
 
 ## Khái niệm cốt lõi
 
@@ -128,7 +128,7 @@ Cái giá phải trả: **schema chuyển từ DB sang code.** Không ai chặn 
 Đánh giá ở MongoDB trỏ tới sản phẩm ở MySQL bằng `productId`. Giữa hai DB:
 
 - **Không có JOIN.** Muốn hiện đánh giá kèm tên sản phẩm thì code Java phải đọc 2 lần (MySQL rồi MongoDB) và tự ghép, giống cách bài 16 ghép id từ Redis thành `Product`.
-- **Không có khoá ngoại.** Xoá sản phẩm ở MySQL thì MongoDB không biết. Code phải **tự** xoá đánh giá của sản phẩm đó, giống cách bài 16 tự `ZREM` bên Redis và bài 15 tự xoá file ảnh. Quên bước này thì sau khi reset MySQL, sản phẩm mới cùng id sẽ "nhận" đánh giá của sản phẩm cũ ([bài 15.5](../study/15.5-reset-du-lieu-va-chay-lai-seeder.md#vì-sao-phải-xoá-cả-mongodb-và-redis-không-chỉ-mysql)).
+- **Không có khoá ngoại.** Xoá sản phẩm ở MySQL thì MongoDB không biết. Code phải **tự** xoá đánh giá của sản phẩm đó, giống cách bài 16 tự `ZREM` bên Redis và bài 15 tự xoá file ảnh. Quên bước này thì sau khi reset MySQL, sản phẩm mới cùng id sẽ "nhận" đánh giá của sản phẩm cũ ([bài 15.5](../study/archived/15.5-reset-du-lieu-va-chay-lai-seeder.md#vì-sao-phải-xoá-cả-mongodb-và-redis-không-chỉ-mysql)).
 - **Không có transaction chung.** `@Transactional` của project chỉ áp dụng cho MySQL. MySQL xoá xong mà MongoDB lỗi thì MySQL không rollback.
 
 Bên trong riêng MongoDB:
@@ -189,9 +189,9 @@ Trong [`docker-compose.dev.yml`](../../docker-compose.dev.yml):
 | `mongosh` trong container | `docker exec -it demo-mongo mongosh ...` | Image `mongo:8.0` có sẵn `mongosh` |
 | MongoDB Compass / app chạy trên máy | `localhost:27018` | `mongodb://demo_user:demo_pass@localhost:27018/?authSource=admin` |
 
-`MONGO_INITDB_ROOT_*` **chỉ có tác dụng ở lần khởi động đầu tiên**, khi volume `mongo_data` còn trống. Đổi mật khẩu sau đó thì MongoDB vẫn giữ mật khẩu cũ, phải xoá volume ([bài 14 — Làm lại từ đầu](../study/14-moi-truong-mongodb-redis.md#làm-lại-từ-đầu)).
+`MONGO_INITDB_ROOT_*` **chỉ có tác dụng ở lần khởi động đầu tiên**, khi volume `mongo_data` còn trống. Đổi mật khẩu sau đó thì MongoDB vẫn giữ mật khẩu cũ, phải xoá volume ([bài 14 — Làm lại từ đầu](../study/archived/14-moi-truong-mongodb-redis.md#làm-lại-từ-đầu)).
 
-> ⚠️ Chỉ `docker-compose.dev.yml` có service `mongo`. `docker-compose.yml` (chế độ thường) **chưa có** (bài 14 Bước 2 chưa làm).
+> Cả `docker-compose.dev.yml` và `docker-compose.yml` (từ bài 14 Bước 2, người học làm ngày 2026-12-21) đều có service `mongo`, cùng tên container `demo-mongo` và chung volume `java_code_mongo_data`.
 
 ### URI kết nối và `authSource=admin`
 
@@ -199,9 +199,8 @@ Trong `application.yml`:
 
 ```yaml
 spring:
-  data:
-    mongodb:
-      uri: mongodb://${MONGO_USERNAME:demo_user}:${MONGO_PASSWORD:demo_pass}@${MONGO_HOST:localhost}:${MONGO_PORT:27017}/${MONGO_DB:demo_mongo}?authSource=admin
+  mongodb:                     # từ bài 16.5; trước đó là spring.data.mongodb
+    uri: mongodb://${MONGO_USERNAME:demo_user}:${MONGO_PASSWORD:demo_pass}@${MONGO_HOST:localhost}:${MONGO_PORT:27017}/${MONGO_DB:demo_mongo}?authSource=admin
 ```
 
 Đọc từng phần:
@@ -219,7 +218,7 @@ Mật khẩu có ký tự đặc biệt (`@`, `:`, `/`, `%`) thì phải mã ho�
 
 ### Tên database thật là `demo_db`, không phải `demo_mongo`
 
-> ⚠️ Khác bài học: bài 14 đặt tên database MongoDB là `demo_mongo` ([giải thích lý do](../study/14-moi-truong-mongodb-redis.md#vì-sao-database-mongodb-tên-demo_mongo-mà-không-dùng-luôn-demo_db)). Nhưng trong `docker-compose.dev.yml` thật, `app-dev` có `MONGO_DB: ${MONGO_DB:-demo_db}`, và `.env` không khai báo `MONGO_DB`. Biến môi trường thắng giá trị mặc định trong `application.yml`, nên:
+> ⚠️ Khác bài học: bài 14 đặt tên database MongoDB là `demo_mongo` ([giải thích lý do](../study/archived/14-moi-truong-mongodb-redis.md#vì-sao-database-mongodb-tên-demo_mongo-mà-không-dùng-luôn-demo_db)). Nhưng trong `docker-compose.dev.yml` thật, `app-dev` có `MONGO_DB: ${MONGO_DB:-demo_db}`, và `.env` không khai báo `MONGO_DB`. Biến môi trường thắng giá trị mặc định trong `application.yml`, nên:
 
 | Cách chạy | Database MongoDB app dùng |
 |---|---|
@@ -244,7 +243,7 @@ log.info("[NoSQL] MongoDB OK, database = {}, startup_log = {}", mongoTemplate.ge
 - `save` ghi đè nếu đã có document cùng `_id`, chưa có thì thêm (upsert).
 - `startedAt` được lưu là **chuỗi** (vì gọi `toString()`), không phải kiểu Date của BSON. Muốn sắp xếp, lọc theo thời gian cho đúng thì nên lưu thẳng kiểu ngày giờ (bài 18 sẽ làm).
 
-Giải thích từng hàm: [bài 14 Bước 5](../study/14-moi-truong-mongodb-redis.md#bước-5--thử-ghiđọc-lúc-khởi-động-nosqlconnectioncheck). Luồng và trạng thái code: [doc module](../nosql/kiem-tra-ket-noi-mongo-redis.md).
+Giải thích từng hàm: [bài 14 Bước 5](../study/archived/14-moi-truong-mongodb-redis.md#bước-5--thử-ghiđọc-lúc-khởi-động-nosqlconnectioncheck). Luồng và trạng thái code: [doc module](../nosql/kiem-tra-ket-noi-mongo-redis.md).
 
 ### Sẽ học ở bài 18: `@Document` và `MongoRepository`
 
@@ -340,15 +339,15 @@ Chạy một lệnh rồi thoát luôn: thêm `--quiet --eval "db.startup_log.fi
 
 | Thuộc tính | Project đặt | Ghi chú |
 |---|---|---|
-| `spring.data.mongodb.uri` | URI ở trên | Đã dùng `uri` thì không đặt thêm `host`, `port`, `username`, `password` riêng lẻ. Tên database lấy từ đường dẫn trong URI |
-| `spring.data.mongodb.auto-index-creation` | Không đặt (= `false`) | Bật lên thì `@Indexed` mới tự tạo index |
+| `spring.mongodb.uri` (trước Spring Boot 4: `spring.data.mongodb.uri`) | URI ở trên | Đã dùng `uri` thì không đặt thêm `host`, `port`, `username`, `password` riêng lẻ. Tên database lấy từ đường dẫn trong URI |
+| `spring.data.mongodb.auto-index-creation` | Không đặt (= `false`) | Bật lên thì `@Indexed` mới tự tạo index. Thuộc tính của Spring Data nên **không** đổi tên ở Spring Boot 4 |
 
 ## Bẫy thường gặp
 
 | Triệu chứng | Nguyên nhân | Cách sửa |
 |---|---|---|
 | Log `[NoSQL] không kết nối được mongoDB: ... Authentication failed` | Thiếu `?authSource=admin` trong URI | Thêm lại tham số |
-| Vẫn `Authentication failed` dù URI đúng | Volume `mongo_data` được tạo từ trước với user/mật khẩu khác. `MONGO_INITDB_ROOT_*` chỉ chạy lần đầu | Xoá volume Mongo ([bài 14](../study/14-moi-truong-mongodb-redis.md#làm-lại-từ-đầu)) |
+| Vẫn `Authentication failed` dù URI đúng | Volume `mongo_data` được tạo từ trước với user/mật khẩu khác. `MONGO_INITDB_ROOT_*` chỉ chạy lần đầu | Xoá volume Mongo ([bài 14](../study/archived/14-moi-truong-mongodb-redis.md#làm-lại-từ-đầu)) |
 | `mongosh ... demo_mongo` rồi `show collections` thấy trống | Trong Docker dev, app dùng database `demo_db` | Mở `demo_db`. Xem [mục tên database](#tên-database-thật-là-demo_db-không-phải-demo_mongo) |
 | Log `Exception in monitor thread while connecting to server localhost:27017` | Thiếu `MONGO_HOST: mongo`, app đang dùng mặc định `localhost` | Thêm biến vào `environment` của `app-dev`, rồi `up -d` |
 | App khởi động bình thường dù MongoDB tắt | Driver kết nối lười | Đúng như thiết kế. Xem log `[NoSQL]` và `/actuator/health` |
@@ -360,11 +359,11 @@ Chạy một lệnh rồi thoát luôn: thêm `--quiet --eval "db.startup_log.fi
 | Repository Mongo không được Spring nhận, hoặc bị gán nhầm sang JPA | Project ở chế độ strict, repository lại `extends CrudRepository` | `extends MongoRepository` |
 | Xoá sản phẩm rồi mà đánh giá vẫn còn trong MongoDB | Không có khoá ngoại, không có cascade giữa 2 DB | Tự xoá trong `ProductService.delete()` (bài 18) |
 | Dùng `@Transactional` cho thao tác MongoDB nhưng không có tác dụng, hoặc lỗi transaction | Transaction của project chỉ cho JPA. MongoDB standalone không hỗ trợ transaction | Thiết kế để mỗi thao tác chỉ sửa **một** document |
-| `demo-mongo` restart liên tục, exit code `132` | CPU không có AVX (MongoDB 5.0+ yêu cầu) | Xem [bài 14 — Lỗi thường gặp](../study/14-moi-truong-mongodb-redis.md#lỗi-thường-gặp) |
+| `demo-mongo` restart liên tục, exit code `132` | CPU không có AVX (MongoDB 5.0+ yêu cầu) | Xem [bài 14 — Lỗi thường gặp](../study/archived/14-moi-truong-mongodb-redis.md#lỗi-thường-gặp) |
 
 ## Đọc thêm
 
-- Bài học: [14 — Cài MongoDB + Redis](../study/14-moi-truong-mongodb-redis.md), [15 — Ảnh và mô tả](../study/15-anh-va-mo-ta-san-pham.md#tư-vấn-trước-khi-code-lưu-ảnh-ở-đâu-file-vật-lý-hay-blob) (vì sao không lưu ảnh vào MongoDB), [15.5 — Reset dữ liệu](../study/15.5-reset-du-lieu-va-chay-lai-seeder.md). Bài 18 (đánh giá sản phẩm) chưa viết, phạm vi nằm trong [kế hoạch](../ke-hoach.md).
+- Bài học: [14 — Cài MongoDB + Redis](../study/archived/14-moi-truong-mongodb-redis.md), [15 — Ảnh và mô tả](../study/archived/15-anh-va-mo-ta-san-pham.md#tư-vấn-trước-khi-code-lưu-ảnh-ở-đâu-file-vật-lý-hay-blob) (vì sao không lưu ảnh vào MongoDB), [15.5 — Reset dữ liệu](../study/archived/15.5-reset-du-lieu-va-chay-lai-seeder.md). Bài 18 (đánh giá sản phẩm) chưa viết, phạm vi nằm trong [kế hoạch](../ke-hoach.md).
 - Doc module: [Kiểm tra kết nối Mongo/Redis](../nosql/kiem-tra-ket-noi-mongo-redis.md), [Dữ liệu mẫu & reset](../seed/du-lieu-mau.md).
 - Công nghệ liên quan: [MySQL](mysql.md) (để so sánh), [Redis](redis.md) (DB phụ còn lại), [Docker & Docker Compose](docker.md), [Spring Data JPA & Hibernate](jpa-hibernate.md) (repository kiểu JPA, bài 18 dùng y hệt).
 - Tài liệu chính thức:
@@ -408,7 +407,7 @@ Các câu hỏi phát sinh trong lúc học, chuyển từ sổ tay chung sang �
 
 ### BLOB là gì? "Document" của MongoDB có phải là "tài liệu"? Lưu ảnh vào DB hay ra file?
 
-> Hỏi khi chuẩn bị [Bài 15 — Ảnh và mô tả cho sản phẩm](../study/15-anh-va-mo-ta-san-pham.md#tư-vấn-trước-khi-code-lưu-ảnh-ở-đâu-file-vật-lý-hay-blob), liên quan tới MongoDB ở [Bài 14](../study/14-moi-truong-mongodb-redis.md). Bảng so sánh đầy đủ nằm trong bài 15.
+> Hỏi khi chuẩn bị [Bài 15 — Ảnh và mô tả cho sản phẩm](../study/archived/15-anh-va-mo-ta-san-pham.md#tư-vấn-trước-khi-code-lưu-ảnh-ở-đâu-file-vật-lý-hay-blob), liên quan tới MongoDB ở [Bài 14](../study/archived/14-moi-truong-mongodb-redis.md). Bảng so sánh đầy đủ nằm trong bài 15.
 
 - **BLOB** (*Binary Large Object*) là cách gọi chung cho "một cục byte lớn lưu thẳng trong DB": ảnh, PDF, zip... Đây **không phải tính năng riêng của MongoDB**. MySQL có kiểu cột `BLOB` / `MEDIUMBLOB` (16MB) / `LONGBLOB` (4GB). MongoDB có kiểu `BinData`, nhưng cả document tối đa 16MB. File lớn hơn thì dùng **GridFS**: cắt file thành mảnh 255KB rồi lưu vào 2 collection `fs.files` + `fs.chunks`.
 - **"Document" trong MongoDB = một bản ghi dạng JSON**, tương đương một dòng trong bảng MySQL. Nó **không** có nghĩa là "tài liệu" kiểu Word/PDF. MongoDB không có ưu thế đặc biệt nào trong việc lưu file so với MySQL.

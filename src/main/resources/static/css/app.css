@@ -134,3 +134,20 @@ textarea.form_controll {
     font-size: 13px;
     text-decoration: none;
 }
+
+.preview {
+    display: block;
+    width: 160px;
+    height: 160px;
+    object-fit: cover;
+    border-radius: 4px;
+    border: 1px solid #ddd;
+    margin-bottom: 8px;
+}
+
+.muted {
+    display: block;
+    margin-top: 4px;
+    color: #666;
+    font-size: 13px;
+}

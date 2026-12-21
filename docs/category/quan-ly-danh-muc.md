@@ -1,6 +1,6 @@
 # Quản lý danh mục
 
-> **Module:** `com.example.demo.category` · **Bài học nguồn:** [bài 06](../study/06-quan-he-model.md), [bài 08](../study/08-giao-dien-category.md), [bài 10](../study/10-trang-404.md), [bài 11](../study/11-chon-danh-muc-cho-san-pham.md), [bài 17](../study/17-lombok-slf4j-getter-setter.md) · **Cập nhật:** 2026-11-10
+> **Module:** `com.example.demo.category` · **Bài học nguồn:** [bài 06](../study/archived/06-quan-he-model.md), [bài 08](../study/archived/08-giao-dien-category.md), [bài 10](../study/archived/10-trang-404.md), [bài 11](../study/archived/11-chon-danh-muc-cho-san-pham.md), [bài 17](../study/17-lombok-slf4j-getter-setter.md) · **Cập nhật:** 2026-11-10
 > **Trạng thái code:** ✅ Hoàn thành (CRUD web + REST) — theo code thật ngày 2026-11-10. Bài tập "xoá an toàn" của bài 08 chưa làm.
 
 ## Chức năng này làm gì
@@ -75,9 +75,9 @@ Bảng `category` (Hibernate tự sinh, `ddl-auto: update`):
 | `products` | `List<Product>` | Không phải cột. `@OneToMany(mappedBy = "category")`, `@JsonIgnore`, mặc định `new ArrayList<>()` |
 
 Quan hệ **Category 1 — N Product**: khoá ngoại `category_id` nằm ở bảng `product` (phía "nhiều" là phía chủ). Không khai báo `cascade` hay `orphanRemoval`. `Product.category` được phép `null` (sản phẩm chưa có danh mục).
-Chi tiết: [bài 06, phần 2](../study/06-quan-he-model.md#2-hai-phía-của-quan-hệ-chủ-và-phụ).
+Chi tiết: [bài 06, phần 2](../study/archived/06-quan-he-model.md#2-hai-phía-của-quan-hệ-chủ-và-phụ).
 
-JSON: `GET /api/products` có kèm `category` của sản phẩm. `GET /api/categories` **không** kèm `products`, vì `@JsonIgnore` chặn vòng lặp vô tận `Product → category → products → ...` ([bài 06, Bước 3](../study/06-quan-he-model.md)). Thymeleaf vẫn đọc được `c.products`, vì `@JsonIgnore` chỉ tác dụng khi xuất JSON.
+JSON: `GET /api/products` có kèm `category` của sản phẩm. `GET /api/categories` **không** kèm `products`, vì `@JsonIgnore` chặn vòng lặp vô tận `Product → category → products → ...` ([bài 06, Bước 3](../study/archived/06-quan-he-model.md)). Thymeleaf vẫn đọc được `c.products`, vì `@JsonIgnore` chỉ tác dụng khi xuất JSON.
 
 Dữ liệu mẫu: `DataSeeder` tạo 3 danh mục (Điện thoại, Bàn phím, Chuột) nếu bảng `category` đang trống, xem [Dữ liệu mẫu](../seed/du-lieu-mau.md).
 
@@ -87,10 +87,10 @@ Không có.
 
 ## Quy tắc & lưu ý khi sửa
 
-- **Thêm hay sửa:** `Category.id` là `Long`, nên kiểm tra `getId() == null` (template: `${category.id == null}`). Đừng chép `== 0` từ Product, sẽ bị `NullPointerException` ([bài 08](../study/08-giao-dien-category.md#bước-1--tạo-categoryviewcontroller)).
+- **Thêm hay sửa:** `Category.id` là `Long`, nên kiểm tra `getId() == null` (template: `${category.id == null}`). Đừng chép `== 0` từ Product, sẽ bị `NullPointerException` ([bài 08](../study/archived/08-giao-dien-category.md#bước-1--tạo-categoryviewcontroller)).
 - **Tên hàm `creatCategory`** (thiếu chữ "e") được dùng ở cả `CategoryController` và `CategoryViewController`. Đổi tên thì sửa cả hai.
-- **Xoá danh mục còn sản phẩm → 500.** Code chưa kiểm tra trước. Muốn báo lỗi dễ hiểu thì làm bài tập 2 của [bài 08](../study/08-giao-dien-category.md#bài-tập): kiểm tra `getProducts().isEmpty()` trong `CategoryService.delete()`.
-- **Xoá bằng GET** (`/categories/{id}/delete`) nên CSRF không bảo vệ link này. Xem bài tập 4 của [bài 12](../study/12-dang-nhap-spring-security.md#bài-tập).
+- **Xoá danh mục còn sản phẩm → 500.** Code chưa kiểm tra trước. Muốn báo lỗi dễ hiểu thì làm bài tập 2 của [bài 08](../study/archived/08-giao-dien-category.md#bài-tập): kiểm tra `getProducts().isEmpty()` trong `CategoryService.delete()`.
+- **Xoá bằng GET** (`/categories/{id}/delete`) nên CSRF không bảo vệ link này. Xem bài tập 4 của [bài 12](../study/archived/12-dang-nhap-spring-security.md#bài-tập).
 - **Quan hệ 2 chiều mới** thì làm y hệt: phía `@OneToMany` bắt buộc có `@JsonIgnore`.
 - `POST /api/categories` gửi kèm `id` đã có thì `save()` sẽ **ghi đè** danh mục đó (không có kiểm tra).
 - Cột Số sản phẩm sinh N+1 câu SQL (1 câu lấy danh mục + 1 câu cho mỗi danh mục). Chấp nhận được với project học tập.
@@ -107,14 +107,13 @@ Không có.
 
 | Bài | Thay đổi |
 |---|---|
-| [06](../study/06-quan-he-model.md) | Tạo `Category` + Repository/Service/REST Controller; thêm `@ManyToOne` vào `Product`; `@JsonIgnore` ở `products` |
-| [08](../study/08-giao-dien-category.md) | Thêm `updateCategory`, `CategoryViewController`, `categories/list.html`, `categories/form.html` |
-| [10](../study/10-trang-404.md#bước-3--service-ném-notfoundexception) | `findById` ném `NotFoundException` → 404 thay vì 500 |
-| [11](../study/11-chon-danh-muc-cho-san-pham.md#bước-4--nhận-categoryid-khi-lưu) | `ProductViewController` dùng `CategoryService` cho dropdown và gán danh mục khi lưu sản phẩm |
-| [13](../study/13-du-lieu-mau-seeder.md) | Seeder tạo 3 danh mục mẫu |
+| [06](../study/archived/06-quan-he-model.md) | Tạo `Category` + Repository/Service/REST Controller; thêm `@ManyToOne` vào `Product`; `@JsonIgnore` ở `products`. Bước 5 (làm ngày 2026-12-21): lọc sản phẩm theo danh mục `GET /api/products/by-category/{categoryId}`, code nằm ở module `product` (xem [Quản lý sản phẩm](../product/quan-ly-san-pham.md)) |
+| [08](../study/archived/08-giao-dien-category.md) | Thêm `updateCategory`, `CategoryViewController`, `categories/list.html`, `categories/form.html` |
+| [10](../study/archived/10-trang-404.md#bước-3--service-ném-notfoundexception) | `findById` ném `NotFoundException` → 404 thay vì 500 |
+| [11](../study/archived/11-chon-danh-muc-cho-san-pham.md#bước-4--nhận-categoryid-khi-lưu) | `ProductViewController` dùng `CategoryService` cho dropdown và gán danh mục khi lưu sản phẩm |
+| [13](../study/archived/13-du-lieu-mau-seeder.md) | Seeder tạo 3 danh mục mẫu |
 | [17](../study/17-lombok-slf4j-getter-setter.md) | ⬜ Chưa làm. `Category` dùng `@Getter @Setter` (bỏ 6 getter/setter viết tay). `@JsonIgnore` vẫn đặt trên trường `products`. Không dùng `@Data` vì quan hệ 2 chiều với `Product` gây `StackOverflowError` |
 
 Các điểm code khác bài học:
-- ⚠️ Khác bài học: bài 06 Bước 5 thêm `ProductRepository.findByCategoryId` và API `GET /api/products/by-category/{categoryId}`, nhưng code **không có** hai thứ này.
 - ⚠️ Khác bài học: message 404 trong code là `"không tìm thấy category id " + id`, bài 10 ghi `"Không tìm thấy danh mục id=" + id`.
 - ⚠️ Khác bài học: bài 06 đặt tên hàm `create` và field `repository`, code dùng `creatCategory` và `categoryRepository` (bài 08 đã theo tên trong code).

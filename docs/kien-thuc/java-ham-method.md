@@ -6,7 +6,7 @@ Mỗi mục là một câu hỏi phát sinh trong lúc học, ghi rõ hỏi ở 
 
 ## `String... args` (3 dấu chấm) trong `run()` là gì?
 
-> Hỏi ở: [Bài 14 — Bước 5: `NoSqlConnectionCheck`](../study/14-moi-truong-mongodb-redis.md#bước-5--thử-ghiđọc-lúc-khởi-động-nosqlconnectioncheck) (cú pháp này xuất hiện lần đầu ở [Bài 13 — Bước 1: `DataSeeder`](../study/13-du-lieu-mau-seeder.md#bước-1--khung-class-dataseeder))
+> Hỏi ở: [Bài 14 — Bước 5: `NoSqlConnectionCheck`](../study/archived/14-moi-truong-mongodb-redis.md#bước-5--thử-ghiđọc-lúc-khởi-động-nosqlconnectioncheck) (cú pháp này xuất hiện lần đầu ở [Bài 13 — Bước 1: `DataSeeder`](../study/archived/13-du-lieu-mau-seeder.md#bước-1--khung-class-dataseeder))
 
 ### Đây là **varargs**: tham số nhận "bao nhiêu giá trị cũng được"
 
@@ -55,8 +55,8 @@ Trong project này app chạy bằng Docker/Gradle, không truyền thêm tham s
 
 ## Java có giá trị mặc định cho tham số (`String description = ""`) không? Nạp chồng (overload) là gì?
 
-> Hỏi ở: [Bài 13 — Bước 3: Danh mục và sản phẩm mẫu](../study/13-du-lieu-mau-seeder.md#bước-3--danh-mục-và-sản-phẩm-mẫu) (khi muốn `createProduct()` nhận thêm `description` từ [Bài 15](../study/15-anh-va-mo-ta-san-pham.md)).
-> Phần "Tìm hiểu kỹ hơn về nạp chồng" được hỏi thêm ở [Bài 16 — Bước 2](../study/16-luot-xem-top-san-pham-redis.md#bước-2--mỗi-module-một-file-properties-đọc-qua-package-common), khi so sánh với [`@Override`](#override-là-gì-bỏ-đi-có-sao-không-khác-gì-nạp-chồng-overloading).
+> Hỏi ở: [Bài 13 — Bước 3: Danh mục và sản phẩm mẫu](../study/archived/13-du-lieu-mau-seeder.md#bước-3--danh-mục-và-sản-phẩm-mẫu) (khi muốn `createProduct()` nhận thêm `description` từ [Bài 15](../study/archived/15-anh-va-mo-ta-san-pham.md)).
+> Phần "Tìm hiểu kỹ hơn về nạp chồng" được hỏi thêm ở [Bài 16 — Bước 2](../study/archived/16-luot-xem-top-san-pham-redis.md#bước-2--mỗi-module-một-file-properties-đọc-qua-package-common), khi so sánh với [`@Override`](#override-là-gì-bỏ-đi-có-sao-không-khác-gì-nạp-chồng-overloading).
 
 ### Không. Java **không có** default parameter
 
@@ -220,7 +220,7 @@ Nên giá trị mặc định cho `String` phải là `""`, không phải `''` (
 
 ## `@Override` là gì? Bỏ đi có sao không? Khác gì nạp chồng (overloading)?
 
-> Hỏi ở: [Bài 16 — Bước 2, mục ③ `ModuleConfigLoader`](../study/16-luot-xem-top-san-pham-redis.md#bước-2--mỗi-module-một-file-properties-đọc-qua-package-common) (gõ nhầm `postProcessEnviroment`, thiếu chữ `n`, và bị báo 2 lỗi)
+> Hỏi ở: [Bài 16 — Bước 2, mục ③ `ModuleConfigLoader`](../study/archived/16-luot-xem-top-san-pham-redis.md#bước-2--mỗi-module-một-file-properties-đọc-qua-package-common) (gõ nhầm `postProcessEnviroment`, thiếu chữ `n`, và bị báo 2 lỗi)
 
 ### Ghi đè (override) là gì?
 

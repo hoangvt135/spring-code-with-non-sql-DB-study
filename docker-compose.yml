@@ -20,6 +20,42 @@ services:
       interval: 5s
       timeout: 5s
       retries: 10
+  mongo:
+    image: mongo:8.0
+    container_name: demo-mongo
+    restart: unless-stopped
+    environment:
+      # Tạo user "root" của MongoDB ở lần khởi động ĐẦU TIÊN (khi volume còn trống).
+      # User này nằm trong database "admin" → URI kết nối phải có ?authSource=admin (Bước 4)
+      MONGO_INITDB_ROOT_USERNAME: ${MONGO_USERNAME:-demo_user}
+      MONGO_INITDB_ROOT_PASSWORD: ${MONGO_PASSWORD:-demo_pass}
+    ports:
+      # 27018 ở máy bạn -> 27017 trong container (tránh đụng MongoDB cài sẵn nếu có)
+      - "27018:27017"
+    volumes:
+      - mongo_data:/data/db
+    healthcheck:
+      # Lệnh "ping" của MongoDB, không cần đăng nhập
+      test: ["CMD", "mongosh", "--quiet", "--eval", "db.adminCommand('ping')"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+  redis:
+    image: redis:7.4
+    container_name: demo-redis
+    restart: unless-stopped
+    ports:
+      # 6380 ở máy bạn -> 6379 trong container (tránh đụng Redis của dự án khác)
+      - "6380:6379"
+    volumes:
+      # Redis định kỳ chụp dữ liệu RAM xuống /data → restart container không mất sạch
+      - redis_data:/data
+    healthcheck:
+      # redis-cli ping → trả "PONG" là sống
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
 
   # ----- Ứng dụng Spring Boot -----
   app:
@@ -29,6 +65,10 @@ services:
     depends_on:
       mysql:
         condition: service_healthy
+      mongo:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
     environment:
       # "mysql" là tên service ở trên -> chính là hostname trong mạng docker
       DB_HOST: mysql
@@ -36,8 +76,22 @@ services:
       DB_NAME: ${DB_NAME:-demo_db}
       DB_USERNAME: ${DB_USERNAME:-demo_user}
       DB_PASSWORD: ${DB_PASSWORD:-demo_pass}
+      GRADLE_USER_HOME: /home/gradle/.gradle
+      MONGO_HOST: mongo
+      MONGO_PORT: 27017
+      MONGO_DB: ${MONGO_DB:-demo_db}
+      MONGO_USERNAME: ${MONGO_USERNAME:-demo_user}
+      MONGO_PASSWORD: ${MONGO_PASSWORD:-demo_pass}
+      REDIS_HOST: redis
+      REDIS_PORT: 6379
     ports:
       - "8093:8080"
+    volumes:
+      - uploads_data:/app/uploads
 
 volumes:
   mysql_data:
+  gradle_cache:
+  mongo_data:
+  redis_data:
+  uploads_data:

@@ -6,7 +6,7 @@ Mỗi mục là một câu hỏi phát sinh trong lúc học, ghi rõ hỏi ở 
 
 ## `catch (IOException e)` và `catch (Exception e)` khác nhau thế nào?
 
-> Hỏi ở: [Bài 15 — Bước 4: `FileStorageService`: lưu và xoá file](../study/15-anh-va-mo-ta-san-pham.md#bước-4--filestorageservice-lưu-và-xoá-file)
+> Hỏi ở: [Bài 15 — Bước 4: `FileStorageService`: lưu và xoá file](../study/archived/15-anh-va-mo-ta-san-pham.md#bước-4--filestorageservice-lưu-và-xoá-file)
 
 ### Khác nhau ở chỗ "bắt rộng hay hẹp"
 
@@ -51,7 +51,7 @@ try {
 }
 ```
 
-- Với `catch (Exception e)`: lỗi "tên file không hợp lệ" bị đổi thành "Lưu file thất bại", tức là thông báo sai bản chất. Controller muốn `catch (IllegalArgumentException e)` để hiện chữ đỏ trên form ([Bài 15 — Bài tập 2](../study/15-anh-va-mo-ta-san-pham.md#bài-tập)) sẽ **không bắt được nữa**, vì lỗi đã bị gói thành `RuntimeException`.
+- Với `catch (Exception e)`: lỗi "tên file không hợp lệ" bị đổi thành "Lưu file thất bại", tức là thông báo sai bản chất. Controller muốn `catch (IllegalArgumentException e)` để hiện chữ đỏ trên form ([Bài 15 — Bài tập 2](../study/archived/15-anh-va-mo-ta-san-pham.md#bài-tập)) sẽ **không bắt được nữa**, vì lỗi đã bị gói thành `RuntimeException`.
 - Với `catch (IOException e)`: chỉ lỗi ghi đĩa mới bị gói lại, còn `IllegalArgumentException` vẫn giữ nguyên và bay lên controller.
 
 Trong `delete()` còn tệ hơn, nếu viết:

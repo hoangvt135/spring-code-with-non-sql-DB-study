@@ -1,8 +1,8 @@
 # Thymeleaf
 
-> **Dùng trong project từ:** [bài 05](../study/05-giao-dien-thymeleaf.md) · **Phiên bản:** Thymeleaf 3.1.3 (Spring Boot 3.4.1 tự chọn qua `spring-boot-starter-thymeleaf`), thymeleaf-extras-springsecurity6 3.1.3 (Spring Boot chọn), thymeleaf-layout-dialect **3.4.0** (ghi cứng trong `build.gradle`, Spring Boot 3.4.1 đề xuất 3.3.0) · **Tài liệu chính thức:** [Using Thymeleaf 3.1](https://www.thymeleaf.org/doc/tutorials/3.1/usingthymeleaf.html), [Thymeleaf + Spring](https://www.thymeleaf.org/doc/tutorials/3.1/thymeleafspring.html), [Layout Dialect](https://ultraq.github.io/thymeleaf-layout-dialect/), [Thymeleaf Extras Spring Security](https://github.com/thymeleaf/thymeleaf-extras-springsecurity)
+> **Dùng trong project từ:** [bài 05](../study/archived/05-giao-dien-thymeleaf.md) · **Phiên bản:** Thymeleaf 3.1.5 (Spring Boot 4.1.2 tự chọn qua `spring-boot-starter-thymeleaf`), thymeleaf-extras-springsecurity6 3.1.5 (Spring Boot chọn), thymeleaf-layout-dialect 4.0.1 (Spring Boot chọn, `build.gradle` không ghi số) · **Tài liệu chính thức:** [Using Thymeleaf 3.1](https://www.thymeleaf.org/doc/tutorials/3.1/usingthymeleaf.html), [Thymeleaf + Spring](https://www.thymeleaf.org/doc/tutorials/3.1/thymeleafspring.html), [Layout Dialect](https://ultraq.github.io/thymeleaf-layout-dialect/), [Thymeleaf Extras Spring Security](https://github.com/thymeleaf/thymeleaf-extras-springsecurity)
 >
-> 🔼 **Sau [bài 16.5](../study/16.5-nang-cap-spring-boot-4.md)** (người học chưa làm): Thymeleaf **3.1.5** (vá CVE-2026-40477), Layout Dialect **4.0.1**. **Cấm gọi bean `@...` trong `th:src`/`th:href`**: 3 template sản phẩm được sửa sang đọc `imageUrls` / `imageUrl` do controller đưa vào model (Bước 3).
+> 🔼 **Đổi ở [bài 16.5](../study/archived/16.5-nang-cap-spring-boot-4.md)** (đã làm): Thymeleaf 3.1.3 → **3.1.5** (vá CVE-2026-40477), Layout Dialect 3.4.0 (ghi tay) → **4.0.1** (để Spring Boot chọn). **Cấm gọi bean `@...` trong `th:src`/`th:href`**: 3 template sản phẩm đã sửa sang đọc `imageUrls` / `imageUrl` do controller đưa vào model (Bước 3).
 
 ## Nó là gì, giải quyết vấn đề gì
 
@@ -120,7 +120,7 @@ Muốn in biến giữa một đoạn chữ mà không cần thẻ bọc: `<p>Xi
 
 **Lặp trên `null` không lỗi.** Mã nguồn Thymeleaf 3.1 (`IteratedGatheringModelProcessable`) xử lý `null` như danh sách rỗng: lặp **0 lần**, thẻ không được sinh ra. Cái gây lỗi 500 là gọi **method** trên `null`, ví dụ `${categories.isEmpty()}` khi controller quên `addAttribute("categories", ...)`. Lúc đó SpEL báo `EL1011E: Method call: Attempted to call method isEmpty() on null context object`.
 
-> [Bài 11 Bước 2](../study/11-chon-danh-muc-cho-san-pham.md#bước-2--đưa-danh-sách-category-vào-model) ghi "quên dòng này thì form lỗi 500 vì `th:each` không lặp được". Theo mã nguồn thì `<select>` chỉ **trống trơn, không báo lỗi gì**. Hậu quả vẫn là lỗi: không chọn được danh mục. Và vì không có lỗi để thấy ngay, nó còn khó phát hiện hơn.
+> [Bài 11 Bước 2](../study/archived/11-chon-danh-muc-cho-san-pham.md#bước-2--đưa-danh-sách-category-vào-model) ghi "quên dòng này thì form lỗi 500 vì `th:each` không lặp được". Theo mã nguồn thì `<select>` chỉ **trống trơn, không báo lỗi gì**. Hậu quả vẫn là lỗi: không chọn được danh mục. Và vì không có lỗi để thấy ngay, nó còn khó phát hiện hơn.
 
 ### `th:if` / `th:unless`: hiện hay bỏ cả thẻ
 
@@ -154,13 +154,13 @@ Hầu hết thuộc tính HTML đều có bản `th:` tương ứng: tính giá 
 </form>
 ```
 
-`th:field="*{name}"` sinh ra cùng lúc 3 thuộc tính `id="name" name="name" value="<giá trị hiện tại>"`. Nhờ vậy form "sửa" tự điền sẵn dữ liệu cũ. Với `<textarea>`, nó điền vào nội dung thẻ. Với checkbox, nó tự thêm `checked`. Khi form gửi lên, Spring dùng `name` để gọi setter tương ứng của object `@ModelAttribute` (xem [bài 09](../study/09-kien-thuc-controller.md#modelattribute)).
+`th:field="*{name}"` sinh ra cùng lúc 3 thuộc tính `id="name" name="name" value="<giá trị hiện tại>"`. Nhờ vậy form "sửa" tự điền sẵn dữ liệu cũ. Với `<textarea>`, nó điền vào nội dung thẻ. Với checkbox, nó tự thêm `checked`. Khi form gửi lên, Spring dùng `name` để gọi setter tương ứng của object `@ModelAttribute` (xem [bài 09](../study/archived/09-kien-thuc-controller.md#modelattribute)).
 
 Ba quy tắc:
 
 - `th:object` phải là **tên một model attribute**: `${category}` thì đúng, `${product.category}` thì sai (theo tài liệu Thymeleaf + Spring).
 - `*{...}` chỉ có nghĩa bên trong thẻ có `th:object`. Ngoài đó nó hoạt động như `${...}`.
-- Thẻ có `th:field` thì đừng viết thêm `name`, `value` hay `th:selected`: `th:field` sẽ ghi đè. Vì vậy ô chọn danh mục trong `products/form.html` dùng `name="categoryId"` + `th:selected`, **không** dùng `th:field`. Lý do chi tiết ở [bài 11](../study/11-chon-danh-muc-cho-san-pham.md).
+- Thẻ có `th:field` thì đừng viết thêm `name`, `value` hay `th:selected`: `th:field` sẽ ghi đè. Vì vậy ô chọn danh mục trong `products/form.html` dùng `name="categoryId"` + `th:selected`, **không** dùng `th:field`. Lý do chi tiết ở [bài 11](../study/archived/11-chon-danh-muc-cho-san-pham.md).
 
 ### CSRF tự thêm vào form POST
 
@@ -170,7 +170,7 @@ Khi bật Spring Security, mọi request POST phải kèm CSRF token (xem [sprin
 <input type="hidden" name="_csrf" value="B3dFAN8_76Kx..."/>
 ```
 
-Cơ chế: Spring Security đăng ký một `RequestDataValueProcessor`, và Thymeleaf gọi nó mỗi khi xử lý `th:action`. Form `method="get"` thì không được thêm token. Form viết `action="..."` thường (không có `th:`) thì **không có token → 403**. Chi tiết ở [bài 12 Bước 8](../study/12-dang-nhap-spring-security.md#bước-8--csrf-vì-sao-form-cũ-vẫn-chạy-và-vì-sao-bắt-buộc-dùng-thaction).
+Cơ chế: Spring Security đăng ký một `RequestDataValueProcessor`, và Thymeleaf gọi nó mỗi khi xử lý `th:action`. Form `method="get"` thì không được thêm token. Form viết `action="..."` thường (không có `th:`) thì **không có token → 403**. Chi tiết ở [bài 12 Bước 8](../study/archived/12-dang-nhap-spring-security.md#bước-8--csrf-vì-sao-form-cũ-vẫn-chạy-và-vì-sao-bắt-buộc-dùng-thaction).
 
 ### Utility object: các hộp công cụ `#xxx`
 
@@ -196,15 +196,17 @@ Hai điểm khác tài liệu cũ trên mạng:
 
 ### Gọi bean Spring trong template: `${@productService.imageUrl(p)}`
 
-Dấu `@` trong `${...}` là cú pháp SpEL để **lấy bean Spring theo tên**. Bean của class `ProductService` mặc định tên `productService`. Template gọi thẳng method của bean, controller không phải chuẩn bị gì thêm ([bài 15 Bước 9](../study/15-anh-va-mo-ta-san-pham.md#cú-pháp-mới-productserviceimageurlproduct)).
+Dấu `@` trong `${...}` là cú pháp SpEL để **lấy bean Spring theo tên**. Bean của class `ProductService` mặc định tên `productService`. Template gọi thẳng method của bean, controller không phải chuẩn bị gì thêm ([bài 15 Bước 9](../study/archived/15-anh-va-mo-ta-san-pham.md#cú-pháp-mới-productserviceimageurlproduct)).
 
-Project dùng nó trong `th:src`:
+Bài 15 từng dùng nó trong `th:src`:
 
 ```html
 <img class="thumb" th:src="@{${@productService.imageUrl(p)}}" th:alt="${p.name}">
 ```
 
-> ⚠️ **Chỉ chạy được với Thymeleaf ≤ 3.1.3, tức bản project đang dùng.** Vì lý do bảo mật, phần URL gốc của `th:src`/`th:href`, cùng `th:utext` và `th:on*`, chạy ở **chế độ hạn chế** (restricted mode): cấm `T(...)`, cấm `new ...`, cấm `${param.*}`. Từ Thymeleaf **3.1.4**, chế độ này **cấm thêm** việc gọi bean bằng `@tên`. Vi phạm thì trang lỗi 500 lúc chạy (xem [tài liệu Appendix D](https://www.thymeleaf.org/doc/tutorials/3.1/usingthymeleaf.html) và [issue #1093](https://github.com/thymeleaf/thymeleaf/issues/1093)). Nhóm phát triển Thymeleaf đã nói sẽ không mở lại. Nếu sau này nâng Spring Boot (bản mới hơn sẽ kéo theo Thymeleaf mới hơn), 3 template `products/*.html` sẽ phải sửa: tính URL ảnh ở controller rồi đưa vào model. Gọi bean trong `th:text`, `th:if`... thì vẫn được.
+Từ [bài 16.5](../study/archived/16.5-nang-cap-spring-boot-4.md#bước-3--thymeleaf-không-gọi-bean-trong-thsrc-nữa) (Thymeleaf 3.1.5), project **không còn** gọi bean trong template. Controller tính sẵn URL ảnh bằng `ProductService.imageUrl(product)` (một sản phẩm) và `ProductService.imageUrls(list)` (`Map` id → URL), đưa vào model tên `imageUrl` / `imageUrls`. Template chỉ đọc biến: `th:src="@{${imageUrls[p.id]}}"`.
+
+> ⚠️ **Chỉ chạy được với Thymeleaf ≤ 3.1.3** (bản project dùng trước bài 16.5). Vì lý do bảo mật, phần URL gốc của `th:src`/`th:href`, cùng `th:utext` và `th:on*`, chạy ở **chế độ hạn chế** (restricted mode): cấm `T(...)`, cấm `new ...`, cấm `${param.*}`. Từ Thymeleaf **3.1.4**, chế độ này **cấm thêm** việc gọi bean bằng `@tên`. Vi phạm thì trang lỗi 500 lúc chạy (xem [tài liệu Appendix D](https://www.thymeleaf.org/doc/tutorials/3.1/usingthymeleaf.html) và [issue #1093](https://github.com/thymeleaf/thymeleaf/issues/1093)). Nhóm phát triển Thymeleaf đã nói sẽ không mở lại. Vì vậy bài 16.5 đã sửa 3 template `products/*.html` như mô tả ở trên. Gọi bean trong `th:text`, `th:if`... thì vẫn được, nhưng project không dùng.
 
 ### Fragment và layout dialect
 
@@ -265,13 +267,13 @@ Bản dùng trong biểu thức: `${#authentication.name}`, `${#authorization.ex
 | Thư mục | Chứa | Truy cập thế nào |
 |---|---|---|
 | `src/main/resources/templates/` | Template Thymeleaf | **Không** truy cập trực tiếp bằng URL. Controller `return "products/list"` → `templates/products/list.html` (Spring Boot tự thêm tiền tố `templates/` và hậu tố `.html`) |
-| `templates/error/` | Trang lỗi theo mã: `404.html`, `500.html`... | Spring Boot tự chọn khi có lỗi ([bài 10](../study/10-trang-404.md)) |
+| `templates/error/` | Trang lỗi theo mã: `404.html`, `500.html`... | Spring Boot tự chọn khi có lỗi ([bài 10](../study/archived/10-trang-404.md)) |
 | `src/main/resources/static/` | CSS, ảnh có sẵn của lập trình viên | URL bỏ chữ `static`: `static/css/app.css` → `/css/app.css` |
-| `uploads/` (gốc project) | Ảnh người dùng upload | `/uploads/...`, do `WebConfig` map ([bài 15](../study/15-anh-va-mo-ta-san-pham.md)) |
+| `uploads/` (gốc project) | Ảnh người dùng upload | `/uploads/...`, do `WebConfig` map ([bài 15](../study/archived/15-anh-va-mo-ta-san-pham.md)) |
 
 Quy ước của project: CSS **chỉ** viết trong `static/css/app.css`, gắn một lần ở layout bằng `th:href="@{/css/app.css}"`. Không viết `<style>` trong template, không viết `style="..."` trên thẻ.
 
-Cache: mặc định Spring Boot **lưu đệm** template đã đọc (`spring.thymeleaf.cache=true`). DevTools tự đổi thành `false` khi chạy dev, nên sửa `.html` là thấy ngay, miễn là file đã được copy sang `build/` ([bài 04](../study/04-hot-reload.md)).
+Cache: mặc định Spring Boot **lưu đệm** template đã đọc (`spring.thymeleaf.cache=true`). DevTools tự đổi thành `false` khi chạy dev, nên sửa `.html` là thấy ngay, miễn là file đã được copy sang `build/` ([bài 04](../study/archived/04-hot-reload.md)).
 
 ## Project này dùng nó thế nào
 
@@ -279,7 +281,7 @@ Cấu hình: chỉ có 3 dòng trong `build.gradle`, **không có** dòng `sprin
 
 ```groovy
 implementation 'org.springframework.boot:spring-boot-starter-thymeleaf'
-implementation 'nz.net.ultraq.thymeleaf:thymeleaf-layout-dialect:3.4.0'
+implementation 'nz.net.ultraq.thymeleaf:thymeleaf-layout-dialect'      // bài 16.5 bỏ số 3.4.0, để Spring Boot chọn
 implementation 'org.thymeleaf.extras:thymeleaf-extras-springsecurity6'
 ```
 
@@ -287,19 +289,19 @@ Các template và cú pháp mỗi file dùng:
 
 | File | Controller | Cú pháp đáng chú ý | Bài |
 |---|---|---|---|
-| `fragments/layout.html` | (khung chung) | `layout:fragment`, `layout:title-pattern`, `sec:authorize`, `sec:authentication`, form đăng xuất POST | [07](../study/07-tach-giao-dien-fragment.md), [12](../study/12-dang-nhap-spring-security.md#bước-9--nav-xin-chào-an--nút-đăng-xuất) |
-| `products/list.html` | `ProductViewController.list` | `th:each`, `th:unless`, `#strings.abbreviate`, `#numbers.formatDecimal`, `?.`, `views.getOrDefault`, `@productService` | [05](../study/05-giao-dien-thymeleaf.md), [11](../study/11-chon-danh-muc-cho-san-pham.md), [15](../study/15-anh-va-mo-ta-san-pham.md), [16](../study/16-luot-xem-top-san-pham-redis.md) |
-| `products/detail.html` | `ProductViewController.detail` | `?:`, `th:text` trên `<title>`, `th:each` trên `<a>` | [16](../study/16-luot-xem-top-san-pham-redis.md#bước-6--detailhtml-trang-chi-tiết) |
-| `products/form.html` | `.../new`, `.../{id}/edit` | `th:object`, `th:field`, `<select>` với `th:each` + `th:selected`, `enctype="multipart/form-data"` | [05](../study/05-giao-dien-thymeleaf.md), [11](../study/11-chon-danh-muc-cho-san-pham.md), [15](../study/15-anh-va-mo-ta-san-pham.md) |
-| `categories/list.html`, `categories/form.html` | `CategoryViewController` | `${category.id == null}` (vì `Category.id` là `Long`), `c.products.size()` | [08](../study/08-giao-dien-category.md) |
-| `auth/login.html`, `auth/register.html` | `AuthController` | `${param.error}`, form POST `/login` có CSRF | [12](../study/12-dang-nhap-spring-security.md#bước-7--template-đăng-nhập--đăng-ký) |
-| `error/404.html` | Spring Boot tự gọi | `${path}`, `${message}` | [10](../study/10-trang-404.md) |
+| `fragments/layout.html` | (khung chung) | `layout:fragment`, `layout:title-pattern`, `sec:authorize`, `sec:authentication`, form đăng xuất POST | [07](../study/archived/07-tach-giao-dien-fragment.md), [12](../study/archived/12-dang-nhap-spring-security.md#bước-9--nav-xin-chào-an--nút-đăng-xuất) |
+| `products/list.html` | `ProductViewController.list` | `th:each`, `th:unless`, `#strings.abbreviate`, `#numbers.formatDecimal`, `?.`, `views.getOrDefault`, `imageUrls[p.id]` (trước bài 16.5: `@productService`) | [05](../study/archived/05-giao-dien-thymeleaf.md), [11](../study/archived/11-chon-danh-muc-cho-san-pham.md), [15](../study/archived/15-anh-va-mo-ta-san-pham.md), [16](../study/archived/16-luot-xem-top-san-pham-redis.md) |
+| `products/detail.html` | `ProductViewController.detail` | `?:`, `th:text` trên `<title>`, `th:each` trên `<a>` | [16](../study/archived/16-luot-xem-top-san-pham-redis.md#bước-6--detailhtml-trang-chi-tiết) |
+| `products/form.html` | `.../new`, `.../{id}/edit` | `th:object`, `th:field`, `<select>` với `th:each` + `th:selected`, `enctype="multipart/form-data"` | [05](../study/archived/05-giao-dien-thymeleaf.md), [11](../study/archived/11-chon-danh-muc-cho-san-pham.md), [15](../study/archived/15-anh-va-mo-ta-san-pham.md) |
+| `categories/list.html`, `categories/form.html` | `CategoryViewController` | `${category.id == null}` (vì `Category.id` là `Long`), `c.products.size()` | [08](../study/archived/08-giao-dien-category.md) |
+| `auth/login.html`, `auth/register.html` | `AuthController` | `${param.error}`, form POST `/login` có CSRF | [12](../study/archived/12-dang-nhap-spring-security.md#bước-7--template-đăng-nhập--đăng-ký) |
+| `error/404.html` | Spring Boot tự gọi | `${path}`, `${message}` | [10](../study/archived/10-trang-404.md) |
 
 Một ví dụ đủ nhiều cú pháp, trích `products/list.html`:
 
 ```html
 <tr th:each="p : ${products}">
-    <td><img class="thumb" th:src="@{${@productService.imageUrl(p)}}" th:alt="${p.name}" loading="lazy"></td>
+    <td><img class="thumb" th:src="@{${imageUrls[p.id]}}" th:alt="${p.name}" loading="lazy"></td>
     <td>
         <b><a th:href="@{/products/{id}(id=${p.id})}" th:text="${p.name}">Tên</a></b>
         <span class="muted"
@@ -317,7 +319,7 @@ Phân biệt "thêm" và "sửa" trong template theo kiểu `id`:
 - `products/form.html`: `${product.id == 0}`, vì `Product.id` là `long` nguyên thuỷ.
 - `categories/form.html`: `${category.id == null}`, vì `Category.id` là `Long`.
 
-Lý do ở [bài 08](../study/08-giao-dien-category.md).
+Lý do ở [bài 08](../study/archived/08-giao-dien-category.md).
 
 Doc chức năng có mô tả giao diện: [quản lý sản phẩm](../product/quan-ly-san-pham.md), [lượt xem & top](../product/luot-xem-va-top-san-pham.md), [quản lý danh mục](../category/quan-ly-danh-muc.md), [đăng nhập & đăng ký](../user/dang-nhap-dang-ky.md), [trang lỗi 404](../common/trang-loi-404.md).
 
@@ -362,9 +364,9 @@ Doc chức năng có mô tả giao diện: [quản lý sản phẩm](../product/
 | Phần lõi không hiện, chỉ thấy "Nội dung trang sẽ được chèn vào đây" | Tên `layout:fragment` ở trang con khác tên trong layout | Cả hai cùng là `content` |
 | Nội dung đặt ngoài `<section layout:fragment>` biến mất | Layout dialect bỏ mọi thứ ngoài fragment | Đưa vào trong fragment |
 | Mô tả có `<b>` hiện nguyên chữ `<b>` | `th:text` escape HTML, đúng như thiết kế | Giữ nguyên. Chỉ dùng `th:utext` với HTML tin cậy được |
-| Danh mục đã lưu nhưng form sửa không chọn sẵn | Viết `th:field` cùng `th:selected`, hoặc so sánh `Long` với `long` sai | Làm như `products/form.html`, xem [bài 11](../study/11-chon-danh-muc-cho-san-pham.md) |
+| Danh mục đã lưu nhưng form sửa không chọn sẵn | Viết `th:field` cùng `th:selected`, hoặc so sánh `Long` với `long` sai | Làm như `products/form.html`, xem [bài 11](../study/archived/11-chon-danh-muc-cho-san-pham.md) |
 | Nâng Spring Boot xong, trang sản phẩm lỗi `forbidden in this context` | Thymeleaf ≥ 3.1.4 cấm `@bean` trong `th:src` | Tính URL ảnh ở controller, đưa vào model |
-| Sửa `.html` không thấy đổi (chế độ dev) | File chưa được copy sang `build/`, hoặc trình duyệt giữ bản cũ | Xem log `app-dev`, tải lại trang. [Bài 04](../study/04-hot-reload.md) |
+| Sửa `.html` không thấy đổi (chế độ dev) | File chưa được copy sang `build/`, hoặc trình duyệt giữ bản cũ | Xem log `app-dev`, tải lại trang. [Bài 04](../study/archived/04-hot-reload.md) |
 | Nút "Quản trị" đã ẩn mà user thường vẫn vào được `/admin` | `sec:authorize` chỉ ẩn giao diện | Chặn thêm trong `SecurityConfig` |
 | `#{key}` hiện `??key_vi_VN??` | Không có `messages.properties` hoặc thiếu key | Tạo file `src/main/resources/messages.properties` |
 

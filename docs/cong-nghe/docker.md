@@ -1,12 +1,12 @@
 # Docker & Docker Compose
 
-> **Dùng trong project từ:** đầu tiên ([README](../../README.md), [bài 01](../study/01-tong-quan.md)); lệnh ở [bài 03](../study/03-cheatsheet.md), chế độ dev ở [bài 04](../study/04-hot-reload.md), thêm MongoDB/Redis ở [bài 14](../study/14-moi-truong-mongodb-redis.md), thư mục upload ở [bài 15 Bước 11](../study/15-anh-va-mo-ta-san-pham.md#bước-11--docker-và-git-không-làm-mất-không-commit-nhầm-ảnh) · **Phiên bản:** Docker Compose v2 (lệnh `docker compose`, file không có khoá `version:`); image `gradle:8.11-jdk21`, `eclipse-temurin:21-jre`, `mysql:8.4`, `mongo:8.0`, `redis:7.4` · **Tài liệu chính thức:** [docs.docker.com](https://docs.docker.com/) · [Compose file reference](https://docs.docker.com/reference/compose-file/) · [Dockerfile reference](https://docs.docker.com/reference/dockerfile/)
+> **Dùng trong project từ:** đầu tiên ([README](../../README.md), [bài 01](../study/archived/01-tong-quan.md)); lệnh ở [bài 03](../study/archived/03-cheatsheet.md), chế độ dev ở [bài 04](../study/archived/04-hot-reload.md), thêm MongoDB/Redis ở [bài 14](../study/archived/14-moi-truong-mongodb-redis.md), thư mục upload ở [bài 15 Bước 11](../study/archived/15-anh-va-mo-ta-san-pham.md#bước-11--docker-và-git-không-làm-mất-không-commit-nhầm-ảnh) · **Phiên bản:** Docker Compose v2 (lệnh `docker compose`, file không có khoá `version:`); image `gradle:9.8.2-jdk25`, `eclipse-temurin:25-jre`, `mysql:8.4`, `mongo:8.0`, `redis:7.4` · **Tài liệu chính thức:** [docs.docker.com](https://docs.docker.com/) · [Compose file reference](https://docs.docker.com/reference/compose-file/) · [Dockerfile reference](https://docs.docker.com/reference/dockerfile/)
 >
-> 🔼 **Sau [bài 16.5](../study/16.5-nang-cap-spring-boot-4.md)** (người học chưa làm): Image build/dev đổi sang **`gradle:9.8.2-jdk21`** (cả `docker-compose.dev.yml` và `Dockerfile`), phải `up -d` để tạo lại container. Image chạy `eclipse-temurin:21-jre` giữ nguyên (Bước 4).
+> 🔼 **Đổi ở [bài 16.5](../study/archived/16.5-nang-cap-spring-boot-4.md)** (đã làm): image build/dev `gradle:8.11-jdk21` → `gradle:9.8.2-jdk21` (Bước 4), rồi Bài tập 1 nâng Java lên 25: **`gradle:9.8.2-jdk25`** (cả `docker-compose.dev.yml` và `Dockerfile`) và image chạy **`eclipse-temurin:25-jre`**. Đổi image thì phải `up -d` để tạo lại container, `restart` không đủ.
 
 ## Nó là gì, giải quyết vấn đề gì
 
-Không có Docker, muốn chạy project này bạn phải tự cài lên máy: JDK 21, Gradle, MySQL 8.4, MongoDB 8.0, Redis 7.4, đúng phiên bản, cấu hình đúng user và mật khẩu. Máy khác (đồng nghiệp, server) lại phải cài lại từ đầu, và thường lệch phiên bản ở đâu đó.
+Không có Docker, muốn chạy project này bạn phải tự cài lên máy: JDK 25, Gradle, MySQL 8.4, MongoDB 8.0, Redis 7.4, đúng phiên bản, cấu hình đúng user và mật khẩu. Máy khác (đồng nghiệp, server) lại phải cài lại từ đầu, và thường lệch phiên bản ở đâu đó.
 
 **Docker đóng gói một chương trình cùng mọi thứ nó cần để chạy (hệ điều hành thu gọn, thư viện, cấu hình) thành một khối chạy giống hệt nhau trên mọi máy.** **Docker Compose** mô tả *nhiều* khối như vậy chạy cùng nhau (app + 3 DB) trong một file YAML, rồi bật/tắt tất cả bằng một lệnh.
 
@@ -43,7 +43,7 @@ Tên image có dạng `tên:tag`. Tag `8.4` của `mysql:8.4` là **tag trôi**:
 
 ```dockerfile
 # ---------- Giai đoạn 1: Build ----------
-FROM gradle:8.11-jdk21 AS build          # image có sẵn JDK 21 + Gradle
+FROM gradle:9.8.2-jdk25 AS build         # image có sẵn JDK 25 + Gradle 9
 WORKDIR /app
 COPY build.gradle settings.gradle ./
 COPY gradle ./gradle
@@ -51,7 +51,7 @@ COPY src ./src
 RUN gradle bootJar --no-daemon -x test   # → build/libs/demo-0.0.1-SNAPSHOT.jar
 
 # ---------- Giai đoạn 2: Run ----------
-FROM eclipse-temurin:21-jre              # chỉ có JRE, không có Gradle, không có source
+FROM eclipse-temurin:25-jre              # chỉ có JRE, không có Gradle, không có source
 WORKDIR /app
 COPY --from=build /app/build/libs/*.jar app.jar   # chỉ lấy file .jar từ giai đoạn 1
 EXPOSE 8080
@@ -148,7 +148,7 @@ Vì vậy `DB_HOST: mysql`, `MONGO_HOST: mongo`, `REDIS_HOST: redis`. Bên trong
 | Redis | `demo-redis` | `redis:6379` | `localhost:6380` (RedisInsight) |
 
 - Cổng bên trái được đổi đi (3313 thay vì 3306...) để không đụng MySQL/Redis cài sẵn trên máy hoặc của dự án khác.
-- App chạy **trong** mạng Docker nên dùng cổng **bên phải** (`DB_PORT: 3306`). Chỉ khi chạy app ngay trên máy (`./gradlew bootRun`) mới dùng cổng bên trái: `DB_PORT=3313 MONGO_PORT=27018 REDIS_PORT=6380 ./gradlew bootRun` ([bài 14](../study/14-moi-truong-mongodb-redis.md#vì-sao-app-lại-dùng-cổng-27017-6379-chứ-không-phải-27018-6380)).
+- App chạy **trong** mạng Docker nên dùng cổng **bên phải** (`DB_PORT: 3306`). Chỉ khi chạy app ngay trên máy (`./gradlew bootRun`) mới dùng cổng bên trái: `DB_PORT=3313 MONGO_PORT=27018 REDIS_PORT=6380 ./gradlew bootRun` ([bài 14](../study/archived/14-moi-truong-mongodb-redis.md#vì-sao-app-lại-dùng-cổng-27017-6379-chứ-không-phải-27018-6380)).
 - Ghi `"3313:3306"` thì Docker mở cổng trên **mọi địa chỉ mạng** của máy, nên máy khác cùng mạng LAN có thể kết nối được nếu firewall cho phép. Muốn chỉ máy mình dùng được thì ghi `"127.0.0.1:6380:6379"`. Điều này đáng lưu ý với Redis vì nó không có mật khẩu.
 
 ### Volume và bind mount: dữ liệu sống ngoài container
@@ -178,7 +178,7 @@ Tên thật của volume có tiền tố là tên project: `java_code_mysql_data
 
 Các DB image chỉ chạy script khởi tạo (tạo database, tạo user từ `MYSQL_USER`, `MONGO_INITDB_ROOT_*`) **khi volume còn trống**. Đổi mật khẩu trong `.env` sau khi volume đã có dữ liệu thì không có tác dụng, phải xoá volume.
 
-Chế độ thường (`docker-compose.yml`) chưa có volume cho `uploads/`, nên ảnh upload nằm trong container và mất khi container bị tạo lại. Cách thêm `uploads_data`: [bài 15 Bước 11](../study/15-anh-va-mo-ta-san-pham.md#chế-độ-thường-docker-composeyml-phải-thêm-volume) (người học chưa làm). Chế độ dev thì `uploads/` nằm luôn trong project trên máy nhờ bind mount.
+Chế độ thường (`docker-compose.yml`) gắn volume `uploads_data` vào `/app/uploads` ([bài 15 Bước 11](../study/archived/15-anh-va-mo-ta-san-pham.md#chế-độ-thường-docker-composeyml-phải-thêm-volume), làm ngày 2026-12-21), nên tạo lại container vẫn còn ảnh; `down -v` thì mất. Chế độ dev thì `uploads/` nằm luôn trong project trên máy nhờ bind mount.
 
 ### Healthcheck và `depends_on`
 
@@ -215,12 +215,12 @@ Trạng thái hiện trong `docker ps`: `(health: starting)` → `(healthy)` ho�
 | | **Thường** (`docker-compose.yml`) | **Dev** (`docker-compose.dev.yml`) |
 |---|---|---|
 | Service | `mysql`, `app` | `mysql`, `mongo`, `redis`, `app-dev` |
-| App chạy bằng | Image tự build từ `Dockerfile`, chạy file `.jar` | Image `gradle:8.11-jdk21`, chạy `gradle bootRun` trên code được mount vào |
+| App chạy bằng | Image tự build từ `Dockerfile`, chạy file `.jar` | Image `gradle:9.8.2-jdk25`, chạy `gradle bootRun` trên code được mount vào |
 | Sửa code | Phải `docker compose up --build` | Tự biên dịch và restart trong vài giây (DevTools) |
 | Mount code | Không | `./:/app` |
 | Dùng khi | Thử giống môi trường thật | Hằng ngày khi đang code |
 
-Cơ chế hot reload (2 tiến trình `gradle classes --continuous` và `gradle bootRun` chạy song song): [bài 04](../study/04-hot-reload.md#cơ-chế-hoạt-động-bên-trong).
+Cơ chế hot reload (2 tiến trình `gradle classes --continuous` và `gradle bootRun` chạy song song): [bài 04](../study/archived/04-hot-reload.md#cơ-chế-hoạt-động-bên-trong).
 
 **`user: "1000:1000"`** (chỉ có ở `app-dev`): mặc định tiến trình trong container chạy bằng `root`. Vì code được mount từ máy bạn, mọi file app-dev tạo ra (`build/`, `logs/`, `uploads/`) sẽ thuộc về `root` trên máy, và bạn không sửa, xoá được nếu không dùng `sudo`. `1000:1000` là user id và group id của user đầu tiên trên Linux/WSL (gõ `id -u` để kiểm tra). Chạy bằng id này thì file tạo ra thuộc về chính bạn. Image `gradle` cũng có sẵn user `gradle` với id 1000, nên thư mục `/home/gradle/.gradle` dùng được bình thường.
 
@@ -232,7 +232,7 @@ Compose đặt **tên project** theo tên thư mục chứa file compose. Cả h
 
 - Dùng chung network `java_code_default` và volume `java_code_mysql_data`. Chuyển qua lại giữa hai chế độ, dữ liệu MySQL vẫn là một.
 - Cả hai đặt `container_name: demo-mysql` và cùng mở cổng `8093`, `3313`. Chạy chế độ này khi chế độ kia chưa tắt sẽ đụng nhau: lỗi `port is already allocated` hoặc `container name ... is already in use`. **Phải `down` chế độ này trước khi `up` chế độ kia.**
-- `docker compose down -v` (file thường) **cũng xoá** `java_code_mysql_data`, tức là xoá luôn dữ liệu MySQL của chế độ dev ([bài 15.5](../study/15.5-reset-du-lieu-va-chay-lai-seeder.md#so-sánh-down--v-và-script-reset)).
+- `docker compose down -v` (file thường) **cũng xoá** `java_code_mysql_data`, tức là xoá luôn dữ liệu MySQL của chế độ dev ([bài 15.5](../study/archived/15.5-reset-du-lieu-va-chay-lai-seeder.md#so-sánh-down--v-và-script-reset)).
 
 Chạy file thường khi các container dev còn đó, compose có thể cảnh báo `Found orphan containers` (container "mồ côi" thuộc cùng project nhưng không có trong file đang dùng). Đó là dấu hiệu chế độ kia chưa được `down`.
 
@@ -244,7 +244,7 @@ Chạy file thường khi các container dev còn đó, compose có thể cảnh
 | `down` | **Xoá** | Xoá | **Giữ** | Giữ |
 | `down -v` | Xoá | Xoá | **Xoá các volume khai báo trong file** | Giữ |
 
-`down -v` là cách "làm sạch tất cả", nhưng với chế độ dev nó xoá cả `gradle_cache` (lần sau phải tải lại thư viện vài phút) và để lại ảnh mồ côi trong `uploads/`. Khi chỉ muốn làm mới dữ liệu, dùng `./script/reset-db.sh` ([bài 15.5](../study/15.5-reset-du-lieu-va-chay-lai-seeder.md), [doc module](../seed/du-lieu-mau.md)). Chỉ dùng `down -v` khi đổi user/mật khẩu DB trong `.env`.
+`down -v` là cách "làm sạch tất cả", nhưng với chế độ dev nó xoá cả `gradle_cache` (lần sau phải tải lại thư viện vài phút) và để lại ảnh mồ côi trong `uploads/`. Khi chỉ muốn làm mới dữ liệu, dùng `./script/reset-db.sh` ([bài 15.5](../study/archived/15.5-reset-du-lieu-va-chay-lai-seeder.md), [doc module](../seed/du-lieu-mau.md)). Chỉ dùng `down -v` khi đổi user/mật khẩu DB trong `.env`.
 
 ## Project này dùng nó thế nào
 
@@ -252,7 +252,7 @@ Chạy file thường khi các container dev còn đó, compose có thể cảnh
 |---|---|---|
 | [`Dockerfile`](../../Dockerfile) | Build 2 giai đoạn, chỉ dùng cho chế độ thường | 01, 03 |
 | [`.dockerignore`](../../.dockerignore) | Không gửi `.git`, `build`, `docs`, `.env`... vào build | 01, 15 |
-| [`docker-compose.yml`](../../docker-compose.yml) | Chế độ thường: `mysql` + `app`. **Chưa có** `mongo`, `redis`, volume `uploads_data` | 01, (14 Bước 2, 15 Bước 11 chưa làm) |
+| [`docker-compose.yml`](../../docker-compose.yml) | Chế độ thường: `mysql`, `mongo`, `redis` + `app` (có volume `uploads_data`). ⚠️ Còn thừa `GRADLE_USER_HOME` và volume `gradle_cache` chép từ bản dev, vô hại | 01, 14 Bước 2, 15 Bước 11 |
 | [`docker-compose.dev.yml`](../../docker-compose.dev.yml) | Chế độ dev: `mysql`, `mongo`, `redis`, `app-dev` | 04, 14 |
 | `.env` / [`.env.example`](../../.env.example) | Tên DB, user, mật khẩu cho compose. `.env` không commit | 01, 14 |
 | [`script/reset-db.sh`](../../script/reset-db.sh) | Reset dữ liệu cả 3 DB bằng `docker exec`, bật lại app bằng `up -d` | 15.5 |
@@ -261,7 +261,7 @@ Chạy file thường khi các container dev còn đó, compose có thể cảnh
 
 ```yaml
   app-dev:
-    image: gradle:8.11-jdk21              # dùng thẳng image có Gradle, không build Dockerfile
+    image: gradle:9.8.2-jdk25             # dùng thẳng image có Gradle, không build Dockerfile
     container_name: demo-app-dev
     user: "1000:1000"                     # file tạo ra thuộc về bạn, không phải root
     working_dir: /app
@@ -286,7 +286,7 @@ Chạy file thường khi các container dev còn đó, compose có thể cảnh
 
 `MONGO_DB` mặc định là `demo_db` trong compose, khác `demo_mongo` của bài 14: chi tiết ở [MongoDB](mongodb.md#tên-database-thật-là-demo_db-không-phải-demo_mongo).
 
-Lệnh hằng ngày nằm ở [bài 03](../study/03-cheatsheet.md) và [bài 04](../study/04-hot-reload.md). Lưu ý bài 03 còn ghi cổng MySQL `3307` ở vài chỗ, cổng thật là `3313`.
+Lệnh hằng ngày nằm ở [bài 03](../study/archived/03-cheatsheet.md) và [bài 04](../study/archived/04-hot-reload.md). Lưu ý bài 03 còn ghi cổng MySQL `3307` ở vài chỗ, cổng thật là `3313`.
 
 ## Tra cứu nhanh
 
@@ -333,15 +333,15 @@ Viết tắt: `DC` = `docker compose -f docker-compose.dev.yml` (chế độ dev
 | Sau `down -v`, lần `up` dev đầu tiên rất lâu | `gradle_cache` bị xoá, tải lại toàn bộ thư viện | Dùng `script/reset-db.sh` thay cho `down -v` khi chỉ cần làm mới dữ liệu |
 | File trong `build/`, `logs/` thuộc `root`, không xoá được | Container chạy bằng root, hoặc id `1000` khác id của bạn | Kiểm tra `id -u`, sửa `user:` cho khớp. Dọn bằng `sudo chown -R $USER build logs` |
 | Lỗi `Timeout waiting to lock ... buildOutputCleanup` | Gradle trong container tranh khoá `.gradle/` với Gradle của VSCode | Giữ nguyên khối `tmpfs` cho `/app/.gradle` |
-| Ảnh upload mất sau `docker compose up --build` (chế độ thường) | `uploads/` nằm trong container, chưa có volume | Thêm `uploads_data` ([bài 15 Bước 11](../study/15-anh-va-mo-ta-san-pham.md#chế-độ-thường-docker-composeyml-phải-thêm-volume)) |
-| Chế độ thường: log `[NoSQL]` báo lỗi, `/actuator/health` trả 503 | `docker-compose.yml` chưa có `mongo`, `redis` | Dùng chế độ dev, hoặc làm bài 14 Bước 2 |
-| Sửa file mà hot reload không chạy (hay gặp trên WSL2) | Sự kiện thay đổi file không truyền vào container | [bài 04 — nếu hot reload không tự kích hoạt](../study/04-hot-reload.md#nếu-hot-reload-không-tự-kích-hoạt) |
+| Ảnh upload mất sau `docker compose up --build` (chế độ thường) | `uploads/` nằm trong container vì compose thiếu volume (trước bài 15 Bước 11), hoặc đã chạy `down -v` | Kiểm tra volume `uploads_data` ([bài 15 Bước 11](../study/archived/15-anh-va-mo-ta-san-pham.md#chế-độ-thường-docker-composeyml-phải-thêm-volume)) |
+| Chế độ thường: log `[NoSQL]` báo lỗi, `/actuator/health` trả 503 | Compose thiếu `mongo` / `redis` hoặc biến `MONGO_HOST` / `REDIS_HOST`, hoặc sửa compose xong chỉ `restart` | Kiểm tra theo bài 14 Bước 2, rồi `docker compose up -d --build` |
+| Sửa file mà hot reload không chạy (hay gặp trên WSL2) | Sự kiện thay đổi file không truyền vào container | [bài 04 — nếu hot reload không tự kích hoạt](../study/archived/04-hot-reload.md#nếu-hot-reload-không-tự-kích-hoạt) |
 | Bật chế độ dev mất 5–10 phút mới vào được app | WSL2 hết RAM phải dùng swap (nhiều JVM của VSCode + Gradle cùng chạy); Gradle biên dịch lại từ đầu mỗi lần bật container | Xem [Hỏi đáp](#bật-container-dev-mất-510-phút-mới-vào-được-app-vì-sao-cải-thiện-thế-nào) |
 | Giá trị trong `application.yml` thành `-localhost` | Viết cú pháp compose `${X:-y}` vào file của Spring | Spring dùng `${X:y}` |
 
 ## Đọc thêm
 
-- Bài học: [01 — Tổng quan](../study/01-tong-quan.md), [03 — Cheatsheet](../study/03-cheatsheet.md), [04 — Hot reload](../study/04-hot-reload.md), [14 — Cài MongoDB + Redis](../study/14-moi-truong-mongodb-redis.md), [15 — Bước 11: Docker và git](../study/15-anh-va-mo-ta-san-pham.md#bước-11--docker-và-git-không-làm-mất-không-commit-nhầm-ảnh), [15.5 — Reset dữ liệu](../study/15.5-reset-du-lieu-va-chay-lai-seeder.md).
+- Bài học: [01 — Tổng quan](../study/archived/01-tong-quan.md), [03 — Cheatsheet](../study/archived/03-cheatsheet.md), [04 — Hot reload](../study/archived/04-hot-reload.md), [14 — Cài MongoDB + Redis](../study/archived/14-moi-truong-mongodb-redis.md), [15 — Bước 11: Docker và git](../study/archived/15-anh-va-mo-ta-san-pham.md#bước-11--docker-và-git-không-làm-mất-không-commit-nhầm-ảnh), [15.5 — Reset dữ liệu](../study/archived/15.5-reset-du-lieu-va-chay-lai-seeder.md).
 - Doc module: [Kiểm tra kết nối Mongo/Redis](../nosql/kiem-tra-ket-noi-mongo-redis.md) (bảng cổng và host), [Dữ liệu mẫu & reset](../seed/du-lieu-mau.md) (script reset).
 - Công nghệ liên quan: [Gradle](gradle.md) (`bootJar`, `bootRun`, `classes --continuous`), [Spring Boot](spring-boot.md) (DevTools, biến môi trường trong `application.yml`, Actuator health), [MySQL](mysql.md), [MongoDB](mongodb.md), [Redis](redis.md).
 - Tài liệu chính thức:
@@ -359,7 +359,7 @@ Các câu hỏi phát sinh trong lúc học.
 
 ### Bật container dev mất 5–10 phút mới vào được app. Vì sao, cải thiện thế nào?
 
-> Hỏi sau [bài 16.5](../study/16.5-nang-cap-spring-boot-4.md) (Spring Boot 4.1.2, image `gradle:9.8.2-jdk25`), khi chạy chế độ dev ([bài 04](../study/04-hot-reload.md)). Số liệu đo ngày 2026-12-15 từ `docker logs -t`, `docker inspect`, `free -m`.
+> Hỏi sau [bài 16.5](../study/archived/16.5-nang-cap-spring-boot-4.md) (Spring Boot 4.1.2, image `gradle:9.8.2-jdk25`), khi chạy chế độ dev ([bài 04](../study/archived/04-hot-reload.md)). Số liệu đo ngày 2026-12-15 từ `docker logs -t`, `docker inspect`, `free -m`.
 
 **Thời gian thật của một lần `up` (tổng ≈ 9 phút):**
 

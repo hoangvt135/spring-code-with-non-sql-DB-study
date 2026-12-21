@@ -1,7 +1,7 @@
 # Đăng nhập, đăng ký và phân quyền
 
-> **Module:** `com.example.demo.user` + `com.example.demo.config.SecurityConfig` · **Bài học nguồn:** [bài 12](../study/12-dang-nhap-spring-security.md), [bài 13](../study/13-du-lieu-mau-seeder.md#bước-2--tạo-user-admin), [bài 15](../study/15-anh-va-mo-ta-san-pham.md#bước-6--securityconfig-cho-phép-xem-ảnh), [bài 17](../study/17-lombok-slf4j-getter-setter.md) · **Cập nhật:** 2026-11-10
-> **Trạng thái code:** ✅ Hoàn thành (đăng ký, đăng nhập, đăng xuất) — theo code thật ngày 2026-11-10. Phân quyền theo role **chưa áp dụng** (bài tập 3 bài 12 chưa làm).
+> **Module:** `com.example.demo.user` + `com.example.demo.config.SecurityConfig` · **Bài học nguồn:** [bài 12](../study/archived/12-dang-nhap-spring-security.md), [bài 13](../study/archived/13-du-lieu-mau-seeder.md#bước-2--tạo-user-admin), [bài 15](../study/archived/15-anh-va-mo-ta-san-pham.md#bước-6--securityconfig-cho-phép-xem-ảnh), [bài 17](../study/17-lombok-slf4j-getter-setter.md) · **Cập nhật:** 2026-12-21
+> **Trạng thái code:** ✅ Hoàn thành (đăng ký, đăng nhập, đăng xuất) — theo code thật ngày 2026-12-21. Phân quyền theo role **chưa áp dụng** (bài tập 3 bài 12 chưa làm).
 
 ## Chức năng này làm gì
 
@@ -50,7 +50,7 @@ POST /register (username, password)
          └── hợp lệ ──► encode password, ép role = "USER", save ──► redirect /login?registered
 ```
 
-Chi tiết: [bài 12, Spring Security đứng trước controller](../study/12-dang-nhap-spring-security.md#spring-security-đứng-trước-controller).
+Chi tiết: [bài 12, Spring Security đứng trước controller](../study/archived/12-dang-nhap-spring-security.md#spring-security-đứng-trước-controller).
 
 ## File liên quan
 
@@ -97,16 +97,16 @@ Không có file cấu hình riêng. Toàn bộ luật nằm trong code `Security
 ## Quy tắc & lưu ý khi sửa
 
 - **Không viết `POST /login`, `POST /logout`** trong controller, Spring Security tự xử lý.
-- **Mọi form web phải dùng `th:action="@{...}"`** để Thymeleaf tự chèn CSRF token. Viết `action="..."` thường sẽ bị **403** ([bài 12, Bước 8](../study/12-dang-nhap-spring-security.md#bước-8--csrf-vì-sao-form-cũ-vẫn-chạy-và-vì-sao-bắt-buộc-dùng-thaction)).
+- **Mọi form web phải dùng `th:action="@{...}"`** để Thymeleaf tự chèn CSRF token. Viết `action="..."` thường sẽ bị **403** ([bài 12, Bước 8](../study/archived/12-dang-nhap-spring-security.md#bước-8--csrf-vì-sao-form-cũ-vẫn-chạy-và-vì-sao-bắt-buộc-dùng-thaction)).
 - **Đăng xuất phải là form POST**, không dùng `<a href="/logout">`.
-- **Không tin role từ form:** `register()` luôn đặt lại `role = "USER"` ([giải thích](../study/12-dang-nhap-spring-security.md#vì-sao-register-ép-role--user)).
-- **Mật khẩu luôn qua `passwordEncoder.encode(...)`** trước khi lưu, kể cả trong seeder. Insert tay bằng SQL thì đăng nhập luôn báo sai ([BCrypt](../study/12-dang-nhap-spring-security.md#bcrypt-vì-sao-không-lưu-mật-khẩu-gốc)).
+- **Không tin role từ form:** `register()` luôn đặt lại `role = "USER"` ([giải thích](../study/archived/12-dang-nhap-spring-security.md#vì-sao-register-ép-role--user)).
+- **Mật khẩu luôn qua `passwordEncoder.encode(...)`** trước khi lưu, kể cả trong seeder. Insert tay bằng SQL thì đăng nhập luôn báo sai ([BCrypt](../study/archived/12-dang-nhap-spring-security.md#bcrypt-vì-sao-không-lưu-mật-khẩu-gốc)).
 - **Có hai class `User`**: trong `UserService` phải ghi tên đầy đủ `org.springframework.security.core.userdetails.User` cho class của Spring.
 - **Thêm URL công khai mới** (thư mục tĩnh, trang public) thì thêm vào `requestMatchers(...).permitAll()`, đặt trước `anyRequest()`. Ví dụ bài 15 đã thêm `/images/**` và `/uploads/**`.
-- Muốn phân quyền (chỉ ADMIN được xoá): thêm `.requestMatchers(...).hasRole("ADMIN")` **trước** `anyRequest()`, xem bài tập 3 của [bài 12](../study/12-dang-nhap-spring-security.md#bài-tập). Chỉ ẩn link bằng `sec:authorize` là chưa đủ.
+- Muốn phân quyền (chỉ ADMIN được xoá): thêm `.requestMatchers(...).hasRole("ADMIN")` **trước** `anyRequest()`, xem bài tập 3 của [bài 12](../study/archived/12-dang-nhap-spring-security.md#bài-tập). Chỉ ẩn link bằng `sec:authorize` là chưa đủ.
 - Nav trong `layout.html`: cả hai khối đều là `sec:authorize="isAuthenticated()"`, nên ở trang `/login`, `/register` (chưa đăng nhập) nav **trống**. Hai trang này tự có link qua lại với nhau.
   ⚠️ Khác bài học: bài 12 Bước 9 để link Sản phẩm / Danh mục luôn hiện và có thêm khối `sec:authorize="!isAuthenticated()"` chứa link Đăng nhập / Đăng ký. Code bọc link Sản phẩm / Danh mục trong `<span class="nav-user" sec:authorize="isAuthenticated()">` và **không có** khối `!isAuthenticated()`.
-- ⚠️ Khác bài học: bài 12 Bước 9 thêm CSS `.nav-user`, `form.inline`, `.alert`, `.alert-error`, `.alert-ok` vào `static/css/app.css`, nhưng code **chưa có** các class này. Thông báo lỗi/thành công ở trang login/register và nút Đăng xuất vì vậy hiện không có định dạng riêng.
+- ⚠️ Khác bài học: bài 12 Bước 9 thêm CSS `.nav-user`, `form.inline`, `.alert`, `.alert-error`, `.alert-ok` vào `static/css/app.css`, nhưng code **chưa có** các class này. Thông báo lỗi/thành công ở trang login/register và nút Đăng xuất vì vậy hiện không có định dạng riêng. Người học chốt ngày 2026-12-21: bỏ khối `!isAuthenticated()` và CSS này là **cố ý** (trang đăng nhập không cần menu, CSS chỉ là trang trí), bài 12 tính là xong.
 
 ## Liên quan
 
@@ -119,7 +119,7 @@ Không có file cấu hình riêng. Toàn bộ luật nằm trong code `Security
 
 | Bài | Thay đổi |
 |---|---|
-| [12](../study/12-dang-nhap-spring-security.md) | Thêm thư viện security; tạo `User`, `UserRepository`, `UserService`, `AuthController`, `SecurityConfig`, `auth/login.html`, `auth/register.html`; nav "Xin chào" + Đăng xuất |
-| [13](../study/13-du-lieu-mau-seeder.md#bước-2--tạo-user-admin) | `DataSeeder` tạo `admin` / `admin123` role `ADMIN` nếu chưa có |
-| [15](../study/15-anh-va-mo-ta-san-pham.md#bước-6--securityconfig-cho-phép-xem-ảnh) | `permitAll` thêm `/images/**` và `FileStorageService.URL_PREFIX + "**"` (`/uploads/**`) |
+| [12](../study/archived/12-dang-nhap-spring-security.md) | Thêm thư viện security; tạo `User`, `UserRepository`, `UserService`, `AuthController`, `SecurityConfig`, `auth/login.html`, `auth/register.html`; nav "Xin chào" + Đăng xuất |
+| [13](../study/archived/13-du-lieu-mau-seeder.md#bước-2--tạo-user-admin) | `DataSeeder` tạo `admin` / `admin123` role `ADMIN` nếu chưa có |
+| [15](../study/archived/15-anh-va-mo-ta-san-pham.md#bước-6--securityconfig-cho-phép-xem-ảnh) | `permitAll` thêm `/images/**` và `FileStorageService.URL_PREFIX + "**"` (`/uploads/**`) |
 | [17](../study/17-lombok-slf4j-getter-setter.md) | ⬜ Chưa làm. `User` dùng `@Getter @Setter` (bỏ 8 getter/setter viết tay). Không dùng `@ToString`/`@Data` để tránh in `password` ra log |

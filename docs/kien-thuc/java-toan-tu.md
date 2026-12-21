@@ -6,7 +6,7 @@ Mỗi mục là một câu hỏi phát sinh trong lúc học, ghi rõ hỏi ở 
 
 ## `return a() && b() && c();` hoạt động thế nào? (toán tử `&&` và cơ chế "đoản mạch")
 
-> Hỏi ở: câu hỏi ngoài giáo trình (đoạn code mẫu trên mạng). Liên hệ với [Bài 02 — Bước 3: Service](../study/02-thuc-hanh-crud.md#bước-3--service-chứa-logic-nghiệp-vụ), nơi có `product.getPrice() != null && product.getPrice() < 0`.
+> Hỏi ở: câu hỏi ngoài giáo trình (đoạn code mẫu trên mạng). Liên hệ với [Bài 02 — Bước 3: Service](../study/archived/02-thuc-hanh-crud.md#bước-3--service-chứa-logic-nghiệp-vụ), nơi có `product.getPrice() != null && product.getPrice() < 0`.
 
 Đoạn code mẫu:
 

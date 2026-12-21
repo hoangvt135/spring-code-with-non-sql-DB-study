@@ -43,4 +43,9 @@ public class ProductController {
     public void delete(@PathVariable Long id) {
         service.delete(id);
     }
+
+    @GetMapping("/by-category/{categoryId}")
+        public List<Product> getByCategory(@PathVariable Long categoryId) {
+    return service.findByCategory(categoryId);   // thêm method này ở service (dưới)
+    }
 }

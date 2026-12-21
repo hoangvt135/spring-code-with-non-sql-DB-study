@@ -1,7 +1,7 @@
 # Cấu hình theo module (`config/<module>.properties` + AppConfig)
 
-> **Module:** `common` (`ModuleConfigLoader`, `AppConfig`) · **Bài học nguồn:** [bài 16 Bước 2](../study/16-luot-xem-top-san-pham-redis.md#bước-2--mỗi-module-một-file-properties-đọc-qua-package-common), [bài 16.5](../study/16.5-nang-cap-spring-boot-4.md), [bài 17](../study/17-lombok-slf4j-getter-setter.md) · **Cập nhật:** 2026-11-10
-> **Trạng thái code:** ✅ Hoàn thành — theo code thật ngày 2026-11-10
+> **Module:** `common` (`ModuleConfigLoader`, `AppConfig`) · **Bài học nguồn:** [bài 16 Bước 2](../study/archived/16-luot-xem-top-san-pham-redis.md#bước-2--mỗi-module-một-file-properties-đọc-qua-package-common), [bài 16.5](../study/archived/16.5-nang-cap-spring-boot-4.md), [bài 17](../study/17-lombok-slf4j-getter-setter.md) · **Cập nhật:** 2026-12-21
+> **Trạng thái code:** ✅ Hoàn thành — theo code thật ngày 2026-12-21
 
 ## Chức năng này làm gì
 
@@ -40,7 +40,7 @@ Tìm một key (cao → thấp): tham số dòng lệnh → biến môi trườn
 | File | Vai trò |
 |---|---|
 | [`common/ModuleConfigLoader.java`](../../src/main/java/com/example/demo/common/ModuleConfigLoader.java) | Nạp `config/*.properties` (UTF-8, `addLast`). Log bằng `DeferredLogFactory` vì lúc này hệ thống log chưa sẵn sàng |
-| [`resources/META-INF/spring.factories`](../../src/main/resources/META-INF/spring.factories) | 1 dòng đăng ký `ModuleConfigLoader`. Thiếu file này thì loader không bao giờ chạy |
+| [`resources/META-INF/spring.factories`](../../src/main/resources/META-INF/spring.factories) | 1 dòng đăng ký `ModuleConfigLoader`, khoá `org.springframework.boot.EnvironmentPostProcessor` (từ bài 16.5; trước đó `org.springframework.boot.env.EnvironmentPostProcessor`). Thiếu file này thì loader không bao giờ chạy |
 | [`common/AppConfig.java`](../../src/main/java/com/example/demo/common/AppConfig.java) | Bọc `Environment.getRequiredProperty`: `getString`, `getInt`, `getDuration` |
 | [`resources/config/upload.properties`](../../src/main/resources/config/upload.properties) | `app.upload.dir` → `storage/FileStorageService` |
 | [`resources/config/product.properties`](../../src/main/resources/config/product.properties) | `app.product.default-image` → `product/ProductService` |
@@ -60,7 +60,7 @@ Không lưu gì. Các key hiện có:
 
 ## Cấu hình
 
-**Thêm cấu hình mới cho một module** ([bài 16](../study/16-luot-xem-top-san-pham-redis.md#sau-này-thêm-module-mới-ví-dụ-review-ở-bài-18)), chỉ 2 việc:
+**Thêm cấu hình mới cho một module** ([bài 16](../study/archived/16-luot-xem-top-san-pham-redis.md#sau-này-thêm-module-mới-ví-dụ-review-ở-bài-18)), chỉ 2 việc:
 
 1. Thêm dòng vào `config/<module>.properties` (tạo file mới nếu module chưa có), ví dụ `app.review.max-length=1000`.
 2. Trong service: nhận `AppConfig config` qua constructor, gọi `this.maxLength = config.getInt("app.review.max-length");` và lưu vào field `final`.
@@ -73,7 +73,7 @@ Cú pháp file `.properties`:
 - **Không viết dấu nháy**: `"30d"` sẽ đọc ra cả dấu nháy.
 - Comment bằng `#`. Placeholder `${BIEN:mac_dinh}` dùng được như trong yml.
 - **Thời gian luôn kèm đơn vị** (`ms`, `s`, `m`, `h`, `d`). Số trơn = mili giây.
-- Ghi đè tạm không cần sửa file: đặt biến môi trường (xem [bài 16 ③](../study/16-luot-xem-top-san-pham-redis.md#bước-2--mỗi-module-một-file-properties-đọc-qua-package-common)).
+- Ghi đè tạm không cần sửa file: đặt biến môi trường (xem [bài 16 ③](../study/archived/16-luot-xem-top-san-pham-redis.md#bước-2--mỗi-module-một-file-properties-đọc-qua-package-common)).
 
 ## Quy tắc & lưu ý khi sửa
 
@@ -98,7 +98,7 @@ Cú pháp file `.properties`:
 
 | Bài | Thay đổi |
 |---|---|
-| [15](../study/15-anh-va-mo-ta-san-pham.md#bước-1--cấu-hình-trong-applicationyml) | Cấu hình `app.upload.dir`, `app.product.default-image` nằm trong khối `app:` của `application.yml`, đọc bằng `@Value` |
-| [16 Bước 2](../study/16-luot-xem-top-san-pham-redis.md#bước-2--mỗi-module-một-file-properties-đọc-qua-package-common) | Tách ra `config/{upload,product,stats}.properties`; thêm `ModuleConfigLoader`, `spring.factories`, `AppConfig`; bỏ khối `app:`; xoá `stats/StatsProperties.java` |
-| [16.5](../study/16.5-nang-cap-spring-boot-4.md) | ⬜ Chưa làm. Spring Boot 4: `ModuleConfigLoader` import `org.springframework.boot.EnvironmentPostProcessor` (package cũ `...boot.env` bị đánh dấu sẽ xoá); key trong `META-INF/spring.factories` đổi theo. `DeferredLogFactory` không đổi |
+| [15](../study/archived/15-anh-va-mo-ta-san-pham.md#bước-1--cấu-hình-trong-applicationyml) | Cấu hình `app.upload.dir`, `app.product.default-image` nằm trong khối `app:` của `application.yml`, đọc bằng `@Value` |
+| [16 Bước 2](../study/archived/16-luot-xem-top-san-pham-redis.md#bước-2--mỗi-module-một-file-properties-đọc-qua-package-common) | Tách ra `config/{upload,product,stats}.properties`; thêm `ModuleConfigLoader`, `spring.factories`, `AppConfig`; bỏ khối `app:`; xoá `stats/StatsProperties.java` |
+| [16.5](../study/archived/16.5-nang-cap-spring-boot-4.md) | Spring Boot 4: `ModuleConfigLoader` import `org.springframework.boot.EnvironmentPostProcessor` (package cũ `...boot.env` bị đánh dấu sẽ xoá); key trong `META-INF/spring.factories` đổi theo. `DeferredLogFactory` không đổi |
 | [17](../study/17-lombok-slf4j-getter-setter.md) | Không đổi code. `ModuleConfigLoader` **giữ** `DeferredLogFactory`, không dùng `@Slf4j`, vì nó chạy trước khi hệ thống log sẵn sàng |

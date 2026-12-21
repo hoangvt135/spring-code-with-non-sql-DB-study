@@ -1,8 +1,8 @@
 # Lombok
 
-> **Dùng trong project từ:** [bài 17](../study/17-lombok-slf4j-getter-setter.md) · **Phiên bản:** Lombok 1.18.36 (Spring Boot 3.4.1 tự chọn; sau [bài 16.5](../study/16.5-nang-cap-spring-boot-4.md) là 1.18.48 do Spring Boot 4.1.2 chọn, nên `build.gradle` không ghi số phiên bản) · **Tài liệu chính thức:** [projectlombok.org/features](https://projectlombok.org/features/), [Cài với Gradle](https://projectlombok.org/setup/gradle)
+> **Dùng trong project từ:** [bài 17](../study/17-lombok-slf4j-getter-setter.md) · **Phiên bản:** Lombok 1.18.48 (Spring Boot 4.1.2 tự chọn, nên `build.gradle` không ghi số phiên bản; bản này đã hỗ trợ JDK 25 mà project đang dùng. Trước [bài 16.5](../study/archived/16.5-nang-cap-spring-boot-4.md) là 1.18.36) · **Tài liệu chính thức:** [projectlombok.org/features](https://projectlombok.org/features/), [Cài với Gradle](https://projectlombok.org/setup/gradle)
 
-> **Trạng thái hiện tại (kiểm tra ngày 2026-11-10):** người học **chưa làm** bài 17. `build.gradle` **chưa có** Lombok. 5 class vẫn khai báo logger bằng `LoggerFactory.getLogger(...)`, và 3 entity `Product`, `Category`, `User` vẫn viết getter/setter bằng tay. Mọi đoạn "project dùng thế nào" dưới đây mô tả trạng thái **sau** khi làm xong bài 17.
+> **Trạng thái hiện tại (kiểm tra ngày 2026-12-21):** người học **chưa làm** bài 17. `build.gradle` **chưa có** Lombok. 5 class vẫn khai báo logger bằng `LoggerFactory.getLogger(...)`, và 3 entity `Product`, `Category`, `User` vẫn viết getter/setter bằng tay. Mọi đoạn "project dùng thế nào" dưới đây mô tả trạng thái **sau** khi làm xong bài 17.
 
 ## Nó là gì, giải quyết vấn đề gì
 

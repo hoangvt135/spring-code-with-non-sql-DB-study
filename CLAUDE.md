@@ -4,10 +4,10 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Bối cảnh dự án
 
-Đây là project **học tập** (Spring Boot + Java 21 + MySQL 8.4 + Docker), không phải sản phẩm thật.
+Đây là project **học tập** (Spring Boot + Java 25 + MySQL 8.4 + Docker), không phải sản phẩm thật.
 
-**Phiên bản:** code hiện tại là Spring Boot **3.4.1** + Gradle 8.11. [Bài 16.5](docs/study/16.5-nang-cap-spring-boot-4.md) nâng lên Spring Boot **4.1.2** + Gradle **9.8.2**. Luôn đọc `build.gradle` để biết người học đã làm bài 16.5 chưa, rồi dùng đúng cú pháp của phiên bản đó. Từ 4.x: starter `spring-boot-starter-webmvc`, property `spring.mongodb.*` và `spring.web.error.*`, `org.springframework.boot.EnvironmentPostProcessor`, Jackson 3. **Không gọi bean (`@tênBean`) trong `th:src` / `th:href` / `th:utext`** (Thymeleaf ≥ 3.1.4 cấm): tính giá trị trong controller rồi đưa vào model.
-Người dùng đang **vừa học vừa làm** theo giáo trình trong [docs/study/](docs/study/) (01 → 17, có thêm bài 15.5 và 16.5), viết bằng tiếng Việt. Tài liệu từng module (chức năng đã làm được) nằm ở `docs/<module>/`. Lộ trình tiếp theo và tiến độ: xem [docs/ke-hoach.md](docs/ke-hoach.md).
+**Phiên bản:** code hiện tại là Spring Boot **4.1.2** + Gradle **9.8.2** + JDK **25** (người học đã làm [bài 16.5](docs/study/archived/16.5-nang-cap-spring-boot-4.md) và Bài tập 1 của bài đó: image `gradle:9.8.2-jdk25`, `eclipse-temurin:25-jre`). Các bài 01–16 viết cho Spring Boot 3.4.1 + JDK 21: khi đọc bài cũ, đối chiếu với cú pháp 4.x dưới đây. Luôn đọc `build.gradle` trước khi viết code để chắc phiên bản. Từ 4.x: starter `spring-boot-starter-webmvc`, property `spring.mongodb.*` và `spring.web.error.*`, `org.springframework.boot.EnvironmentPostProcessor`, Jackson 3. **Không gọi bean (`@tênBean`) trong `th:src` / `th:href` / `th:utext`** (Thymeleaf ≥ 3.1.4 cấm): tính giá trị trong controller rồi đưa vào model.
+Người dùng đang **vừa học vừa làm** theo giáo trình trong [docs/study/](docs/study/) (01 → 17, có thêm bài 15.5 và 16.5), viết bằng tiếng Việt. Bài đã hoàn thành được `/m-check_study_process` chuyển vào **`docs/study/archived/`** (giữ nguyên tên file), nên tìm bài thì tìm ở cả hai thư mục. Tài liệu từng module (chức năng đã làm được) nằm ở `docs/<module>/`. Lộ trình tiếp theo và tiến độ: xem [docs/ke-hoach.md](docs/ke-hoach.md).
 
 Hệ quả cho cách làm việc:
 - **Trả lời và comment code bằng tiếng Việt.** Toàn bộ README, docs và comment trong source đều là tiếng Việt.
@@ -24,7 +24,7 @@ Hệ quả cho cách làm việc:
 
   | Loại | Nơi lưu | Đặt tên |
   |---|---|---|
-  | Bài học | `docs/study/` | Đánh số tiếp theo, ví dụ `17-...md` |
+  | Bài học | `docs/study/` (bài đã xong nằm ở `docs/study/archived/`) | Đánh số tiếp theo số lớn nhất của **cả hai** thư mục, ví dụ `18-...md` |
   | Tài liệu module (chức năng) | `docs/<module>/` | Tên chức năng, không đánh số, ví dụ `docs/product/quan-ly-san-pham.md` |
   | Test case của chức năng | `docs/<module>/` | `testcase-<tên-chức-năng>.md` |
   | Giới thiệu công nghệ (Spring, Redis, MongoDB...) | `docs/cong-nghe/` | Tên công nghệ, ví dụ `redis.md` |
@@ -141,7 +141,7 @@ docker compose -f docker-compose.dev.yml up -d
 docker compose -f docker-compose.dev.yml logs -f app-dev   # xem app tự restart
 docker compose -f docker-compose.dev.yml down
 
-# Gradle (nếu chạy trực tiếp trên host, cần JDK 21)
+# Gradle (nếu chạy trực tiếp trên host, cần JDK 25)
 ./gradlew build
 ./gradlew bootRun
 ./gradlew test
@@ -156,7 +156,7 @@ docker exec -it demo-mysql mysql -u demo_user -pdemo_pass demo_db
 
 Cổng: app `8093` → 8080 trong container; MySQL `3313` → 3306; MongoDB `27018` → 27017; Redis `6380` → 6379. Trong mạng Docker, host của DB là tên service (`mysql`, `mongo`, `redis`), không phải `localhost`.
 
-`docker-compose.dev.yml` và `docker-compose.yml` **dùng chung container name `demo-mysql` và cùng cổng 8093** → không chạy đồng thời được, phải `down` cái này trước khi `up` cái kia. Hai file nằm cùng thư mục nên Docker coi là **cùng project `java_code`**: dùng chung network và volume `java_code_mysql_data`. Vì thế `docker compose down -v` (file thường) cũng xoá dữ liệu MySQL của chế độ dev. Hiện **chỉ `docker-compose.dev.yml` có `mongo` và `redis`** (bài 14). `docker-compose.yml` chưa được thêm.
+`docker-compose.dev.yml` và `docker-compose.yml` **dùng chung container name `demo-mysql`, `demo-mongo`, `demo-redis` và cùng cổng 8093** → không chạy đồng thời được, phải `down` cái này trước khi `up` cái kia. Hai file nằm cùng thư mục nên Docker coi là **cùng project `java_code`**: dùng chung network và volume `java_code_mysql_data`, `java_code_mongo_data`, `java_code_redis_data`. Vì thế `docker compose down -v` (file thường) cũng xoá dữ liệu MySQL, MongoDB, Redis của chế độ dev. Cả hai file đều có `mongo` và `redis` (bài 14, file thường thêm ở Bước 2). Chế độ thường giữ ảnh upload trong volume `uploads_data` (bài 15 Bước 11), chế độ dev giữ ở `uploads/` trong project.
 
 ## Kiến trúc
 
@@ -201,14 +201,14 @@ Mọi trang đều bắt đăng nhập (`anyRequest().authenticated()` trong `Se
 
 ### Schema DB và quan hệ
 
-`spring.jpa.hibernate.ddl-auto: update` — **bảng do Hibernate tự sinh từ entity, không có file migration nào**. Sửa entity là bảng tự đổi theo (chỉ thêm, không xoá cột cũ, không sửa cột đã có). Khi cần reset sạch: `docker compose -f docker-compose.dev.yml down -v`, hoặc script `script/reset-db.sh` của [bài 15.5](docs/study/15.5-reset-du-lieu-va-chay-lai-seeder.md) (thư mục thật là `script/`, bài 15.5 ghi `scripts/`). Sau khi reset, `DataSeeder` tạo lại `admin` / `admin123` và dữ liệu mẫu. **Mỗi lần thêm trường vào entity thì nhớ cập nhật seeder.**
+`spring.jpa.hibernate.ddl-auto: update` — **bảng do Hibernate tự sinh từ entity, không có file migration nào**. Sửa entity là bảng tự đổi theo (chỉ thêm, không xoá cột cũ, không sửa cột đã có). Khi cần reset sạch: `docker compose -f docker-compose.dev.yml down -v`, hoặc script `script/reset-db.sh` của [bài 15.5](docs/study/archived/15.5-reset-du-lieu-va-chay-lai-seeder.md) (thư mục thật là `script/`, bài 15.5 ghi `scripts/`). Sau khi reset, `DataSeeder` tạo lại `admin` / `admin123` và dữ liệu mẫu. **Mỗi lần thêm trường vào entity thì nhớ cập nhật seeder.**
 
 Dữ liệu ngoài MySQL: ảnh upload nằm ở thư mục `uploads/` (DB chỉ lưu tên file, bài 15). MongoDB và Redis là **DB phụ** (bài 14 trở đi). Giữa chúng và MySQL **không có transaction chung**, nên xoá dữ liệu ở MySQL thì phải tự dọn bên kia.
 
-`Category 1 — N Product`: `Product` giữ `@ManyToOne` + `@JoinColumn(name = "category_id")` (phía chủ), `Category` giữ `@OneToMany(mappedBy = "category")`. Phía `Category.products` **bắt buộc có `@JsonIgnore`** để chặn vòng lặp JSON vô tận khi serialize — xem [docs/study/06-quan-he-model.md](docs/study/06-quan-he-model.md) bước 3. Khi thêm quan hệ 2 chiều mới, làm y hệt.
+`Category 1 — N Product`: `Product` giữ `@ManyToOne` + `@JoinColumn(name = "category_id")` (phía chủ), `Category` giữ `@OneToMany(mappedBy = "category")`. Phía `Category.products` **bắt buộc có `@JsonIgnore`** để chặn vòng lặp JSON vô tận khi serialize — xem [docs/study/archived/06-quan-he-model.md](docs/study/archived/06-quan-he-model.md) bước 3. Khi thêm quan hệ 2 chiều mới, làm y hệt.
 
 ### Tầng view (Thymeleaf)
 
 Template nằm ở `src/main/resources/templates/`, tên trả về từ controller ứng với đường dẫn tương đối (`"products/list"` → `templates/products/list.html`).
 
-Mọi trang con dùng layout tổng `fragments/layout.html` qua thymeleaf-layout-dialect (`layout:decorate`, `layout:fragment="content"`, bài 07). CSS chung nằm ở `static/css/app.css`, không viết `<style>` nội tuyến. Ảnh tĩnh của lập trình viên nằm ở `static/images/` (ví dụ ảnh mặc định `product-default.jpg`). Template gọi được bean Spring trực tiếp, ví dụ `${@productService.imageUrl(p)}`.
+Mọi trang con dùng layout tổng `fragments/layout.html` qua thymeleaf-layout-dialect (`layout:decorate`, `layout:fragment="content"`, bài 07). CSS chung nằm ở `static/css/app.css`, không viết `<style>` nội tuyến. Ảnh tĩnh của lập trình viên nằm ở `static/images/` (ví dụ ảnh mặc định `product-default.jpg`). Template **không** gọi bean Spring (từ bài 16.5): controller tính sẵn giá trị rồi đưa vào model, ví dụ URL ảnh qua `productService.imageUrl(product)` / `imageUrls(list)` → biến `imageUrl` / `imageUrls`.

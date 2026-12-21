@@ -131,4 +131,8 @@ public class ProductService {
         }
         return urls;
     }
+
+    public List<Product> findByCategory(Long categoryId) {
+        return productRepository.findByCategoryId(categoryId);
+    }
 }

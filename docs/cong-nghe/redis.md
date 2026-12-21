@@ -1,8 +1,8 @@
 # Redis
 
-> **Dùng trong project từ:** [bài 14](../study/14-moi-truong-mongodb-redis.md) (dựng môi trường), [bài 16](../study/16-luot-xem-top-san-pham-redis.md) (tính năng thật đầu tiên) · **Phiên bản:** `redis:7.4` (theo `docker-compose.dev.yml`), Spring Data Redis đi kèm Spring Boot 3.4.1, driver Lettuce · **Tài liệu chính thức:** [redis.io/docs](https://redis.io/docs/latest/) · [danh sách lệnh](https://redis.io/docs/latest/commands/) · [Spring Data Redis](https://docs.spring.io/spring-data/redis/reference/)
+> **Dùng trong project từ:** [bài 14](../study/archived/14-moi-truong-mongodb-redis.md) (dựng môi trường), [bài 16](../study/archived/16-luot-xem-top-san-pham-redis.md) (tính năng thật đầu tiên) · **Phiên bản:** `redis:7.4` (theo `docker-compose.dev.yml`), Spring Data Redis 4.1.2, driver Lettuce 7.5.2 (theo Spring Boot 4.1.2) · **Tài liệu chính thức:** [redis.io/docs](https://redis.io/docs/latest/) · [danh sách lệnh](https://redis.io/docs/latest/commands/) · [Spring Data Redis](https://docs.spring.io/spring-data/redis/reference/)
 >
-> 🔼 **Sau [bài 16.5](../study/16.5-nang-cap-spring-boot-4.md)** (người học chưa làm): Lettuce **7.5**. Property `spring.data.redis.*` **không** đổi; code Redis không phải sửa.
+> 🔼 **Đổi ở [bài 16.5](../study/archived/16.5-nang-cap-spring-boot-4.md)** (đã làm): Lettuce 6.4 → **7.5**. Property `spring.data.redis.*` **không** đổi; code Redis không phải sửa.
 
 ## Nó là gì, giải quyết vấn đề gì
 
@@ -32,7 +32,7 @@ Redis **không thay MySQL**. Nó giải quyết những việc mà MySQL làm đ
 1. **Dữ liệu nằm trong RAM**, nên dung lượng bị giới hạn bởi RAM, và có thể mất vài phút dữ liệu cuối nếu Redis sập đột ngột (xem [Độ bền dữ liệu](#độ-bền-dữ-liệu-rdb-snapshot-và-volume-redis_data)).
 2. **Không có quan hệ, không có truy vấn phức tạp.** Không thể hỏi "các sản phẩm giá dưới 100 nghìn thuộc danh mục X". Chỉ hỏi được theo **key**.
 
-Vì vậy quy tắc của project (đặt ra ở [bài 16](../study/16-luot-xem-top-san-pham-redis.md#quy-tắc-của-bài-này)): **MySQL giữ dữ liệu chính. Redis chỉ giữ dữ liệu phụ, mất hoặc lệch một chút cũng được.**
+Vì vậy quy tắc của project (đặt ra ở [bài 16](../study/archived/16-luot-xem-top-san-pham-redis.md#quy-tắc-của-bài-này)): **MySQL giữ dữ liệu chính. Redis chỉ giữ dữ liệu phụ, mất hoặc lệch một chút cũng được.**
 
 ## Khái niệm cốt lõi
 
@@ -57,7 +57,7 @@ Lệnh `TYPE <key>` cho biết key đang thuộc kiểu nào.
 
 Redis xử lý lệnh **lần lượt từng lệnh một** (một luồng chính). Hai người cùng gửi `ZINCRBY` vào cùng một lúc thì Redis vẫn chạy lệnh này xong rồi mới tới lệnh kia. Vì vậy một lệnh không bao giờ bị lệnh khác chen vào giữa. Tính chất này gọi là **atomic**.
 
-Đây là lý do [bài 16](../study/16-luot-xem-top-san-pham-redis.md#bước-3--productstatsservice-mọi-thao-tác-với-redis) dùng `incrementScore` (một lệnh `ZINCRBY`) chứ không "đọc số cũ, cộng 1, ghi lại" bằng Java: cách sau là 2 lệnh, giữa hai lệnh người khác có thể chen vào, làm mất lượt đếm.
+Đây là lý do [bài 16](../study/archived/16-luot-xem-top-san-pham-redis.md#bước-3--productstatsservice-mọi-thao-tác-với-redis) dùng `incrementScore` (một lệnh `ZINCRBY`) chứ không "đọc số cũ, cộng 1, ghi lại" bằng Java: cách sau là 2 lệnh, giữa hai lệnh người khác có thể chen vào, làm mất lượt đếm.
 
 Lưu ý: atomic chỉ đúng cho **từng lệnh**. `recordView()` gửi 5 lệnh liên tiếp, và 5 lệnh đó **không** atomic khi gộp lại. Với lượt xem thì không sao. Muốn gộp nhiều lệnh thành một khối thì Redis có `MULTI`/`EXEC` hoặc script Lua, project chưa dùng (bài 16, bài tập 6).
 
@@ -83,7 +83,7 @@ Trong Spring, mỗi kiểu có một "bộ lệnh" riêng, lấy qua `opsForXxx(
 | Sorted Set | `redisTemplate.opsForZSet()` | `ZSetOperations` |
 | Hash | `redisTemplate.opsForHash()` | `HashOperations` |
 
-`opsForXxx()` **chưa gửi gì** tới Redis, nó chỉ trả về bộ lệnh. Hàm gọi tiếp theo (`set`, `leftPush`, `incrementScore`...) mới thật sự gửi lệnh. Cách đọc dòng gọi nối nhau `a.b().c()`: xem [bài 14 Bước 5](../study/14-moi-truong-mongodb-redis.md#bước-5--thử-ghiđọc-lúc-khởi-động-nosqlconnectioncheck) và [sổ tay](../kien-thuc/doc-bai-hoc-va-tra-cuu.md#hàm-có-sẵn-của-thư-viện-ví-dụ-opsforzset-ở-đâu-ra-làm-sao-biết-nó-làm-gì).
+`opsForXxx()` **chưa gửi gì** tới Redis, nó chỉ trả về bộ lệnh. Hàm gọi tiếp theo (`set`, `leftPush`, `incrementScore`...) mới thật sự gửi lệnh. Cách đọc dòng gọi nối nhau `a.b().c()`: xem [bài 14 Bước 5](../study/archived/14-moi-truong-mongodb-redis.md#bước-5--thử-ghiđọc-lúc-khởi-động-nosqlconnectioncheck) và [sổ tay](../kien-thuc/doc-bai-hoc-va-tra-cuu.md#hàm-có-sẵn-của-thư-viện-ví-dụ-opsforzset-ở-đâu-ra-làm-sao-biết-nó-làm-gì).
 
 Lệnh từng kiểu và hàm Java tương ứng nằm ở [Tra cứu nhanh](#tra-cứu-nhanh). Dưới đây là ví dụ để hình dung.
 
@@ -157,7 +157,7 @@ demo:last-startup           ← thời điểm app khởi động gần nhất (
 - RedisInsight và nhiều công cụ khác hiện key thành cây thư mục theo dấu `:`.
 - Trong code, tên key là **hằng số** (`VIEWS_KEY`, `RECENT_KEY_PREFIX` trong `ProductStatsService`), không viết rải rác, để khỏi gõ sai.
 
-Chi tiết lý do: [bài 16 — Đặt tên key](../study/16-luot-xem-top-san-pham-redis.md#đặt-tên-key).
+Chi tiết lý do: [bài 16 — Đặt tên key](../study/archived/16-luot-xem-top-san-pham-redis.md#đặt-tên-key).
 
 ### Độ bền dữ liệu: RDB snapshot và volume `redis_data`
 
@@ -172,13 +172,13 @@ Image `redis:7.4` chạy Redis **không kèm file cấu hình**, nên dùng cấ
 
 Khi container dừng **bình thường** (`docker stop`, `docker compose down`), Redis chụp một lần cuối trước khi tắt, nên không mất gì. Chỉ khi bị giết đột ngột mới mất phần chưa chụp.
 
-Thư mục `/data` được gắn vào **volume `redis_data`** (khai báo ở [bài 14 Bước 1](../study/14-moi-truong-mongodb-redis.md#bước-1--thêm-mongodb-và-redis-vào-docker-composedevyml)):
+Thư mục `/data` được gắn vào **volume `redis_data`** (khai báo ở [bài 14 Bước 1](../study/archived/14-moi-truong-mongodb-redis.md#bước-1--thêm-mongodb-và-redis-vào-docker-composedevyml)):
 
 | Thao tác | Lượt xem còn không? |
 |---|---|
 | `docker restart demo-redis`, `docker compose ... down` rồi `up` | Còn: file `dump.rdb` vẫn nằm trong volume |
 | `docker compose -f docker-compose.dev.yml down -v` | **Mất**: `-v` xoá luôn volume |
-| `./script/reset-db.sh` | **Mất**: script gọi `FLUSHDB` (cố ý, xem [bài 15.5](../study/15.5-reset-du-lieu-va-chay-lai-seeder.md#vì-sao-phải-xoá-cả-mongodb-và-redis-không-chỉ-mysql)) |
+| `./script/reset-db.sh` | **Mất**: script gọi `FLUSHDB` (cố ý, xem [bài 15.5](../study/archived/15.5-reset-du-lieu-va-chay-lai-seeder.md#vì-sao-phải-xoá-cả-mongodb-và-redis-không-chỉ-mysql)) |
 
 Về volume nói chung: [Docker & Docker Compose](docker.md). Muốn bật AOF: bài 14, bài tập 2.
 
@@ -193,7 +193,7 @@ Một Redis server có sẵn **16 database đánh số 0–15** (không có tên
 
 `ProductService.delete()` xoá sản phẩm ở MySQL rồi gọi `productStatsService.removeProduct(id)` để `ZREM` bên Redis. Hai việc này **không** nằm trong cùng một transaction:
 
-- MySQL xoá xong mà Redis lỗi → MySQL **không** rollback. Trong Redis còn sót id của sản phẩm đã xoá. Code chịu được: lúc ghép id thành `Product`, id nào không còn trong MySQL thì bị bỏ qua ("dọn lười", [bài 16 Bước 4](../study/16-luot-xem-top-san-pham-redis.md#bước-4--productservice-ghép-id-từ-redis-thành-sản-phẩm)).
+- MySQL xoá xong mà Redis lỗi → MySQL **không** rollback. Trong Redis còn sót id của sản phẩm đã xoá. Code chịu được: lúc ghép id thành `Product`, id nào không còn trong MySQL thì bị bỏ qua ("dọn lười", [bài 16 Bước 4](../study/archived/16-luot-xem-top-san-pham-redis.md#bước-4--productservice-ghép-id-từ-redis-thành-sản-phẩm)).
 - `@Transactional` của Spring chỉ áp dụng cho MySQL (JPA). Nó không "kéo" được Redis vào cùng.
 - List "vừa xem" của từng user thì **không** được dọn khi xoá sản phẩm, cũng nhờ dọn lười mà vẫn hiện đúng.
 
@@ -201,9 +201,9 @@ Một Redis server có sẵn **16 database đánh số 0–15** (không có tên
 
 ### Redis chết thì app phải sống: timeout + `DataAccessException`
 
-Driver Lettuce kết nối **lười**: app vẫn khởi động được khi Redis đang tắt ([bài 14 Bước 5](../study/14-moi-truong-mongodb-redis.md#bước-5--thử-ghiđọc-lúc-khởi-động-nosqlconnectioncheck)). Lỗi chỉ lộ ra khi code gọi Redis lần đầu. Vì vậy phải lo 2 việc:
+Driver Lettuce kết nối **lười**: app vẫn khởi động được khi Redis đang tắt ([bài 14 Bước 5](../study/archived/14-moi-truong-mongodb-redis.md#bước-5--thử-ghiđọc-lúc-khởi-động-nosqlconnectioncheck)). Lỗi chỉ lộ ra khi code gọi Redis lần đầu. Vì vậy phải lo 2 việc:
 
-1. **Lỗi phải đến sớm.** Không cấu hình gì thì Lettuce chờ một lệnh tới 60 giây mới báo lỗi. Project đặt `timeout: 2s` và `connect-timeout: 2s` ([bài 16 Bước 1](../study/16-luot-xem-top-san-pham-redis.md#bước-1--applicationyml-timeout-cho-redis)).
+1. **Lỗi phải đến sớm.** Không cấu hình gì thì Lettuce chờ một lệnh tới 60 giây mới báo lỗi. Project đặt `timeout: 2s` và `connect-timeout: 2s` ([bài 16 Bước 1](../study/archived/16-luot-xem-top-san-pham-redis.md#bước-1--applicationyml-timeout-cho-redis)).
 2. **Bắt đúng lỗi.** Spring đổi mọi lỗi Redis (mất kết nối: `RedisConnectionFailureException`, quá giờ: `QueryTimeoutException`...) thành lớp con của `org.springframework.dao.DataAccessException`. `ProductStatsService` bắt đúng lớp này, ghi `log.warn`, rồi trả giá trị "rỗng" (`0`, `Map` rỗng, `List` rỗng). Lỗi do code sai (`NullPointerException`, `NumberFormatException`) **không** bị bắt, nên vẫn hiện ra để sửa. So sánh bắt rộng và bắt hẹp: [sổ tay](../kien-thuc/java-ngoai-le.md#catch-ioexception-e-và-catch-exception-e-khác-nhau-thế-nào).
 
 `depends_on: condition: service_healthy` trong compose chỉ giúp **lúc khởi động**. Redis chết giữa chừng thì compose không làm gì cho app cả, nên `try/catch` là bắt buộc.
@@ -232,9 +232,9 @@ Trong [`docker-compose.dev.yml`](../../docker-compose.dev.yml):
 | `redis-cli` trong container | `docker exec -it demo-redis redis-cli` | Không cần cổng, chạy ngay trong container |
 | RedisInsight / app chạy trên máy (`./gradlew bootRun`) | `localhost:6380` | `REDIS_PORT=6380` khi chạy ngoài Docker |
 
-Redis **không có mật khẩu**. Ở máy local thì chấp nhận được, lên server thật thì bắt buộc đặt (xem [bài 14](../study/14-moi-truong-mongodb-redis.md#redis-không-có-mật-khẩu-có-sao-không), bài tập 1).
+Redis **không có mật khẩu**. Ở máy local thì chấp nhận được, lên server thật thì bắt buộc đặt (xem [bài 14](../study/archived/14-moi-truong-mongodb-redis.md#redis-không-có-mật-khẩu-có-sao-không), bài tập 1).
 
-> ⚠️ Chỉ `docker-compose.dev.yml` có service `redis`. `docker-compose.yml` (chế độ thường) **chưa có** (bài 14 Bước 2 chưa làm). Chạy chế độ thường thì app tìm Redis ở `localhost:6379` trong chính container app, không thấy: log `[NoSQL]` báo lỗi, `/actuator/health` trả 503, lượt xem luôn `0`.
+> Cả `docker-compose.dev.yml` và `docker-compose.yml` (từ bài 14 Bước 2, người học làm ngày 2026-12-21) đều có service `redis`, cùng tên container `demo-redis` và chung volume `java_code_redis_data`. Thiếu service này (hoặc thiếu `REDIS_HOST: redis` ở service `app`) thì app tìm Redis ở `localhost:6379` trong chính container app, không thấy: log `[NoSQL]` báo lỗi, `/actuator/health` trả 503, lượt xem luôn `0`.
 
 ### Kết nối: `application.yml`
 
@@ -307,7 +307,7 @@ public long recordView(long productId, String username) {
 | `recentProductIds(user)` | `LRANGE 0 -1` | `demo:recent:<user>` |
 | `removeProduct(id)` | `ZREM` | `demo:product:views` |
 
-Cả 5 hàm đều có `try/catch (DataAccessException e)`. Luồng đầy đủ và cách `ProductService` ghép id thành sản phẩm: [bài 16 — Luồng xử lý](../study/16-luot-xem-top-san-pham-redis.md#luồng-xử-lý), [doc module lượt xem](../product/luot-xem-va-top-san-pham.md).
+Cả 5 hàm đều có `try/catch (DataAccessException e)`. Luồng đầy đủ và cách `ProductService` ghép id thành sản phẩm: [bài 16 — Luồng xử lý](../study/archived/16-luot-xem-top-san-pham-redis.md#luồng-xử-lý), [doc module lượt xem](../product/luot-xem-va-top-san-pham.md).
 
 ### Xem dữ liệu bằng `redis-cli`
 
@@ -324,11 +324,11 @@ docker exec -it demo-redis redis-cli
 127.0.0.1:6379> MONITOR                                      # xem trực tiếp mọi lệnh app gửi tới. Ctrl+C để thoát
 ```
 
-Chạy một lệnh rồi thoát luôn: `docker exec demo-redis redis-cli ZSCORE demo:product:views 3`. Kịch bản kiểm tra đầy đủ: [bài 16 Bước 9](../study/16-luot-xem-top-san-pham-redis.md#bước-9--chạy--kiểm-tra).
+Chạy một lệnh rồi thoát luôn: `docker exec demo-redis redis-cli ZSCORE demo:product:views 3`. Kịch bản kiểm tra đầy đủ: [bài 16 Bước 9](../study/archived/16-luot-xem-top-san-pham-redis.md#bước-9--chạy--kiểm-tra).
 
 ## Tra cứu nhanh
 
-Cột "Của ai": **Redis** là lệnh gõ trong `redis-cli`. Các hàm Java đều thuộc **Spring Data Redis**: `opsForXxx()` gọi trên bean `StringRedisTemplate`, hàm `.xxx(...)` gọi trên bộ lệnh vừa lấy được. Hàm Redis của Spring trả về kiểu wrapper (`Long`, `Double`, `Boolean`), không phải `long`, `double` (lý do: [bài 16](../study/16-luot-xem-top-san-pham-redis.md#bước-3--productstatsservice-mọi-thao-tác-với-redis), mục Tra cứu).
+Cột "Của ai": **Redis** là lệnh gõ trong `redis-cli`. Các hàm Java đều thuộc **Spring Data Redis**: `opsForXxx()` gọi trên bean `StringRedisTemplate`, hàm `.xxx(...)` gọi trên bộ lệnh vừa lấy được. Hàm Redis của Spring trả về kiểu wrapper (`Long`, `Double`, `Boolean`), không phải `long`, `double` (lý do: [bài 16](../study/archived/16-luot-xem-top-san-pham-redis.md#bước-3--productstatsservice-mọi-thao-tác-với-redis), mục Tra cứu).
 
 ### Lệnh chung (mọi kiểu)
 
@@ -416,8 +416,8 @@ Cột "Của ai": **Redis** là lệnh gõ trong `redis-cli`. Các hàm Java đ�
 
 | Triệu chứng | Nguyên nhân | Cách sửa |
 |---|---|---|
-| Log `Unable to connect to Redis` / `Connection refused: localhost/...:6379` khi chạy Docker | Thiếu `REDIS_HOST: redis` trong `environment`, **hoặc** viết `spring.redis.host` (tên cũ) | Kiểm tra compose và `application.yml`. Xem [bài 14](../study/14-moi-truong-mongodb-redis.md#lỗi-thường-gặp) |
-| Chạy `docker compose up --build` (chế độ thường) thì lượt xem luôn `0`, `/actuator/health` trả 503 | `docker-compose.yml` chưa có service `redis` | Dùng chế độ dev, hoặc làm bài 14 Bước 2 |
+| Log `Unable to connect to Redis` / `Connection refused: localhost/...:6379` khi chạy Docker | Thiếu `REDIS_HOST: redis` trong `environment`, **hoặc** viết `spring.redis.host` (tên cũ) | Kiểm tra compose và `application.yml`. Xem [bài 14](../study/archived/14-moi-truong-mongodb-redis.md#lỗi-thường-gặp) |
+| Chạy `docker compose up --build` (chế độ thường) thì lượt xem luôn `0`, `/actuator/health` trả 503 | Compose thiếu service `redis` / biến `REDIS_HOST`, hoặc sửa compose xong chỉ `restart` (không nạp cấu hình mới) | Kiểm tra lại theo bài 14 Bước 2, rồi `docker compose up -d --build` |
 | Tắt Redis thì trang treo khoảng 2 phút | Thiếu `timeout`, hoặc đặt sai dưới `spring.redis` | Thêm `spring.data.redis.timeout: 2s` |
 | Tắt Redis thì trang ra 500 | Một hàm trong `ProductStatsService` thiếu `try/catch (DataAccessException e)` | Mọi hàm public gọi Redis đều phải bắt |
 | `redis-cli` thấy key/value toàn ký tự lạ `\xac\xed\x00...` | Dùng `RedisTemplate` mặc định (JDK serialization) thay vì `StringRedisTemplate` | Dùng `StringRedisTemplate`, hoặc cấu hình serializer |
@@ -432,7 +432,7 @@ Cột "Của ai": **Redis** là lệnh gõ trong `redis-cli`. Các hàm Java đ�
 
 ## Đọc thêm
 
-- Bài học: [14 — Cài MongoDB + Redis](../study/14-moi-truong-mongodb-redis.md), [16 — Lượt xem và Top bằng Redis](../study/16-luot-xem-top-san-pham-redis.md), [15.5 — Reset dữ liệu](../study/15.5-reset-du-lieu-va-chay-lai-seeder.md).
+- Bài học: [14 — Cài MongoDB + Redis](../study/archived/14-moi-truong-mongodb-redis.md), [16 — Lượt xem và Top bằng Redis](../study/archived/16-luot-xem-top-san-pham-redis.md), [15.5 — Reset dữ liệu](../study/archived/15.5-reset-du-lieu-va-chay-lai-seeder.md).
 - Doc module: [Lượt xem và top sản phẩm](../product/luot-xem-va-top-san-pham.md), [Kiểm tra kết nối Mongo/Redis](../nosql/kiem-tra-ket-noi-mongo-redis.md), [Dữ liệu mẫu & reset](../seed/du-lieu-mau.md).
 - Công nghệ liên quan: [Docker & Docker Compose](docker.md) (volume, cổng, healthcheck), [MongoDB](mongodb.md) (DB phụ còn lại), [MySQL](mysql.md) (DB chính), [Spring Boot](spring-boot.md) (cấu hình, Actuator health).
 - Tài liệu chính thức:
@@ -467,7 +467,7 @@ Các câu hỏi phát sinh trong lúc học.
 
 ### Lượt xem lưu trong RAM của Redis, vậy đưa hệ thống vào bảo trì (maintain) có bị mất không?
 
-> Hỏi khi đọc lại [bài 16](../study/16-luot-xem-top-san-pham-redis.md#đánh-đổi-redis-có-làm-mất-dữ-liệu-không) (lượt xem lưu ở Redis).
+> Hỏi khi đọc lại [bài 16](../study/archived/16-luot-xem-top-san-pham-redis.md#đánh-đổi-redis-có-làm-mất-dữ-liệu-không) (lượt xem lưu ở Redis).
 
 **Bảo trì có kế hoạch, tắt đúng cách thì không mất.** Redis làm việc trong RAM, nhưng có chụp (snapshot) dữ liệu xuống file `/data/dump.rdb`. File này nằm trong volume `redis_data`, sống ngoài container (xem [Độ bền dữ liệu](#độ-bền-dữ-liệu-rdb-snapshot-và-volume-redis_data)). Khi Redis bật lại, nó đọc file này vào RAM.
 
@@ -497,7 +497,7 @@ docker cp demo-redis:/data/dump.rdb ./redis-backup.rdb    # (tuỳ chọn) sao l
 | `INFO persistence` | Redis | Báo tình trạng lưu đĩa. `rdb_changes_since_last_save` = số thay đổi chưa được chụp | Danh sách `tên:giá trị` |
 | `docker cp <container>:<đường dẫn> <đích>` | Docker | Copy file từ trong container ra máy | Không có |
 
-**Vì sao project chấp nhận rủi ro này:** theo quy tắc của [bài 16](../study/16-luot-xem-top-san-pham-redis.md#quy-tắc-của-bài-này), lượt xem là **dữ liệu phụ**: mất vài lượt cũng không ai để ý. Dữ liệu chính (sản phẩm, danh mục, user) nằm ở MySQL. Muốn chỉ mất tối đa khoảng 1 giây khi sập đột ngột thì bật AOF (`--appendonly yes`, [bài 14 bài tập 2](../study/14-moi-truong-mongodb-redis.md)).
+**Vì sao project chấp nhận rủi ro này:** theo quy tắc của [bài 16](../study/archived/16-luot-xem-top-san-pham-redis.md#quy-tắc-của-bài-này), lượt xem là **dữ liệu phụ**: mất vài lượt cũng không ai để ý. Dữ liệu chính (sản phẩm, danh mục, user) nằm ở MySQL. Muốn chỉ mất tối đa khoảng 1 giây khi sập đột ngột thì bật AOF (`--appendonly yes`, [bài 14 bài tập 2](../study/archived/14-moi-truong-mongodb-redis.md)).
 
 ### Trên AWS, instance lỗi thì bị thay bằng instance mới và deploy lại. Vậy Redis (lượt xem) nên đặt ở đâu để không mất? Các cách hay dùng là gì?
 
@@ -524,7 +524,7 @@ docker cp demo-redis:/data/dump.rdb ./redis-backup.rdb    # (tuỳ chọn) sao l
 
 Ngoài chọn chỗ đặt Redis, **thiết kế code** cũng giúp không sợ mất:
 
-- **Redis chỉ giữ dữ liệu phụ, có thể dựng lại.** Đây là quy tắc project đã chọn từ [bài 16](../study/16-luot-xem-top-san-pham-redis.md#quy-tắc-của-bài-này). Cache (bài 19) mất thì chỉ chậm một lúc, app tự nạp lại từ MySQL.
+- **Redis chỉ giữ dữ liệu phụ, có thể dựng lại.** Đây là quy tắc project đã chọn từ [bài 16](../study/archived/16-luot-xem-top-san-pham-redis.md#quy-tắc-của-bài-này). Cache (bài 19) mất thì chỉ chậm một lúc, app tự nạp lại từ MySQL.
 - **Định kỳ đồng bộ bộ đếm về MySQL** (*write-behind*). Một job chạy vài phút một lần, chép lượt xem từ Redis sang một cột hoặc bảng trong MySQL. Redis mất thì nạp lại từ MySQL, chỉ mất phần chưa kịp đồng bộ. Dùng khi lượt xem bắt đầu "quan trọng" (ví dụ dùng để trả tiền cho người bán).
 - **App vẫn sống khi Redis chết.** Project đã làm ở bài 16: timeout ngắn + `catch (DataAccessException e)` ([xem trên](#redis-chết-thì-app-phải-sống-timeout--dataaccessexception)). Lúc failover vài giây, trang vẫn mở được, chỉ là lượt xem tạm hiện `0`.
 

@@ -6,7 +6,7 @@ Mỗi mục là một câu hỏi phát sinh trong lúc học, ghi rõ hỏi ở 
 
 ## Chữ `groovy` (`yaml`, `java`...) sau dấu ``` trong bài học là gì? Groovy là gì?
 
-> Hỏi ở: [Bài 14 — Bước 3: Thêm thư viện vào `build.gradle`](../study/14-moi-truong-mongodb-redis.md#bước-3--thêm-thư-viện-vào-buildgradle)
+> Hỏi ở: [Bài 14 — Bước 3: Thêm thư viện vào `build.gradle`](../study/archived/14-moi-truong-mongodb-redis.md#bước-3--thêm-thư-viện-vào-buildgradle)
 
 ### Đó là nhãn ngôn ngữ của khối code Markdown, **không phải code cần copy**
 
@@ -47,7 +47,7 @@ Vì `build.gradle` được viết bằng **ngôn ngữ Groovy**.
 
 ## Hàm có sẵn của thư viện (ví dụ `opsForZSet`) ở đâu ra? Làm sao biết nó làm gì?
 
-> Hỏi ở: [Bài 16 — Bước 3: `ProductStatsService`](../study/16-luot-xem-top-san-pham-redis.md#bước-3--productstatsservice-mọi-thao-tác-với-redis) (hiểu các hàm tự viết trong service, nhưng không hiểu `opsForZSet().incrementScore(...)`)
+> Hỏi ở: [Bài 16 — Bước 3: `ProductStatsService`](../study/archived/16-luot-xem-top-san-pham-redis.md#bước-3--productstatsservice-mọi-thao-tác-với-redis) (hiểu các hàm tự viết trong service, nhưng không hiểu `opsForZSet().incrementScore(...)`)
 
 ### Hàm đó từ đâu tới?
 
@@ -94,4 +94,4 @@ ZSetOperations<String, String> zset = redisTemplate.opsForZSet();
 Double views = zset.incrementScore(VIEWS_KEY, id, 1);
 ```
 
-Spring chia lệnh Redis theo kiểu dữ liệu: `opsForValue()` cho String, `opsForList()` cho List, `opsForZSet()` cho Sorted Set, `opsForHash()` cho Hash... Bảng đầy đủ các hàm dùng trong bài 16 (tham số, kết quả trả về, lệnh Redis tương ứng) nằm ở phần **📖 Tra cứu** cuối mỗi bước của bài 16, ví dụ [Bước 3](../study/16-luot-xem-top-san-pham-redis.md#-tra-cứu-các-hàm-có-sẵn-dùng-trong-bước-này-1).
+Spring chia lệnh Redis theo kiểu dữ liệu: `opsForValue()` cho String, `opsForList()` cho List, `opsForZSet()` cho Sorted Set, `opsForHash()` cho Hash... Bảng đầy đủ các hàm dùng trong bài 16 (tham số, kết quả trả về, lệnh Redis tương ứng) nằm ở phần **📖 Tra cứu** cuối mỗi bước của bài 16, ví dụ [Bước 3](../study/archived/16-luot-xem-top-san-pham-redis.md#-tra-cứu-các-hàm-có-sẵn-dùng-trong-bước-này-1).

@@ -1,8 +1,8 @@
 # Spring Boot
 
-> **Dùng trong project từ:** [bài 01](../study/01-tong-quan.md) · **Phiên bản:** Spring Boot 3.4.1 (kéo theo Spring Framework 6.2.1, Tomcat nhúng 10.1.34), Java 21, theo `build.gradle` · **Tài liệu chính thức:** [Spring Boot 3.4 Reference](https://docs.spring.io/spring-boot/3.4/index.html)
+> **Dùng trong project từ:** [bài 01](../study/archived/01-tong-quan.md) · **Phiên bản:** Spring Boot 4.1.2 (kéo theo Spring Framework 7.0.10, Tomcat nhúng 11.0.27), Java 25, theo `build.gradle` · **Tài liệu chính thức:** [Spring Boot 4.1 Reference](https://docs.spring.io/spring-boot/4.1/index.html)
 >
-> 🔼 **Sau [bài 16.5](../study/16.5-nang-cap-spring-boot-4.md)** (người học chưa làm): Spring Boot **4.1.2** (Spring Framework 7.0). Đổi: `EnvironmentPostProcessor` sang package `org.springframework.boot` (Bước 6), `spring.data.mongodb.*` → `spring.mongodb.*`, `server.error.*` → `spring.web.error.*` (Bước 7), Actuator bật sẵn liveness/readiness.
+> 🔼 **Đổi ở [bài 16.5](../study/archived/16.5-nang-cap-spring-boot-4.md)** (đã làm): Spring Boot 3.4.1 → **4.1.2** (Spring Framework 6.2 → 7.0); Bài tập 1 nâng Java 21 → 25. Đổi: `EnvironmentPostProcessor` sang package `org.springframework.boot` (Bước 6), `spring.data.mongodb.*` → `spring.mongodb.*`, `server.error.*` → `spring.web.error.*` (Bước 7), Actuator bật sẵn liveness/readiness.
 
 ## Nó là gì, giải quyết vấn đề gì
 
@@ -41,9 +41,9 @@ Mặc định mỗi bean là **singleton**: cả app chỉ có đúng một obje
 | `@Controller` / `@RestController` | Bean nhận request HTTP | 6 controller, xem [spring-web-mvc.md](spring-web-mvc.md) |
 | `@Configuration` | Class chứa các hàm `@Bean` hoặc tuỳ chỉnh framework | `SecurityConfig`, `WebConfig` |
 
-Vì sao seeder dùng `@Component` mà không phải `@Service`: xem [bài 13](../study/13-du-lieu-mau-seeder.md#vì-sao-component-mà-không-phải-service).
+Vì sao seeder dùng `@Component` mà không phải `@Service`: xem [bài 13](../study/archived/13-du-lieu-mau-seeder.md#vì-sao-component-mà-không-phải-service).
 
-Mỗi bean có một **tên**, mặc định là tên class viết thường chữ đầu: `ProductService` → `productService`. Thymeleaf gọi bean bằng chính tên này: `${@productService.imageUrl(p)}` ([bài 15](../study/15-anh-va-mo-ta-san-pham.md)).
+Mỗi bean có một **tên**, mặc định là tên class viết thường chữ đầu: `ProductService` → `productService`. Thymeleaf gọi bean bằng chính tên này: `${@productService.imageUrl(p)}` ([bài 15](../study/archived/15-anh-va-mo-ta-san-pham.md)). Từ [bài 16.5](../study/archived/16.5-nang-cap-spring-boot-4.md) project không gọi bean trong template nữa (Thymeleaf mới cấm trong `th:src`), xem [thymeleaf.md](thymeleaf.md).
 
 ### `@Configuration` + `@Bean`: tạo bean từ class không phải của mình
 
@@ -59,7 +59,7 @@ public class SecurityConfig {
 }
 ```
 
-Từ đó, class nào cần `PasswordEncoder` (`UserService`, `DataSeeder`) chỉ việc khai báo trong constructor. Tham số của hàm `@Bean` cũng được Spring tự truyền vào, ví dụ `securityFilterChain(HttpSecurity http)`. Xem thêm [bài 12 — `@Bean` là gì?](../study/12-dang-nhap-spring-security.md#bean-là-gì).
+Từ đó, class nào cần `PasswordEncoder` (`UserService`, `DataSeeder`) chỉ việc khai báo trong constructor. Tham số của hàm `@Bean` cũng được Spring tự truyền vào, ví dụ `securityFilterChain(HttpSecurity http)`. Xem thêm [bài 12 — `@Bean` là gì?](../study/archived/12-dang-nhap-spring-security.md#bean-là-gì).
 
 ### Dependency injection qua constructor
 
@@ -100,7 +100,7 @@ public class DemoApplication {
 
 ### Starter
 
-Starter là một gói thư viện **không có code**, chỉ gom sẵn các thư viện hay đi cùng nhau. Ví dụ `spring-boot-starter-web` kéo theo Spring MVC, Tomcat nhúng, Jackson (JSON). Project có các starter: `web`, `data-jpa`, `validation`, `actuator`, `thymeleaf`, `security`, `data-mongodb`, `data-redis`, `test`. Cách khai báo và chuyện không phải ghi số phiên bản: xem [gradle.md](gradle.md).
+Starter là một gói thư viện **không có code**, chỉ gom sẵn các thư viện hay đi cùng nhau. Ví dụ `spring-boot-starter-webmvc` kéo theo Spring MVC, Tomcat nhúng, Jackson (JSON). Project có các starter: `webmvc` (trước bài 16.5 tên là `web`), `data-jpa`, `validation`, `actuator`, `thymeleaf`, `security`, `data-mongodb`, `data-redis`, `test`. Cách khai báo và chuyện không phải ghi số phiên bản: xem [gradle.md](gradle.md).
 
 ### Auto-configuration
 
@@ -112,7 +112,7 @@ Bên trong Spring Boot có hàng trăm class cấu hình sẵn. Mỗi class kèm
 | `@ConditionalOnMissingBean` | **Bạn chưa tự tạo** bean loại này | Bạn có `UserService implements UserDetailsService` → Spring Boot **không** tạo user mặc định với mật khẩu in ra log nữa |
 | `@ConditionalOnProperty` | Có (hoặc không có) một thuộc tính cấu hình | Các `management.*`, `spring.jpa.*` bật/tắt từng phần |
 
-Đây là lý do thêm một dòng starter vào `build.gradle` là có ngay `MongoTemplate`, `StringRedisTemplate`, `DataSource` để inject ([bài 14](../study/14-moi-truong-mongodb-redis.md)). Và cũng là lý do **bean bạn tự viết luôn thắng**: bạn khai báo `SecurityFilterChain` trong `SecurityConfig` thì cấu hình bảo mật mặc định của Spring Boot tự lùi lại.
+Đây là lý do thêm một dòng starter vào `build.gradle` là có ngay `MongoTemplate`, `StringRedisTemplate`, `DataSource` để inject ([bài 14](../study/archived/14-moi-truong-mongodb-redis.md)). Và cũng là lý do **bean bạn tự viết luôn thắng**: bạn khai báo `SecurityFilterChain` trong `SecurityConfig` thì cấu hình bảo mật mặc định của Spring Boot tự lùi lại.
 
 Muốn biết auto-configuration nào đã chạy và vì sao: chạy app với `debug: true` trong `application.yml` (hoặc tham số `--debug`), log sẽ in **CONDITIONS EVALUATION REPORT**, liệt kê từng class cấu hình là *matched* hay *did not match* kèm lý do.
 
@@ -139,7 +139,7 @@ SpringApplication.run(DemoApplication.class, args)
         DataSeeder ("[Seed] ..."), NoSqlConnectionCheck ("[NoSQL] ...")
 ```
 
-Lỗi ở bước 1–5 (thiếu key cấu hình, thiếu bean, không kết nối được MySQL, trùng cổng) làm app **dừng hẳn**, log in khung `APPLICATION FAILED TO START`. Lỗi ném ra từ `run()` ở bước 7 cũng làm app dừng. Đó là lý do `NoSqlConnectionCheck` tự `try/catch`: Mongo/Redis chết thì chỉ ghi log, app vẫn chạy ([bài 14](../study/14-moi-truong-mongodb-redis.md)).
+Lỗi ở bước 1–5 (thiếu key cấu hình, thiếu bean, không kết nối được MySQL, trùng cổng) làm app **dừng hẳn**, log in khung `APPLICATION FAILED TO START`. Lỗi ném ra từ `run()` ở bước 7 cũng làm app dừng. Đó là lý do `NoSqlConnectionCheck` tự `try/catch`: Mongo/Redis chết thì chỉ ghi log, app vẫn chạy ([bài 14](../study/archived/14-moi-truong-mongodb-redis.md)).
 
 ### `CommandLineRunner`: chạy việc ngay sau khi khởi động
 
@@ -158,7 +158,7 @@ public class DataSeeder implements CommandLineRunner {
 
 - `ApplicationRunner` là anh em của nó, chỉ khác kiểu tham số (`ApplicationArguments` thay vì `String...`).
 - Có nhiều runner thì thứ tự giữa chúng **không được hứa trước**. Cần chắc chắn thứ tự thì gắn `@Order(1)`, `@Order(2)`... Hiện `DataSeeder` và `NoSqlConnectionCheck` không phụ thuộc nhau nên không cần.
-- Ở chế độ dev, mỗi lần DevTools restart app thì runner **chạy lại**. Vì vậy seeder phải "có rồi thì bỏ qua", xem [bài 13](../study/13-du-lieu-mau-seeder.md) và [seed/du-lieu-mau.md](../seed/du-lieu-mau.md).
+- Ở chế độ dev, mỗi lần DevTools restart app thì runner **chạy lại**. Vì vậy seeder phải "có rồi thì bỏ qua", xem [bài 13](../study/archived/13-du-lieu-mau-seeder.md) và [seed/du-lieu-mau.md](../seed/du-lieu-mau.md).
 
 ### `EnvironmentPostProcessor`: móc vào trước khi có bean
 
@@ -168,10 +168,12 @@ Vì chạy trước khi có bean, nó **không** dùng được `@Component` hay
 
 ```properties
 # src/main/resources/META-INF/spring.factories
-org.springframework.boot.env.EnvironmentPostProcessor=com.example.demo.common.ModuleConfigLoader
+org.springframework.boot.EnvironmentPostProcessor=com.example.demo.common.ModuleConfigLoader
 ```
 
-Constructor của nó chỉ nhận được vài thứ Spring Boot cho phép, như `DeferredLogFactory` (logger "hoãn", vì hệ thống log chưa sẵn sàng). Chi tiết từng dòng: [bài 16 Bước 2](../study/16-luot-xem-top-san-pham-redis.md#bước-2--mỗi-module-một-file-properties-đọc-qua-package-common).
+Từ Spring Boot 4 interface này nằm ở package `org.springframework.boot` (trước đó là `org.springframework.boot.env`), nên cả dòng `import` trong `ModuleConfigLoader` lẫn tên khoá trong `spring.factories` đều đổi ([bài 16.5 Bước 6](../study/archived/16.5-nang-cap-spring-boot-4.md#bước-6--đọc-cảnh-báo-biên-dịch-environmentpostprocessor-đổi-package)).
+
+Constructor của nó chỉ nhận được vài thứ Spring Boot cho phép, như `DeferredLogFactory` (logger "hoãn", vì hệ thống log chưa sẵn sàng). Chi tiết từng dòng: [bài 16 Bước 2](../study/archived/16-luot-xem-top-san-pham-redis.md#bước-2--mỗi-module-một-file-properties-đọc-qua-package-common).
 
 ### Cấu hình: `Environment` và thứ tự ưu tiên
 
@@ -185,7 +187,7 @@ Mọi giá trị cấu hình đều được gom vào **`Environment`**: một d
 | 4 | `application.yml` | Cấu hình của Spring: DB, JPA, Redis, log, actuator |
 | 5 | `config/*.properties` | Cấu hình riêng từng module, do `ModuleConfigLoader` nạp bằng `addLast` |
 
-(Danh sách đầy đủ 15 mức, kể cả các mức dành cho test: [Externalized Configuration](https://docs.spring.io/spring-boot/3.4/reference/features/external-config.html).)
+(Danh sách đầy đủ 15 mức, kể cả các mức dành cho test: [Externalized Configuration](https://docs.spring.io/spring-boot/4.1/reference/features/external-config.html).)
 
 Có **hai cách** để biến môi trường tác động tới cấu hình, project dùng cả hai:
 
@@ -208,8 +210,8 @@ Cả ba cùng đọc từ `Environment` nên kết quả như nhau, kể cả vi
 
 `spring-boot-devtools` (khai báo `developmentOnly` trong `build.gradle`) làm 2 việc chính:
 
-1. **Restart nhanh.** DevTools chia classpath làm 2 phần: thư viện (`.jar`, ít đổi) nạp bằng một *classloader* cố định, còn code của bạn (`build/classes`, `build/resources`) nạp bằng một classloader riêng. Thấy file trong phần thứ hai đổi, nó chỉ vứt classloader đó đi và dựng lại, nên nhanh hơn nhiều so với tắt hẳn rồi chạy lại. Ở chế độ dev, `gradle classes --continuous` là thứ biên dịch lại và copy file vào `build/`, còn DevTools là thứ thấy file mới và restart. Xem [bài 04](../study/04-hot-reload.md#cơ-chế-hoạt-động-bên-trong) và [gradle.md](gradle.md).
-2. **Đổi vài mặc định cho tiện lúc dev**, ví dụ tắt cache của Thymeleaf, bật `server.error.include-message`. Vì thế [bài 10](../study/10-trang-404.md#bước-4--cho-phép-hiện-message-lỗi) ghi rõ `include-message: always` trong `application.yml` để chế độ thường (không có DevTools) cũng hiện message.
+1. **Restart nhanh.** DevTools chia classpath làm 2 phần: thư viện (`.jar`, ít đổi) nạp bằng một *classloader* cố định, còn code của bạn (`build/classes`, `build/resources`) nạp bằng một classloader riêng. Thấy file trong phần thứ hai đổi, nó chỉ vứt classloader đó đi và dựng lại, nên nhanh hơn nhiều so với tắt hẳn rồi chạy lại. Ở chế độ dev, `gradle classes --continuous` là thứ biên dịch lại và copy file vào `build/`, còn DevTools là thứ thấy file mới và restart. Xem [bài 04](../study/archived/04-hot-reload.md#cơ-chế-hoạt-động-bên-trong) và [gradle.md](gradle.md).
+2. **Đổi vài mặc định cho tiện lúc dev**, ví dụ tắt cache của Thymeleaf, bật `include-message` của trang lỗi. Vì thế [bài 10](../study/archived/10-trang-404.md#bước-4--cho-phép-hiện-message-lỗi) ghi rõ `include-message: always` trong `application.yml` (từ Spring Boot 4: `spring.web.error.include-message`) để chế độ thường (không có DevTools) cũng hiện message.
 
 Hai điều hay thắc mắc:
 
@@ -235,21 +237,21 @@ management:
 
 `/actuator/health` gom kết quả của nhiều **health indicator** mà auto-configuration tự đăng ký theo thư viện có mặt: `db` (MySQL), `mongo`, `redis`, `diskSpace`, `ping`... Chỉ cần **một** cái `DOWN` thì tổng là `DOWN` và HTTP trả **503**. Endpoint này được mở cho người chưa đăng nhập trong `SecurityConfig` (`/actuator/health`), còn `/actuator/info` thì phải đăng nhập.
 
-Hai tầng `endpoints` / `endpoint` khác nhau thế nào: xem [Hỏi đáp](#managementendpoints-và-managementendpoint-cókhông-có-chữ-s-khác-nhau-thế-nào). Có nên `show-details: always`: xem [bài 14](../study/14-moi-truong-mongodb-redis.md#show-details-always-có-an-toàn-không).
+Hai tầng `endpoints` / `endpoint` khác nhau thế nào: xem [Hỏi đáp](#managementendpoints-và-managementendpoint-cókhông-có-chữ-s-khác-nhau-thế-nào). Có nên `show-details: always`: xem [bài 14](../study/archived/14-moi-truong-mongodb-redis.md#show-details-always-có-an-toàn-không).
 
 ## Project này dùng nó thế nào
 
 | File | Khái niệm Spring Boot | Bài học / doc module |
 |---|---|---|
-| `DemoApplication.java` | `@SpringBootApplication`, `SpringApplication.run` | [01](../study/01-tong-quan.md) |
-| `product/`, `category/`, `user/` | `@Service`, `@Controller`, constructor injection | [02](../study/02-thuc-hanh-crud.md), [09](../study/09-kien-thuc-controller.md) · [product](../product/quan-ly-san-pham.md), [category](../category/quan-ly-danh-muc.md), [user](../user/dang-nhap-dang-ky.md) |
-| `config/SecurityConfig.java` | `@Configuration` + `@Bean` | [12](../study/12-dang-nhap-spring-security.md), [spring-security.md](spring-security.md) |
-| `config/WebConfig.java` | `@Configuration` + `WebMvcConfigurer` | [15](../study/15-anh-va-mo-ta-san-pham.md), [spring-web-mvc.md](spring-web-mvc.md) |
-| `seed/DataSeeder.java`, `nosql/NoSqlConnectionCheck.java` | `@Component` + `CommandLineRunner` | [13](../study/13-du-lieu-mau-seeder.md), [14](../study/14-moi-truong-mongodb-redis.md) · [seed](../seed/du-lieu-mau.md), [nosql](../nosql/kiem-tra-ket-noi-mongo-redis.md) |
-| `common/ModuleConfigLoader.java` + `META-INF/spring.factories` | `EnvironmentPostProcessor` | [16 Bước 2](../study/16-luot-xem-top-san-pham-redis.md#bước-2--mỗi-module-một-file-properties-đọc-qua-package-common) · [common/cau-hinh-module.md](../common/cau-hinh-module.md) |
+| `DemoApplication.java` | `@SpringBootApplication`, `SpringApplication.run` | [01](../study/archived/01-tong-quan.md) |
+| `product/`, `category/`, `user/` | `@Service`, `@Controller`, constructor injection | [02](../study/archived/02-thuc-hanh-crud.md), [09](../study/archived/09-kien-thuc-controller.md) · [product](../product/quan-ly-san-pham.md), [category](../category/quan-ly-danh-muc.md), [user](../user/dang-nhap-dang-ky.md) |
+| `config/SecurityConfig.java` | `@Configuration` + `@Bean` | [12](../study/archived/12-dang-nhap-spring-security.md), [spring-security.md](spring-security.md) |
+| `config/WebConfig.java` | `@Configuration` + `WebMvcConfigurer` | [15](../study/archived/15-anh-va-mo-ta-san-pham.md), [spring-web-mvc.md](spring-web-mvc.md) |
+| `seed/DataSeeder.java`, `nosql/NoSqlConnectionCheck.java` | `@Component` + `CommandLineRunner` | [13](../study/archived/13-du-lieu-mau-seeder.md), [14](../study/archived/14-moi-truong-mongodb-redis.md) · [seed](../seed/du-lieu-mau.md), [nosql](../nosql/kiem-tra-ket-noi-mongo-redis.md) |
+| `common/ModuleConfigLoader.java` + `META-INF/spring.factories` | `EnvironmentPostProcessor` | [16 Bước 2](../study/archived/16-luot-xem-top-san-pham-redis.md#bước-2--mỗi-module-một-file-properties-đọc-qua-package-common) · [common/cau-hinh-module.md](../common/cau-hinh-module.md) |
 | `common/AppConfig.java` | Bean bọc `Environment` | như trên |
-| `application.yml` | Cấu hình của Spring, placeholder `${...:...}`, Actuator | [04](../study/04-hot-reload.md), [10](../study/10-trang-404.md), [14](../study/14-moi-truong-mongodb-redis.md), [16 Bước 1](../study/16-luot-xem-top-san-pham-redis.md#bước-1--applicationyml-timeout-cho-redis) |
-| `config/stats.properties`, `product.properties`, `upload.properties` | Nguồn cấu hình ưu tiên thấp nhất | [16 Bước 2](../study/16-luot-xem-top-san-pham-redis.md#bước-2--mỗi-module-một-file-properties-đọc-qua-package-common) |
+| `application.yml` | Cấu hình của Spring, placeholder `${...:...}`, Actuator | [04](../study/archived/04-hot-reload.md), [10](../study/archived/10-trang-404.md), [14](../study/archived/14-moi-truong-mongodb-redis.md), [16 Bước 1](../study/archived/16-luot-xem-top-san-pham-redis.md#bước-1--applicationyml-timeout-cho-redis) |
+| `config/stats.properties`, `product.properties`, `upload.properties` | Nguồn cấu hình ưu tiên thấp nhất | [16 Bước 2](../study/archived/16-luot-xem-top-san-pham-redis.md#bước-2--mỗi-module-một-file-properties-đọc-qua-package-common) |
 
 Một ví dụ đi trọn từ cấu hình tới bean, lấy từ `storage/FileStorageService.java`:
 
@@ -312,9 +314,9 @@ Thiếu key `app.upload.dir` thì `getRequiredProperty` ném lỗi ngay ở bư�
 
 ## Đọc thêm
 
-- Tài liệu chính thức: [Spring Boot 3.4 Reference](https://docs.spring.io/spring-boot/3.4/index.html), đặc biệt các mục [SpringApplication](https://docs.spring.io/spring-boot/3.4/reference/features/spring-application.html), [Externalized Configuration](https://docs.spring.io/spring-boot/3.4/reference/features/external-config.html), [Auto-configuration](https://docs.spring.io/spring-boot/3.4/reference/using/auto-configuration.html), [Developer Tools](https://docs.spring.io/spring-boot/3.4/reference/using/devtools.html), [Actuator Endpoints](https://docs.spring.io/spring-boot/3.4/reference/actuator/endpoints.html).
-- IoC container và bean (Spring Framework): [The IoC Container](https://docs.spring.io/spring-framework/reference/6.2/core/beans.html).
-- Bài học: [01 Tổng quan](../study/01-tong-quan.md) · [04 Hot reload](../study/04-hot-reload.md) · [09 Controller (constructor injection)](../study/09-kien-thuc-controller.md) · [13 Seeder (`CommandLineRunner`)](../study/13-du-lieu-mau-seeder.md) · [16 Bước 2 (cấu hình theo module)](../study/16-luot-xem-top-san-pham-redis.md#bước-2--mỗi-module-một-file-properties-đọc-qua-package-common).
+- Tài liệu chính thức: [Spring Boot 4.1 Reference](https://docs.spring.io/spring-boot/4.1/index.html), đặc biệt các mục [SpringApplication](https://docs.spring.io/spring-boot/4.1/reference/features/spring-application.html), [Externalized Configuration](https://docs.spring.io/spring-boot/4.1/reference/features/external-config.html), [Auto-configuration](https://docs.spring.io/spring-boot/4.1/reference/using/auto-configuration.html), [Developer Tools](https://docs.spring.io/spring-boot/4.1/reference/using/devtools.html), [Actuator Endpoints](https://docs.spring.io/spring-boot/4.1/reference/actuator/endpoints.html).
+- IoC container và bean (Spring Framework): [The IoC Container](https://docs.spring.io/spring-framework/reference/7.0/core/beans.html).
+- Bài học: [01 Tổng quan](../study/archived/01-tong-quan.md) · [04 Hot reload](../study/archived/04-hot-reload.md) · [09 Controller (constructor injection)](../study/archived/09-kien-thuc-controller.md) · [13 Seeder (`CommandLineRunner`)](../study/archived/13-du-lieu-mau-seeder.md) · [16 Bước 2 (cấu hình theo module)](../study/archived/16-luot-xem-top-san-pham-redis.md#bước-2--mỗi-module-một-file-properties-đọc-qua-package-common).
 - Tài liệu liên quan: [spring-web-mvc.md](spring-web-mvc.md) · [gradle.md](gradle.md) · [logging.md](logging.md) · [common/cau-hinh-module.md](../common/cau-hinh-module.md).
 
 ## Hỏi đáp
@@ -323,7 +325,7 @@ Các câu hỏi phát sinh trong lúc học, chuyển từ sổ tay chung sang �
 
 ### `management.endpoints` và `management.endpoint` (có/không có chữ `s`) khác nhau thế nào?
 
-> Hỏi ở: [Bài 14 — Bước 4: Cấu hình kết nối trong `application.yml`](../study/14-moi-truong-mongodb-redis.md#bước-4--cấu-hình-kết-nối-trong-applicationyml)
+> Hỏi ở: [Bài 14 — Bước 4: Cấu hình kết nối trong `application.yml`](../study/archived/14-moi-truong-mongodb-redis.md#bước-4--cấu-hình-kết-nối-trong-applicationyml)
 
 Cả hai đều là cấu hình của **Spring Boot Actuator**. Actuator là thư viện sinh sẵn các đường dẫn `/actuator/...` để theo dõi app. Mỗi đường dẫn như vậy gọi là một **endpoint**: `health`, `info`, `metrics`, `env`, `beans`...
 
@@ -358,11 +360,11 @@ Nếu viết nhầm `management.endpoints.health.show-details`, tức là thêm 
 
 ### Đưa hằng số (ví dụ `RECENT_TTL` 30 ngày) sang `application.yml` được không? `@Value` có đọc được `Duration` không?
 
-> Hỏi ở: [Bài 16 — Bước 3: `ProductStatsService`](../study/16-luot-xem-top-san-pham-redis.md#bước-3--productstatsservice-mọi-thao-tác-với-redis), dòng `private static final Duration RECENT_TTL = Duration.ofDays(30);`
+> Hỏi ở: [Bài 16 — Bước 3: `ProductStatsService`](../study/archived/16-luot-xem-top-san-pham-redis.md#bước-3--productstatsservice-mọi-thao-tác-với-redis), dòng `private static final Duration RECENT_TTL = Duration.ofDays(30);`
 
 #### Được. Và `@Value` đọc thẳng ra `Duration` luôn
 
-Làm giống hệt cách bài 15 đọc `app.upload.dir` (xem [Bài 15 — Bước 1](../study/15-anh-va-mo-ta-san-pham.md#bước-1--cấu-hình-trong-applicationyml)), chỉ khác là kiểu tham số là `Duration` thay vì `String`.
+Làm giống hệt cách bài 15 đọc `app.upload.dir` (xem [Bài 15 — Bước 1](../study/archived/15-anh-va-mo-ta-san-pham.md#bước-1--cấu-hình-trong-applicationyml)), chỉ khác là kiểu tham số là `Duration` thay vì `String`.
 
 **1. `application.yml`**: thêm vào khối `app:` đang có:
 
@@ -394,7 +396,7 @@ Trong `recordView()` đổi `RECENT_TTL` thành `recentTtl`. Nhớ thêm `import
 
 Spring Boot tự đổi chuỗi `"30d"` thành `Duration.ofDays(30)`. Đây cũng chính là cơ chế đang đọc `timeout: 2s` của Redis ở Bước 1 bài 16.
 
-> Bài 16 không dùng `@Value` cho chỗ này. Bài đưa các giá trị vào file `config/stats.properties`, và đọc qua class dùng chung `common/AppConfig` (`config.getDuration("app.stats.recent-ttl")`), xem [Bước 2](../study/16-luot-xem-top-san-pham-redis.md#bước-2--mỗi-module-một-file-properties-đọc-qua-package-common). `AppConfig` đọc từ `Environment` của Spring, tức là cùng cơ chế với `@Value`, nên chuỗi `30d` vẫn được đổi thành `Duration` y như trên.
+> Bài 16 không dùng `@Value` cho chỗ này. Bài đưa các giá trị vào file `config/stats.properties`, và đọc qua class dùng chung `common/AppConfig` (`config.getDuration("app.stats.recent-ttl")`), xem [Bước 2](../study/archived/16-luot-xem-top-san-pham-redis.md#bước-2--mỗi-module-một-file-properties-đọc-qua-package-common). `AppConfig` đọc từ `Environment` của Spring, tức là cùng cơ chế với `@Value`, nên chuỗi `30d` vẫn được đổi thành `Duration` y như trên.
 
 #### Vì sao phải bỏ `static final`?
 
@@ -432,7 +434,7 @@ Muốn đổi theo môi trường mà không sửa file, dùng lại cú pháp b
 
 ### Mỗi module một class cấu hình riêng (`StatsProperties`, `ProductProperties`) được không? `@ConfigurationProperties` là gì?
 
-> Hỏi ở: [Bài 16 — Bước 3: `ProductStatsService`](../study/16-luot-xem-top-san-pham-redis.md#bước-3--productstatsservice-mọi-thao-tác-với-redis), câu hỏi nối tiếp mục [Đưa hằng số sang `application.yml`](#đưa-hằng-số-ví-dụ-recent_ttl-30-ngày-sang-applicationyml-được-không-value-có-đọc-được-duration-không). Ý tưởng ban đầu: `product/product_config.java`, `stats/stat_config.java`. Sau khi bàn tiếp, bài 16 **không** dùng cách này. Bài chọn mỗi module một file `.properties` và một hàm đọc dùng chung `common/AppConfig`, xem [Bước 2](../study/16-luot-xem-top-san-pham-redis.md#bước-2--mỗi-module-một-file-properties-đọc-qua-package-common) và mục [file `.ini` của PHP](#java-có-file-cấu-hình-kiểu-ini-của-php-key--value-không-có-cần-tự-viết-hàm-đọc-chung-không) bên dưới. Mục này giữ lại để biết thêm một cách làm phổ biến của Spring Boot.
+> Hỏi ở: [Bài 16 — Bước 3: `ProductStatsService`](../study/archived/16-luot-xem-top-san-pham-redis.md#bước-3--productstatsservice-mọi-thao-tác-với-redis), câu hỏi nối tiếp mục [Đưa hằng số sang `application.yml`](#đưa-hằng-số-ví-dụ-recent_ttl-30-ngày-sang-applicationyml-được-không-value-có-đọc-được-duration-không). Ý tưởng ban đầu: `product/product_config.java`, `stats/stat_config.java`. Sau khi bàn tiếp, bài 16 **không** dùng cách này. Bài chọn mỗi module một file `.properties` và một hàm đọc dùng chung `common/AppConfig`, xem [Bước 2](../study/archived/16-luot-xem-top-san-pham-redis.md#bước-2--mỗi-module-một-file-properties-đọc-qua-package-common) và mục [file `.ini` của PHP](#java-có-file-cấu-hình-kiểu-ini-của-php-key--value-không-có-cần-tự-viết-hàm-đọc-chung-không) bên dưới. Mục này giữ lại để biết thêm một cách làm phổ biến của Spring Boot.
 
 #### Được, và đây là cách Spring Boot khuyên dùng khi một module có nhiều cấu hình
 
@@ -524,7 +526,7 @@ Cũng được: tạo `src/main/resources/stats.yml`, rồi trong `application.y
 
 ### Java có file cấu hình kiểu `.ini` của PHP (`key = "value"`) không? Có cần tự viết hàm đọc chung không?
 
-> Hỏi ở: [Bài 16 — Bước 2: Mỗi module một file `.properties`](../study/16-luot-xem-top-san-pham-redis.md#bước-2--mỗi-module-một-file-properties-đọc-qua-package-common). Người hỏi từng dùng file `.ini` bên PHP và một hàm đọc cấu hình dùng chung. Câu hỏi này dẫn tới việc viết lại Bước 2 của bài 16.
+> Hỏi ở: [Bài 16 — Bước 2: Mỗi module một file `.properties`](../study/archived/16-luot-xem-top-san-pham-redis.md#bước-2--mỗi-module-một-file-properties-đọc-qua-package-common). Người hỏi từng dùng file `.ini` bên PHP và một hàm đọc cấu hình dùng chung. Câu hỏi này dẫn tới việc viết lại Bước 2 của bài 16.
 
 #### Có: file `.properties`, và Spring Boot đọc sẵn nó
 
@@ -596,7 +598,7 @@ Comment tiếng Việt (dòng bắt đầu bằng `#`) thì không sao, vì comm
 
 #### Project này làm thế nào (bài 16)
 
-[Bài 16 Bước 2](../study/16-luot-xem-top-san-pham-redis.md#bước-2--mỗi-module-một-file-properties-đọc-qua-package-common) làm đúng theo kiểu `.ini` + hàm đọc chung:
+[Bài 16 Bước 2](../study/archived/16-luot-xem-top-san-pham-redis.md#bước-2--mỗi-module-một-file-properties-đọc-qua-package-common) làm đúng theo kiểu `.ini` + hàm đọc chung:
 
 - **`application.yml`** chỉ giữ cấu hình **của Spring** (DB, Redis, log...).
 - **Mỗi module một file** `src/main/resources/config/<module>.properties` (`stats`, `product`, `upload`), chỉ gồm các dòng `key=value`.

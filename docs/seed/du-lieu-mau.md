@@ -1,14 +1,14 @@
 # Dữ liệu mẫu (DataSeeder) và reset dữ liệu
 
-> **Module:** `seed` (+ script `script/reset-db.sh`) · **Bài học nguồn:** [bài 13](../study/13-du-lieu-mau-seeder.md), [bài 15.5](../study/15.5-reset-du-lieu-va-chay-lai-seeder.md), [bài 17](../study/17-lombok-slf4j-getter-setter.md) · **Cập nhật:** 2026-11-10
-> **Trạng thái code:** 🔄 Đang làm (bài 15.5 Bước 1: `seedSampleData()` chưa truyền mô tả) — theo code thật ngày 2026-11-10
+> **Module:** `seed` (+ script `script/reset-db.sh`) · **Bài học nguồn:** [bài 13](../study/archived/13-du-lieu-mau-seeder.md), [bài 15.5](../study/archived/15.5-reset-du-lieu-va-chay-lai-seeder.md), [bài 17](../study/17-lombok-slf4j-getter-setter.md) · **Cập nhật:** 2026-12-21
+> **Trạng thái code:** ✅ Hoàn thành — theo code thật ngày 2026-12-21
 
 ## Chức năng này làm gì
 
 - **`DataSeeder`**: mỗi lần app khởi động, tự tạo user `admin` / `admin123` (role `ADMIN`) và 3 danh mục + 5 sản phẩm mẫu. Chạy lại bao nhiêu lần cũng **không nhân đôi** dữ liệu (idempotent).
 - **`script/reset-db.sh`**: xoá sạch MySQL, MongoDB, Redis và ảnh trong `uploads/`, rồi khởi động lại app để Hibernate tạo lại bảng và seeder chèn lại dữ liệu mẫu. Giống `php artisan migrate:fresh --seed`.
 
-Project không có lệnh "chạy seeder" riêng: **chạy seeder = khởi động lại app** ([bài 15.5](../study/15.5-reset-du-lieu-va-chay-lai-seeder.md#chạy-seeder-nghĩa-là-gì-trong-project-này)).
+Project không có lệnh "chạy seeder" riêng: **chạy seeder = khởi động lại app** ([bài 15.5](../study/archived/15.5-reset-du-lieu-va-chay-lai-seeder.md#chạy-seeder-nghĩa-là-gì-trong-project-này)).
 
 ## Đường dẫn & giao diện
 
@@ -64,22 +64,22 @@ App khởi động → Hibernate tạo/cập nhật bảng → "Started DemoAppl
 | `category` | Điện thoại, Bàn phím, Chuột | Bảng `category` có ít nhất 1 dòng |
 | `product` | iPhone 15, Samsung Galaxy S24 (Điện thoại); Keychron K2, Logitech MX Keys (Bàn phím); Logitech G102 (Chuột). `imagePath` = `null` → hiện ảnh mặc định | Cùng điều kiện với `category` |
 
-> ⚠️ Khác bài học: bài 15.5 Bước 1 truyền mô tả cho từng sản phẩm (và cố ý để `null` cho G102). Code thật đã có overload `createProduct(name, price, category, description)`, nhưng `seedSampleData()` vẫn gọi bản 3 tham số, bản này truyền `""`. Kết quả: **cả 5 sản phẩm mẫu có `description` là chuỗi rỗng**, không có trường hợp `null`.
+> ⚠️ Khác bài học: bài 15.5 Bước 1 truyền mô tả cho từng sản phẩm (và cố ý để `null` cho G102). Code thật chỉ truyền mô tả `"test"` cho iPhone 15; 4 sản phẩm còn lại gọi bản 3 tham số, bản này truyền `""`. Kết quả: 1 sản phẩm có mô tả, 4 sản phẩm có `description` là chuỗi rỗng, không có trường hợp `null`. Người học chốt ngày 2026-12-21: dữ liệu mẫu không cần chuẩn như bài, như vậy là đủ.
 
 Script xoá: database MySQL `DB_NAME` (mặc định `demo_db`), database MongoDB `MONGO_DB` (mặc định `demo_db`, giống `docker-compose.dev.yml`), **mọi key** Redis, mọi file trong `uploads/`. User đã đăng ký và phiên đăng nhập đều mất.
 
 ## Cấu hình
 
-- Seeder **không có cấu hình**: tên, mật khẩu admin và dữ liệu mẫu viết cứng trong code (chấp nhận được với project học tập, xem [bài 13 Bước 2](../study/13-du-lieu-mau-seeder.md#bước-2--tạo-user-admin)).
+- Seeder **không có cấu hình**: tên, mật khẩu admin và dữ liệu mẫu viết cứng trong code (chấp nhận được với project học tập, xem [bài 13 Bước 2](../study/archived/13-du-lieu-mau-seeder.md#bước-2--tạo-user-admin)).
 - Script đọc `.env` nếu có, rồi dùng mặc định: `DB_NAME`, `DB_USERNAME`, `DB_PASSWORD`, `MONGO_DB`, `MONGO_USERNAME`, `MONGO_PASSWORD`. Tên container cứng: `demo-mysql`, `demo-mongo`, `demo-redis`, `demo-app-dev`.
 
 ## Quy tắc & lưu ý khi sửa
 
-- **Mỗi lần thêm trường vào entity thì cập nhật seeder**, có cả giá trị mẫu lẫn trường hợp `null` ([quy trình](../study/15.5-reset-du-lieu-va-chay-lai-seeder.md#quy-trình-mỗi-lần-đổi-cấu-trúc-bảng)).
-- Mọi phần seed mới phải **idempotent**: kiểm tra "có rồi thì bỏ qua" trước khi `save` ([lý do](../study/13-du-lieu-mau-seeder.md#-vì-sao-bắt-buộc-phải-có-rồi-thì-bỏ-qua)).
+- **Mỗi lần thêm trường vào entity thì cập nhật seeder**, có cả giá trị mẫu lẫn trường hợp `null` ([quy trình](../study/archived/15.5-reset-du-lieu-va-chay-lai-seeder.md#quy-trình-mỗi-lần-đổi-cấu-trúc-bảng)).
+- Mọi phần seed mới phải **idempotent**: kiểm tra "có rồi thì bỏ qua" trước khi `save` ([lý do](../study/archived/13-du-lieu-mau-seeder.md#-vì-sao-bắt-buộc-phải-có-rồi-thì-bỏ-qua)).
 - Tạo `Category` **trước**, dùng object do `save()` trả về để gán cho `Product`.
 - Admin kiểm tra theo **tên**; dữ liệu mẫu kiểm tra theo **bảng trống** (`count() > 0`). Sửa seeder mà DB đã có danh mục thì sẽ không thấy dữ liệu mới: phải reset.
-- Chỉ **thêm** trường thì `ddl-auto: update` tự lo; **sửa, đổi tên, xoá** trường thì cần reset ([bảng](../study/15.5-reset-du-lieu-va-chay-lai-seeder.md#khi-nào-cần-reset)).
+- Chỉ **thêm** trường thì `ddl-auto: update` tự lo; **sửa, đổi tên, xoá** trường thì cần reset ([bảng](../study/archived/15.5-reset-du-lieu-va-chay-lai-seeder.md#khi-nào-cần-reset)).
 - Dữ liệu ở MySQL, MongoDB, Redis trỏ tới nhau bằng id. Reset thì phải reset **cả 3**, nếu không sản phẩm mới id `3` sẽ "thừa hưởng" lượt xem của sản phẩm cũ id `3`.
 - Script nhận diện seeder xong nhờ chữ `[Seed]` trong log. Đổi nội dung `log.info` thì giữ tiền tố `[Seed]`.
 - Đổi mật khẩu/user DB trong `.env` thì script không giúp được: dùng `docker compose -f docker-compose.dev.yml down -v`.
@@ -91,12 +91,12 @@ Script xoá: database MySQL `DB_NAME` (mặc định `demo_db`), database MongoD
 - [Lượt xem và top sản phẩm](../product/luot-xem-va-top-san-pham.md): dữ liệu Redis bị `FLUSHDB` khi reset.
 - [Lưu file upload](../storage/luu-file-upload.md): thư mục `uploads/` bị xoá khi reset.
 - [Kiểm tra kết nối Mongo/Redis](../nosql/kiem-tra-ket-noi-mongo-redis.md): cũng là `CommandLineRunner`, chạy cùng lúc khởi động.
-- Việc đang chờ: seed thêm nhiều user thường, xem [ke-hoach.md](../ke-hoach.md).
+- Seed thêm nhiều user thường: người học quyết định **không làm** (2026-12-21). Seeder chỉ tạo `admin`.
 
 ## Lịch sử thay đổi
 
 | Bài | Thay đổi |
 |---|---|
-| [13](../study/13-du-lieu-mau-seeder.md) | Tạo `DataSeeder`: admin + 3 danh mục + 5 sản phẩm, idempotent |
-| [15.5](../study/15.5-reset-du-lieu-va-chay-lai-seeder.md) | Thêm overload `createProduct(..., description)` (chưa dùng trong `seedSampleData()`); thêm script reset (đặt ở `script/`) |
+| [13](../study/archived/13-du-lieu-mau-seeder.md) | Tạo `DataSeeder`: admin + 3 danh mục + 5 sản phẩm, idempotent |
+| [15.5](../study/archived/15.5-reset-du-lieu-va-chay-lai-seeder.md) | Thêm overload `createProduct(..., description)`, dùng cho 1 sản phẩm mẫu (mô tả `"test"`, ngày 2026-12-21); thêm script reset (đặt ở `script/`) |
 | [17](../study/17-lombok-slf4j-getter-setter.md) | ⬜ Chưa làm. `DataSeeder` dùng `@Slf4j` thay dòng khai báo `Logger` |

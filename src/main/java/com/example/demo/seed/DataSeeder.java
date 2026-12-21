@@ -61,7 +61,7 @@ public class DataSeeder implements CommandLineRunner {
         Category keyboard = createCategory("Bàn phím");
         Category mouse = createCategory("Chuột");
 
-        createProduct("iPhone 15", 22990000, phone);
+        createProduct("iPhone 15", 22990000, phone, "test");
         createProduct("Samsung Galaxy S24", 19990000, phone);
         createProduct("Keychron K2", 1890000, keyboard);
         createProduct("Logitech MX Keys", 2490000, keyboard);

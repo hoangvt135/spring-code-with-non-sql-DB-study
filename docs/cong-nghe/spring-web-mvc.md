@@ -1,8 +1,8 @@
 # Spring Web MVC: controller, REST, form
 
-> **Dùng trong project từ:** [bài 02](../study/02-thuc-hanh-crud.md) · **Phiên bản:** Spring Framework 6.2.1 (Spring MVC), Tomcat nhúng 10.1.34, Jackson 2.18.2, tất cả đến từ `spring-boot-starter-web` của Spring Boot 3.4.1 · **Tài liệu chính thức:** [Spring Web MVC](https://docs.spring.io/spring-framework/reference/6.2/web/webmvc.html)
+> **Dùng trong project từ:** [bài 02](../study/archived/02-thuc-hanh-crud.md) · **Phiên bản:** Spring Framework 7.0.10 (Spring MVC), Tomcat nhúng 11.0.27, Jackson 3.1.7, tất cả đến từ `spring-boot-starter-webmvc` của Spring Boot 4.1.2 · **Tài liệu chính thức:** [Spring Web MVC](https://docs.spring.io/spring-framework/reference/7.0/web/webmvc.html)
 >
-> 🔼 **Sau [bài 16.5](../study/16.5-nang-cap-spring-boot-4.md)** (người học chưa làm): Spring Framework **7.0**, Tomcat **11.0**, Jackson **3.1**. Đổi: starter `spring-boot-starter-web` → `spring-boot-starter-webmvc`; JSON xếp trường theo chữ cái; `@JsonIgnore` giữ package cũ (Bước 5, 8).
+> 🔼 **Đổi ở [bài 16.5](../study/archived/16.5-nang-cap-spring-boot-4.md)** (đã làm): Spring Framework 6.2 → **7.0**, Tomcat 10.1 → **11.0**, Jackson 2.18 → **3.1**. Đổi: starter `spring-boot-starter-web` → `spring-boot-starter-webmvc`; JSON xếp trường theo chữ cái; `@JsonIgnore` giữ package cũ (Bước 5, 8).
 
 ## Nó là gì, giải quyết vấn đề gì
 
@@ -53,7 +53,7 @@ DispatcherServlet
            → Tomcat chuyển sang /error → BasicErrorController → error/404.html hoặc JSON
 ```
 
-Bạn chỉ viết phần ở giữa (hàm controller). Mọi bước còn lại là các bean mà Spring Boot đã cấu hình sẵn khi thấy `spring-boot-starter-web` và `spring-boot-starter-thymeleaf` (auto-configuration, xem [spring-boot.md](spring-boot.md)).
+Bạn chỉ viết phần ở giữa (hàm controller). Mọi bước còn lại là các bean mà Spring Boot đã cấu hình sẵn khi thấy `spring-boot-starter-webmvc` và `spring-boot-starter-thymeleaf` (auto-configuration, xem [spring-boot.md](spring-boot.md)).
 
 ### Hai loại controller: `@Controller` và `@RestController`
 
@@ -68,7 +68,7 @@ Bạn chỉ viết phần ở giữa (hàm controller). Mọi bước còn lại
 
 `@RestController` thực chất là `@Controller` + `@ResponseBody`. Chữ `@ResponseBody` nghĩa là "giá trị return **chính là** nội dung response", nên bước ③ ở trên đi nhánh Jackson thay vì đi tìm template.
 
-Cả hai loại dùng **chung một Service**: `ProductController` và `ProductViewController` cùng gọi `ProductService.findById(...)`. Logic nghiệp vụ (chặn giá âm, ném lỗi khi không tìm thấy) chỉ viết **một lần** trong Service, còn controller chỉ lo "nhận vào, gọi Service, trả ra". Bảng so sánh gốc: [bài 09 — Hai loại controller](../study/09-kien-thuc-controller.md#hai-loại-controller).
+Cả hai loại dùng **chung một Service**: `ProductController` và `ProductViewController` cùng gọi `ProductService.findById(...)`. Logic nghiệp vụ (chặn giá âm, ném lỗi khi không tìm thấy) chỉ viết **một lần** trong Service, còn controller chỉ lo "nhận vào, gọi Service, trả ra". Bảng so sánh gốc: [bài 09 — Hai loại controller](../study/archived/09-kien-thuc-controller.md#hai-loại-controller).
 
 ### Khai báo đường dẫn: `@RequestMapping` và `@XxxMapping`
 
@@ -94,7 +94,7 @@ Mấy quy tắc ít được nói tới:
 - **`/new` và `/{id}` cùng tồn tại được.** Khi một URL khớp nhiều mẫu, Spring chọn mẫu **cụ thể hơn**: `/products/new` khớp cả `/new` lẫn `/{id}`, nhưng `/new` không có biến nên thắng. Nhờ vậy `/products/new` không bị hiểu là "sản phẩm có id = new".
 - **Hai hàm trùng y hệt** (cùng URL, cùng method) thì app **không khởi động**, log báo `Ambiguous mapping`.
 - **Dấu `/` ở cuối không còn được bỏ qua.** Từ Spring Framework 6 (Spring Boot 3), `/products/` **khác** `/products` và ra 404. Bài viết cũ cho Spring Boot 2 có thể nói ngược lại.
-- Form HTML chỉ gửi được `GET` và `POST`, nên bên giao diện web, sửa đi qua `POST /save` và xoá đi qua `GET /{id}/delete`. `PUT`, `DELETE` chỉ có ở REST API. Chi tiết: [bài 09 mục 2](../study/09-kien-thuc-controller.md#2-khai-báo-đường-dẫn-requestmapping-và-xxxmapping).
+- Form HTML chỉ gửi được `GET` và `POST`, nên bên giao diện web, sửa đi qua `POST /save` và xoá đi qua `GET /{id}/delete`. `PUT`, `DELETE` chỉ có ở REST API. Chi tiết: [bài 09 mục 2](../study/archived/09-kien-thuc-controller.md#2-khai-báo-đường-dẫn-requestmapping-và-xxxmapping).
 
 ### Lấy dữ liệu từ request
 
@@ -103,12 +103,12 @@ Mỗi tham số của hàm controller được một bộ phận riêng (*argume
 | Viết | Lấy từ | Ví dụ trong project |
 |---|---|---|
 | `@PathVariable Long id` | Một đoạn của đường dẫn (`{id}`) | `/products/12` → `id = 12` |
-| `@RequestParam Long categoryId` | Tham số sau `?` **hoặc** ô input của form | `categoryId=3` trong form sản phẩm ([bài 11](../study/11-chon-danh-muc-cho-san-pham.md#bước-4--nhận-categoryid-khi-lưu)) |
+| `@RequestParam Long categoryId` | Tham số sau `?` **hoặc** ô input của form | `categoryId=3` trong form sản phẩm ([bài 11](../study/archived/11-chon-danh-muc-cho-san-pham.md#bước-4--nhận-categoryid-khi-lưu)) |
 | `@ModelAttribute Product product` | **Nhiều** ô input của form, gom vào một object | Form thêm/sửa sản phẩm, danh mục, đăng ký |
 | `@RequestBody Product product` | Body JSON | `POST /api/products` |
-| `MultipartFile imageFile` | Một file trong form `multipart/form-data` | Ảnh sản phẩm ([bài 15](../study/15-anh-va-mo-ta-san-pham.md#bước-8--productviewcontroller-nhận-file-từ-form)) |
+| `MultipartFile imageFile` | Một file trong form `multipart/form-data` | Ảnh sản phẩm ([bài 15](../study/archived/15-anh-va-mo-ta-san-pham.md#bước-8--productviewcontroller-nhận-file-từ-form)) |
 | `Model model` | Spring tạo sẵn, để bỏ dữ liệu sang template | Mọi hàm hiển thị trang |
-| `Principal principal` | Người đang đăng nhập (do Spring Security điền) | `principal.getName()` trong `detail()` ([bài 16](../study/16-luot-xem-top-san-pham-redis.md)) |
+| `Principal principal` | Người đang đăng nhập (do Spring Security điền) | `principal.getName()` trong `detail()` ([bài 16](../study/archived/16-luot-xem-top-san-pham-redis.md)) |
 
 Chi tiết từng loại:
 
@@ -129,11 +129,11 @@ Phân biệt nhanh: dữ liệu từ **form HTML** → `@ModelAttribute` / `@Req
                  =  src/main/resources/templates/products/list.html
 ```
 
-Tiền tố `templates/` và đuôi `.html` là mặc định của Spring Boot, không cần cấu hình. Cách viết template và layout: [thymeleaf.md](thymeleaf.md), [bài 05](../study/05-giao-dien-thymeleaf.md).
+Tiền tố `templates/` và đuôi `.html` là mặc định của Spring Boot, không cần cấu hình. Cách viết template và layout: [thymeleaf.md](thymeleaf.md), [bài 05](../study/archived/05-giao-dien-thymeleaf.md).
 
 ### `redirect:` và mẫu Post/Redirect/Get
 
-`return "redirect:/products"` không render gì cả: Spring trả **302** kèm header `Location: /products`, rồi trình duyệt tự gửi `GET /products`. Project dùng nó sau **mọi** thao tác thay đổi dữ liệu (lưu, xoá, đăng ký), để bấm F5 không gửi lại form và trang danh sách luôn được nạp đủ dữ liệu bởi hàm `list()`. Có thể kèm query string: `AuthController` trả `"redirect:/login?registered"` để trang login hiện thông báo. Sơ đồ 3 request: [bài 09 mục 6](../study/09-kien-thuc-controller.md#6-đi-hết-một-vòng-thêm-một-category).
+`return "redirect:/products"` không render gì cả: Spring trả **302** kèm header `Location: /products`, rồi trình duyệt tự gửi `GET /products`. Project dùng nó sau **mọi** thao tác thay đổi dữ liệu (lưu, xoá, đăng ký), để bấm F5 không gửi lại form và trang danh sách luôn được nạp đủ dữ liệu bởi hàm `list()`. Có thể kèm query string: `AuthController` trả `"redirect:/login?registered"` để trang login hiện thông báo. Sơ đồ 3 request: [bài 09 mục 6](../study/archived/09-kien-thuc-controller.md#6-đi-hết-một-vòng-thêm-một-category).
 
 ### Mã HTTP: `@ResponseStatus` và `ResponseEntity`
 
@@ -165,13 +165,13 @@ Ba thứ phải khớp nhau thì file mới tới được controller:
 
 1. Form có `method="post"` **và** `enctype="multipart/form-data"`. Thiếu `enctype` thì trình duyệt chỉ gửi **tên** file.
 2. `name="imageFile"` của `<input type="file">` trùng tên tham số `MultipartFile imageFile`. Tên này cố ý **khác** trường `imagePath` của `Product`, để `@ModelAttribute` không cố nhét file vào một trường `String`.
-3. Kích thước nằm trong giới hạn `spring.servlet.multipart.*`. Mặc định của Spring Boot là 1MB/file và 10MB/request. Project đặt `max-file-size: 5MB`, `max-request-size: 6MB` ([bài 15 Bước 1](../study/15-anh-va-mo-ta-san-pham.md#bước-1--cấu-hình-trong-applicationyml)).
+3. Kích thước nằm trong giới hạn `spring.servlet.multipart.*`. Mặc định của Spring Boot là 1MB/file và 10MB/request. Project đặt `max-file-size: 5MB`, `max-request-size: 6MB` ([bài 15 Bước 1](../study/archived/15-anh-va-mo-ta-san-pham.md#bước-1--cấu-hình-trong-applicationyml)).
 
-Controller **không** tự lưu file: nó chuyển `MultipartFile` cho `ProductService.save(...)`, và chỉ `FileStorageService` biết file nằm ở đâu ([storage/luu-file-upload.md](../storage/luu-file-upload.md)). Chiều ngược lại, trình duyệt xem ảnh qua URL `/uploads/xxx.jpg` nhờ `WebConfig` khai báo thêm một *resource handler*, giống cách Spring tự phục vụ `static/` ([bài 15 Bước 5](../study/15-anh-va-mo-ta-san-pham.md#bước-5--webconfig-cho-trình-duyệt-xem-được-file-trong-uploads)). Các hàm của `MultipartFile`: xem bảng tra cứu trong bài 15 Bước 4.
+Controller **không** tự lưu file: nó chuyển `MultipartFile` cho `ProductService.save(...)`, và chỉ `FileStorageService` biết file nằm ở đâu ([storage/luu-file-upload.md](../storage/luu-file-upload.md)). Chiều ngược lại, trình duyệt xem ảnh qua URL `/uploads/xxx.jpg` nhờ `WebConfig` khai báo thêm một *resource handler*, giống cách Spring tự phục vụ `static/` ([bài 15 Bước 5](../study/archived/15-anh-va-mo-ta-san-pham.md#bước-5--webconfig-cho-trình-duyệt-xem-được-file-trong-uploads)). Các hàm của `MultipartFile`: xem bảng tra cứu trong bài 15 Bước 4.
 
 ### Jackson: entity ↔ JSON
 
-`@RestController` đổi object thành JSON bằng **Jackson**, thư viện có sẵn trong `spring-boot-starter-web`. Quy tắc:
+`@RestController` đổi object thành JSON bằng **Jackson**, thư viện có sẵn trong `spring-boot-starter-webmvc`. Quy tắc:
 
 - **Java → JSON** đi qua **getter**: `getName()` → `"name"`, `getCategory()` → object `"category"` lồng bên trong. Field không có getter thì không xuất hiện. Field `null` vẫn được in ra là `null`.
 - **JSON → Java** (`@RequestBody`) gọi constructor rỗng rồi các **setter**. Key thừa trong JSON bị bỏ qua (Spring Boot tắt sẵn chế độ báo lỗi khi gặp key lạ).
@@ -179,8 +179,10 @@ Controller **không** tự lưu file: nó chuyển `MultipartFile` cho `ProductS
 `GET /api/products/3` với dữ liệu seeder trả về:
 
 ```json
-{"id":3,"name":"Keychron K2","price":1890000.0,"description":"","imagePath":null,"category":{"id":2,"name":"Bàn phím"}}
+{"category":{"id":2,"name":"Bàn phím"},"description":"","id":3,"imagePath":null,"name":"Keychron K2","price":1890000.0}
 ```
+
+Từ Jackson 3 ([bài 16.5 Bước 8](../study/archived/16.5-nang-cap-spring-boot-4.md#bước-8--những-thay-đổi-hành-vi-không-hỏng-gì-nhưng-nên-biết)), các trường được xếp theo **bảng chữ cái**, không theo thứ tự khai báo trong class. Nội dung không đổi. Annotation như `@JsonIgnore` vẫn ở package cũ `com.fasterxml.jackson.annotation`; phần còn lại của Jackson 3 chuyển sang `tools.jackson`.
 
 `category` không kèm danh sách `products` là nhờ `@JsonIgnore`:
 
@@ -191,19 +193,19 @@ Controller **không** tự lưu file: nó chuyển `MultipartFile` cho `ProductS
 private List<Product> products = new ArrayList<>();
 ```
 
-Thiếu `@JsonIgnore`, Jackson đi vòng tròn tới khi tràn bộ nhớ và trả lỗi 500. Tuỳ phiên bản, log ghi `Infinite recursion (StackOverflowError)` hoặc `Document nesting depth (1001) exceeds the maximum allowed`. Lý do và các cách khác (`@JsonManagedReference`, DTO): [bài 06 Bước 3](../study/06-quan-he-model.md). Khi thêm quan hệ 2 chiều mới, làm y hệt.
+Thiếu `@JsonIgnore`, Jackson đi vòng tròn tới khi tràn bộ nhớ và trả lỗi 500. Tuỳ phiên bản, log ghi `Infinite recursion (StackOverflowError)` hoặc `Document nesting depth (1001) exceeds the maximum allowed`. Lý do và các cách khác (`@JsonManagedReference`, DTO): [bài 06 Bước 3](../study/archived/06-quan-he-model.md). Khi thêm quan hệ 2 chiều mới, làm y hệt.
 
 Project **trả thẳng entity ra JSON** (quy ước trong `CLAUDE.md`, cho đơn giản). Ngoài kia người ta thường dùng **DTO** (class riêng chỉ chứa những gì muốn trả ra). Cái giá của cách đơn giản: **mọi getter đều lộ ra**. Hiện chưa có API nào trả `User`; nếu sau này thêm thì chuỗi BCrypt trong `password` sẽ nằm trong JSON, nên phải `@JsonIgnore` trường đó.
 
 ### Trang lỗi: `/error` và `templates/error/404.html`
 
-Khi request kết thúc bằng lỗi (không có route, hoặc exception mang `@ResponseStatus(404)`), Tomcat chuyển nội bộ sang `/error`. Đường dẫn này do `BasicErrorController` của Spring Boot xử lý. Nó tìm template theo thứ tự `error/404.html` → `error/4xx.html` → `error.html` → trang **Whitelabel**, và đưa sẵn các biến `${status}`, `${error}`, `${message}`, `${path}`, `${timestamp}`. Project chỉ có `error/404.html` ([bài 10](../study/10-trang-404.md#spring-boot-tìm-trang-lỗi-thế-nào), [common/trang-loi-404.md](../common/trang-loi-404.md)).
+Khi request kết thúc bằng lỗi (không có route, hoặc exception mang `@ResponseStatus(404)`), Tomcat chuyển nội bộ sang `/error`. Đường dẫn này do `BasicErrorController` của Spring Boot xử lý. Nó tìm template theo thứ tự `error/404.html` → `error/4xx.html` → `error.html` → trang **Whitelabel**, và đưa sẵn các biến `${status}`, `${error}`, `${message}`, `${path}`, `${timestamp}`. Project chỉ có `error/404.html` ([bài 10](../study/archived/10-trang-404.md#spring-boot-tìm-trang-lỗi-thế-nào), [common/trang-loi-404.md](../common/trang-loi-404.md)).
 
 - **HTML hay JSON** tuỳ header `Accept`: trình duyệt nhận trang `404.html`, còn `curl`/Postman nhận JSON `{"status":404,"error":"Not Found","message":"...","path":"..."}`.
-- `${message}` mặc định bị giấu. Project bật bằng `server.error.include-message: always`.
+- `${message}` mặc định bị giấu. Project bật bằng `spring.web.error.include-message: always` (trước Spring Boot 4: `server.error.include-message`).
 - `/error` có trong danh sách `permitAll` của `SecurityConfig`. Thiếu nó thì chính trang lỗi cũng bị bắt đăng nhập.
 - Lỗi 500 (không có `error/500.html`, `error/5xx.html`) vẫn hiện Whitelabel.
-- Cách "bắt mọi exception ở một chỗ" bằng `@ControllerAdvice` + `@ExceptionHandler` mạnh hơn, nhưng project chưa dùng: xem [bài 10](../study/10-trang-404.md#vì-sao-không-dùng-controlleradvice).
+- Cách "bắt mọi exception ở một chỗ" bằng `@ControllerAdvice` + `@ExceptionHandler` mạnh hơn, nhưng project chưa dùng: xem [bài 10](../study/archived/10-trang-404.md#vì-sao-không-dùng-controlleradvice).
 
 ## Project này dùng nó thế nào
 
@@ -211,14 +213,14 @@ Toàn bộ route của app:
 
 | Controller | Loại | Route | Bài |
 |---|---|---|---|
-| `controller/HelloController` | REST | `GET /`, `GET /hello` | [01](../study/01-tong-quan.md) |
-| `product/ProductController` | REST | `GET`, `POST /api/products` · `GET`, `PUT`, `DELETE /api/products/{id}` | [02](../study/02-thuc-hanh-crud.md#bước-4--controller-mở-api-ra-ngoài) |
-| `category/CategoryController` | REST | `GET`, `POST /api/categories` · `GET`, `DELETE /api/categories/{id}` (chưa có `PUT`) | [06](../study/06-quan-he-model.md) |
-| `product/ProductViewController` | View | `GET /products`, `/products/{id}`, `/products/new`, `/products/{id}/edit`, `/products/{id}/delete` · `POST /products/save` | [05](../study/05-giao-dien-thymeleaf.md#bước-2--controller-trả-về-trang-web), [11](../study/11-chon-danh-muc-cho-san-pham.md), [15](../study/15-anh-va-mo-ta-san-pham.md), [16](../study/16-luot-xem-top-san-pham-redis.md) |
-| `category/CategoryViewController` | View | `GET /categories`, `/categories/new`, `/categories/{id}/edit`, `/categories/{id}/delete` · `POST /categories/save` | [08](../study/08-giao-dien-category.md), [09](../study/09-kien-thuc-controller.md) |
-| `user/AuthController` | View | `GET /login` · `GET`, `POST /register` (còn `POST /login`, `POST /logout` do Spring Security tự xử lý) | [12](../study/12-dang-nhap-spring-security.md) |
-| `config/WebConfig` | Resource handler | `GET /uploads/**` → thư mục `uploads/` | [15](../study/15-anh-va-mo-ta-san-pham.md) |
-| (Spring Boot) `BasicErrorController` | Lỗi | `/error` → `templates/error/404.html` | [10](../study/10-trang-404.md) |
+| `controller/HelloController` | REST | `GET /`, `GET /hello` | [01](../study/archived/01-tong-quan.md) |
+| `product/ProductController` | REST | `GET`, `POST /api/products` · `GET`, `PUT`, `DELETE /api/products/{id}` | [02](../study/archived/02-thuc-hanh-crud.md#bước-4--controller-mở-api-ra-ngoài) |
+| `category/CategoryController` | REST | `GET`, `POST /api/categories` · `GET`, `DELETE /api/categories/{id}` (chưa có `PUT`) | [06](../study/archived/06-quan-he-model.md) |
+| `product/ProductViewController` | View | `GET /products`, `/products/{id}`, `/products/new`, `/products/{id}/edit`, `/products/{id}/delete` · `POST /products/save` | [05](../study/archived/05-giao-dien-thymeleaf.md#bước-2--controller-trả-về-trang-web), [11](../study/archived/11-chon-danh-muc-cho-san-pham.md), [15](../study/archived/15-anh-va-mo-ta-san-pham.md), [16](../study/archived/16-luot-xem-top-san-pham-redis.md) |
+| `category/CategoryViewController` | View | `GET /categories`, `/categories/new`, `/categories/{id}/edit`, `/categories/{id}/delete` · `POST /categories/save` | [08](../study/archived/08-giao-dien-category.md), [09](../study/archived/09-kien-thuc-controller.md) |
+| `user/AuthController` | View | `GET /login` · `GET`, `POST /register` (còn `POST /login`, `POST /logout` do Spring Security tự xử lý) | [12](../study/archived/12-dang-nhap-spring-security.md) |
+| `config/WebConfig` | Resource handler | `GET /uploads/**` → thư mục `uploads/` | [15](../study/archived/15-anh-va-mo-ta-san-pham.md) |
+| (Spring Boot) `BasicErrorController` | Lỗi | `/error` → `templates/error/404.html` | [10](../study/archived/10-trang-404.md) |
 
 Hàm `save()` của `ProductViewController` gom gần đủ các kiểu nhận dữ liệu trong một chỗ:
 
@@ -253,11 +255,11 @@ Doc theo chức năng: [product/quan-ly-san-pham.md](../product/quan-ly-san-pham
 | `"redirect:/url"` | Spring MVC (quy ước chuỗi) | Trả 302, trình duyệt tự gọi URL mới | Phần sau `redirect:` là **URL**, không phải tên file |
 | `@ResponseStatus(HttpStatus.X)` | Spring MVC | Gắn mã HTTP cho exception hoặc cho hàm | Project: `NotFoundException` → 404 |
 | `ResponseEntity.ok(x)`, `.status(...).body(x)` | Spring Web | Tự chọn mã, header, body | Project chưa dùng |
-| `MultipartFile` | Spring Web | File upload: `isEmpty()`, `getOriginalFilename()`, `transferTo(path)` | Xem bảng ở [bài 15](../study/15-anh-va-mo-ta-san-pham.md) Bước 4 |
+| `MultipartFile` | Spring Web | File upload: `isEmpty()`, `getOriginalFilename()`, `transferTo(path)` | Xem bảng ở [bài 15](../study/archived/15-anh-va-mo-ta-san-pham.md) Bước 4 |
 | `Principal.getName()` | Java (`java.security`), Spring Security điền | Tên đăng nhập của người đang gửi request | `String` |
 | `WebMvcConfigurer.addResourceHandlers(registry)` | Spring MVC | Thêm cặp URL ↔ thư mục file tĩnh | Spring tự gọi 1 lần lúc khởi động |
 | `@JsonIgnore` | Jackson | Bỏ một trường khỏi JSON (cả chiều vào lẫn ra) | Bắt buộc ở `Category.products` |
-| `server.error.include-message` | Spring Boot | Cho `${message}` hiện trên trang/JSON lỗi | Project: `always` |
+| `spring.web.error.include-message` | Spring Boot | Cho `${message}` hiện trên trang/JSON lỗi | Project: `always`. Trước Spring Boot 4 tên là `server.error.include-message` |
 | `spring.servlet.multipart.max-file-size` | Spring Boot | Giới hạn kích thước 1 file upload | Mặc định 1MB, project 5MB |
 
 ## Bẫy thường gặp
@@ -274,9 +276,9 @@ Doc theo chức năng: [product/quan-ly-san-pham.md](../product/quan-ly-san-pham
 | `Name for argument of type [java.lang.Long] not specified, and parameter name information not available via reflection` | Code được biên dịch **không** có cờ `-parameters` (biên dịch ngoài Gradle) | Build bằng Gradle, hoặc ghi tên rõ: `@PathVariable("id")` |
 | App không khởi động, log `Ambiguous mapping` | Hai hàm cùng URL + cùng HTTP method | Đổi đường dẫn một trong hai |
 | Lỗi 500, log `Infinite recursion` / `Document nesting depth ... exceeds` | Quan hệ 2 chiều không có `@JsonIgnore` ở một phía | `@JsonIgnore` ở phía `@OneToMany` |
-| Gửi form `POST` bị **403** | Form không có CSRF token: viết `action="..."` thay vì `th:action="@{...}"` | Dùng `th:action`, xem [spring-security.md](spring-security.md) và [bài 12 Bước 8](../study/12-dang-nhap-spring-security.md) |
+| Gửi form `POST` bị **403** | Form không có CSRF token: viết `action="..."` thay vì `th:action="@{...}"` | Dùng `th:action`, xem [spring-security.md](spring-security.md) và [bài 12 Bước 8](../study/archived/12-dang-nhap-spring-security.md) |
 | Chọn ảnh rồi Lưu mà ảnh không đổi, `uploads/` trống | Form thiếu `enctype="multipart/form-data"` | Thêm vào thẻ `<form>` |
-| Ảnh > 5MB thì ra **403** hoặc mất kết nối, không có thông báo "file quá lớn" | Vượt `max-file-size`, Tomcat bỏ đọc form, Spring Security không thấy CSRF token | Chọn ảnh nhỏ hơn, hoặc tăng giới hạn ([bài 15](../study/15-anh-va-mo-ta-san-pham.md)) |
+| Ảnh > 5MB thì ra **403** hoặc mất kết nối, không có thông báo "file quá lớn" | Vượt `max-file-size`, Tomcat bỏ đọc form, Spring Security không thấy CSRF token | Chọn ảnh nhỏ hơn, hoặc tăng giới hạn ([bài 15](../study/archived/15-anh-va-mo-ta-san-pham.md)) |
 | `@RestController` trả về chữ `products/list` thay vì trang HTML | Chuỗi `return` trong REST controller là dữ liệu, không phải tên template | Trang web phải nằm trong `@Controller` |
 | 500 `Error resolving template [products/lisst]` | Sai tên template hoặc thiếu file | So chuỗi `return` với đường dẫn trong `templates/` |
 | Gửi giá âm qua API thì ra **500**, không phải 400 | `ProductService` ném `IllegalArgumentException`, mà exception này không có `@ResponseStatus` nên bị coi là lỗi server | Đúng như code hiện tại. Muốn 400 thì làm một exception riêng kiểu `NotFoundException`, gắn `@ResponseStatus(HttpStatus.BAD_REQUEST)` |
@@ -284,8 +286,8 @@ Doc theo chức năng: [product/quan-ly-san-pham.md](../product/quan-ly-san-pham
 
 ## Đọc thêm
 
-- Tài liệu chính thức: [Spring Web MVC (Spring Framework 6.2)](https://docs.spring.io/spring-framework/reference/6.2/web/webmvc.html), mục [DispatcherServlet](https://docs.spring.io/spring-framework/reference/6.2/web/webmvc/mvc-servlet.html) và [Annotated Controllers](https://docs.spring.io/spring-framework/reference/6.2/web/webmvc/mvc-controller.html).
-- Phần Spring Boot cấu hình sẵn cho MVC (trang lỗi, static, multipart, Jackson): [Servlet Web Applications](https://docs.spring.io/spring-boot/3.4/reference/web/servlet.html).
+- Tài liệu chính thức: [Spring Web MVC (Spring Framework 7.0)](https://docs.spring.io/spring-framework/reference/7.0/web/webmvc.html), mục [DispatcherServlet](https://docs.spring.io/spring-framework/reference/7.0/web/webmvc/mvc-servlet.html) và [Annotated Controllers](https://docs.spring.io/spring-framework/reference/7.0/web/webmvc/mvc-controller.html).
+- Phần Spring Boot cấu hình sẵn cho MVC (trang lỗi, static, multipart, Jackson): [Servlet Web Applications](https://docs.spring.io/spring-boot/4.1/reference/web/servlet.html).
 - Jackson: [Jackson annotations](https://github.com/FasterXML/jackson-annotations/wiki/Jackson-Annotations).
-- Bài học: [02 CRUD API](../study/02-thuc-hanh-crud.md) · [05 Thymeleaf](../study/05-giao-dien-thymeleaf.md) · [09 Kiến thức controller](../study/09-kien-thuc-controller.md) · [10 Trang 404](../study/10-trang-404.md) · [11 Chọn danh mục](../study/11-chon-danh-muc-cho-san-pham.md) · [15 Ảnh và upload](../study/15-anh-va-mo-ta-san-pham.md).
+- Bài học: [02 CRUD API](../study/archived/02-thuc-hanh-crud.md) · [05 Thymeleaf](../study/archived/05-giao-dien-thymeleaf.md) · [09 Kiến thức controller](../study/archived/09-kien-thuc-controller.md) · [10 Trang 404](../study/archived/10-trang-404.md) · [11 Chọn danh mục](../study/archived/11-chon-danh-muc-cho-san-pham.md) · [15 Ảnh và upload](../study/archived/15-anh-va-mo-ta-san-pham.md).
 - Tài liệu liên quan: [spring-boot.md](spring-boot.md) · [thymeleaf.md](thymeleaf.md) · [spring-security.md](spring-security.md) · [jpa-hibernate.md](jpa-hibernate.md).

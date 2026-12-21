@@ -1,7 +1,7 @@
 # Kiểm tra kết nối MongoDB và Redis (NoSqlConnectionCheck)
 
-> **Module:** `nosql` · **Bài học nguồn:** [bài 14](../study/14-moi-truong-mongodb-redis.md), [bài 16 Bước 1](../study/16-luot-xem-top-san-pham-redis.md#bước-1--applicationyml-timeout-cho-redis) (timeout Redis), [bài 16.5](../study/16.5-nang-cap-spring-boot-4.md), [bài 17](../study/17-lombok-slf4j-getter-setter.md) · **Cập nhật:** 2026-11-10
-> **Trạng thái code:** ✅ Hoàn thành ở chế độ dev · 🔄 Bài 14 Bước 2 chưa làm (`docker-compose.yml` chưa có Mongo/Redis) — theo code thật ngày 2026-11-10
+> **Module:** `nosql` · **Bài học nguồn:** [bài 14](../study/archived/14-moi-truong-mongodb-redis.md), [bài 16 Bước 1](../study/archived/16-luot-xem-top-san-pham-redis.md#bước-1--applicationyml-timeout-cho-redis) (timeout Redis), [bài 16.5](../study/archived/16.5-nang-cap-spring-boot-4.md), [bài 17](../study/17-lombok-slf4j-getter-setter.md) · **Cập nhật:** 2026-12-21
+> **Trạng thái code:** ✅ Hoàn thành ở cả chế độ dev và chế độ thường (bài 14 Bước 2 làm ngày 2026-12-21) — theo code thật ngày 2026-12-21
 
 ## Chức năng này làm gì
 
@@ -39,7 +39,7 @@ App khởi động → "Started DemoApplication" → mọi CommandLineRunner ch�
 | [`nosql/NoSqlConnectionCheck.java`](../../src/main/java/com/example/demo/nosql/NoSqlConnectionCheck.java) | `@Component` + `CommandLineRunner`: `checkMongo()`, `checkRedis()` |
 | [`docker-compose.dev.yml`](../../docker-compose.dev.yml) | Service `mongo` (`mongo:8.0`), `redis` (`redis:7.4`), healthcheck, volume `mongo_data`, `redis_data`; `app-dev` chờ cả 3 DB healthy |
 | [`docker-compose.yml`](../../docker-compose.yml) | **Chưa có** `mongo`, `redis` |
-| [`application.yml`](../../src/main/resources/application.yml) | `spring.data.mongodb.uri`, `spring.data.redis.*`, `management.endpoint.health.show-details: always` |
+| [`application.yml`](../../src/main/resources/application.yml) | `spring.mongodb.uri` (trước bài 16.5: `spring.data.mongodb.uri`), `spring.data.redis.*`, `management.endpoint.health.show-details: always` |
 | `build.gradle` | `spring-boot-starter-data-mongodb`, `spring-boot-starter-data-redis` (đã kèm driver) |
 
 ## Dữ liệu
@@ -49,7 +49,7 @@ App khởi động → "Started DemoApplication" → mọi CommandLineRunner ch�
 | MongoDB | collection `startup_log` | Đúng 1 document `{_id: "last-startup", startedAt: "<giờ UTC>"}` |
 | Redis | key `demo:last-startup` (String) | Thời điểm khởi động gần nhất, không TTL |
 
-Cổng và host ([bảng gốc](../study/14-moi-truong-mongodb-redis.md#cổng-mở-ra-máy-bạn)):
+Cổng và host ([bảng gốc](../study/archived/14-moi-truong-mongodb-redis.md#cổng-mở-ra-máy-bạn)):
 
 | Service | Container | App dùng (trong mạng Docker) | Từ máy bạn |
 |---|---|---|---|
@@ -67,7 +67,7 @@ docker exec -it demo-redis redis-cli      # GET demo:last-startup
 ## Cấu hình
 
 ```yaml
-spring.data.mongodb.uri: mongodb://${MONGO_USERNAME:demo_user}:${MONGO_PASSWORD:demo_pass}@${MONGO_HOST:localhost}:${MONGO_PORT:27017}/${MONGO_DB:demo_mongo}?authSource=admin
+spring.mongodb.uri: mongodb://${MONGO_USERNAME:demo_user}:${MONGO_PASSWORD:demo_pass}@${MONGO_HOST:localhost}:${MONGO_PORT:27017}/${MONGO_DB:demo_mongo}?authSource=admin
 spring.data.redis: host ${REDIS_HOST:localhost}, port ${REDIS_PORT:6379}, timeout 2s, connect-timeout 2s
 ```
 
@@ -75,7 +75,7 @@ Biến môi trường của `app-dev`: `MONGO_HOST=mongo`, `MONGO_PORT=27017`, `
 
 > ⚠️ Khác bài học: bài 14 đặt tên database MongoDB là **`demo_mongo`** (`MONGO_DB: ${MONGO_DB:-demo_mongo}`). Trong `docker-compose.dev.yml` thật, mặc định là **`demo_db`**, và `.env` không khai báo `MONGO_DB`. Vì vậy khi chạy Docker dev, app dùng database Mongo **`demo_db`** (log in `database = demo_db`). Chỉ khi chạy ngoài Docker mới rơi về `demo_mongo` của `application.yml`. Script `script/reset-db.sh` cũng mặc định `demo_db`, khớp với compose.
 >
-> ⚠️ Khác bài học: bài 14 Bước 2 thêm `mongo`, `redis` vào cả `docker-compose.yml`. Code thật chưa làm, nên chế độ thường (`docker compose up --build`) **không có** Mongo/Redis: log `[NoSQL]` báo lỗi, `/actuator/health` trả 503, và các tính năng Redis của bài 16 không chạy.
+> ⚠️ Khác bài học: `docker-compose.yml` (bài 14 Bước 2) còn chép thừa từ bản dev biến `GRADLE_USER_HOME` và volume `gradle_cache`. Chế độ thường không dùng tới, vô hại. Hai file compose dùng chung tên container `demo-mongo`, `demo-redis` và chung volume `java_code_mongo_data`, `java_code_redis_data`, nên không chạy đồng thời được, và `down -v` ở chế độ nào cũng xoá dữ liệu Mongo/Redis của cả hai.
 
 Chạy app ngay trên máy (không Docker): `DB_PORT=3313 MONGO_PORT=27018 REDIS_PORT=6380 ./gradlew bootRun`.
 
@@ -83,8 +83,8 @@ Chạy app ngay trên máy (không Docker): `DB_PORT=3313 MONGO_PORT=27018 REDIS
 
 - Redis: thuộc tính là `spring.data.redis.*`, **không phải** `spring.redis.*` (tên cũ, bị bỏ qua lặng lẽ).
 - Trong Docker, host là **tên service** (`mongo`, `redis`), cổng là cổng **trong** container (27017, 6379), không phải cổng mở ra máy.
-- `try/catch` ở đây là cố ý (chẩn đoán, không phải nghiệp vụ), xem [bài 14](../study/14-moi-truong-mongodb-redis.md#vì-sao-trycatch-ở-đây-trong-khi-project-quy-định-service-ném-runtimeexception). Code nghiệp vụ vẫn theo quy ước ném `RuntimeException`.
-- Đổi `MONGO_USERNAME` / `MONGO_PASSWORD` sau khi volume đã tạo → `Authentication failed`: phải xoá volume Mongo ([làm lại từ đầu](../study/14-moi-truong-mongodb-redis.md#làm-lại-từ-đầu)).
+- `try/catch` ở đây là cố ý (chẩn đoán, không phải nghiệp vụ), xem [bài 14](../study/archived/14-moi-truong-mongodb-redis.md#vì-sao-trycatch-ở-đây-trong-khi-project-quy-định-service-ném-runtimeexception). Code nghiệp vụ vẫn theo quy ước ném `RuntimeException`.
+- Đổi `MONGO_USERNAME` / `MONGO_PASSWORD` sau khi volume đã tạo → `Authentication failed`: phải xoá volume Mongo ([làm lại từ đầu](../study/archived/14-moi-truong-mongodb-redis.md#làm-lại-từ-đầu)).
 - Không có transaction chung giữa MySQL và Mongo/Redis: xoá dữ liệu ở MySQL thì phải tự dọn bên kia.
 - Repository cho Mongo sau này phải `extends MongoRepository` (project có 3 module Spring Data, chạy ở chế độ "strict").
 - Key Redis của project dùng tiền tố `demo:`. Khi thêm `docker-compose.yml`, giữ hai file compose giống nhau (dùng chung container name).
@@ -99,7 +99,7 @@ Chạy app ngay trên máy (không Docker): `DB_PORT=3313 MONGO_PORT=27018 REDIS
 
 | Bài | Thay đổi |
 |---|---|
-| [14](../study/14-moi-truong-mongodb-redis.md) | Thêm `mongo`, `redis` vào `docker-compose.dev.yml` (chưa thêm vào `docker-compose.yml`); 2 starter; cấu hình kết nối + health; tạo `NoSqlConnectionCheck` |
-| [16 Bước 1](../study/16-luot-xem-top-san-pham-redis.md#bước-1--applicationyml-timeout-cho-redis) | Thêm `timeout: 2s`, `connect-timeout: 2s` cho Redis |
-| [16.5](../study/16.5-nang-cap-spring-boot-4.md) | ⬜ Chưa làm. Spring Boot 4: `spring.data.mongodb.uri` → `spring.mongodb.uri` (tên cũ bị bỏ qua → kết nối nhầm `localhost:27017`). Redis giữ `spring.data.redis.*` |
+| [14](../study/archived/14-moi-truong-mongodb-redis.md) | Thêm `mongo`, `redis` vào `docker-compose.dev.yml`, và Bước 2 (làm ngày 2026-12-21) vào `docker-compose.yml`; 2 starter; cấu hình kết nối + health; tạo `NoSqlConnectionCheck` |
+| [16 Bước 1](../study/archived/16-luot-xem-top-san-pham-redis.md#bước-1--applicationyml-timeout-cho-redis) | Thêm `timeout: 2s`, `connect-timeout: 2s` cho Redis |
+| [16.5](../study/archived/16.5-nang-cap-spring-boot-4.md) | Spring Boot 4: `spring.data.mongodb.uri` → `spring.mongodb.uri` (tên cũ bị bỏ qua → kết nối nhầm `localhost:27017`). Redis giữ `spring.data.redis.*` |
 | [17](../study/17-lombok-slf4j-getter-setter.md) | ⬜ Chưa làm. `NoSqlConnectionCheck` dùng `@Slf4j` thay dòng khai báo `Logger` |

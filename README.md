@@ -20,6 +20,7 @@ java_code/
 ├── .env.example              # Mẫu biến môi trường (copy thành .env)
 ├── docs/
 │   ├── study/                # 👉 Bài học, làm theo thứ tự 01 → 17
+│   │   └── archived/         # Bài đã hoàn thành (/m-check_study_process tự chuyển vào)
 │   ├── <module>/             # Tài liệu từng module (product/, category/, user/...)
 │   ├── cong-nghe/            # Giới thiệu chi tiết từng công nghệ (Spring, Redis, MongoDB...)
 │   ├── kien-thuc/            # Kiến thức chung (Java...)
@@ -71,17 +72,17 @@ docker compose -f docker-compose.dev.yml logs -f app-dev # xem app tự restart 
 docker compose -f docker-compose.dev.yml down           # dừng
 ```
 
-Chi tiết trong [docs/study/04-hot-reload.md](docs/study/04-hot-reload.md).
+Chi tiết trong [docs/study/archived/04-hot-reload.md](docs/study/archived/04-hot-reload.md).
 
 ## Bắt đầu học
 
 Mở thư mục [docs/study/](docs/study/) và làm theo thứ tự:
 
-1. [docs/study/01-tong-quan.md](docs/study/01-tong-quan.md) — Kiến trúc & luồng một request đi qua các tầng
-2. [docs/study/02-thuc-hanh-crud.md](docs/study/02-thuc-hanh-crud.md) — Tự tay xây API CRUD cho `Product`
-3. [docs/study/03-cheatsheet.md](docs/study/03-cheatsheet.md) — Các lệnh Docker/Gradle hay dùng
-4. [docs/study/04-hot-reload.md](docs/study/04-hot-reload.md) — Vì sao Java cần build & cách bật hot reload
-5. [docs/study/05-giao-dien-thymeleaf.md](docs/study/05-giao-dien-thymeleaf.md) — Làm giao diện web với Thymeleaf (thuần Java)
-6. [docs/study/06-quan-he-model.md](docs/study/06-quan-he-model.md) — Quan hệ 1:N giữa các model (Category ↔ Product)
-7. [docs/study/07-tach-giao-dien-fragment.md](docs/study/07-tach-giao-dien-fragment.md) — Tách giao diện: Layout tổng + trang con chỉ chứa lõi (layout-dialect)
-8. [docs/study/08-giao-dien-category.md](docs/study/08-giao-dien-category.md) — Làm giao diện web (list/thêm/sửa/xoá) cho Category
+1. [docs/study/archived/01-tong-quan.md](docs/study/archived/01-tong-quan.md) — Kiến trúc & luồng một request đi qua các tầng
+2. [docs/study/archived/02-thuc-hanh-crud.md](docs/study/archived/02-thuc-hanh-crud.md) — Tự tay xây API CRUD cho `Product`
+3. [docs/study/archived/03-cheatsheet.md](docs/study/archived/03-cheatsheet.md) — Các lệnh Docker/Gradle hay dùng
+4. [docs/study/archived/04-hot-reload.md](docs/study/archived/04-hot-reload.md) — Vì sao Java cần build & cách bật hot reload
+5. [docs/study/archived/05-giao-dien-thymeleaf.md](docs/study/archived/05-giao-dien-thymeleaf.md) — Làm giao diện web với Thymeleaf (thuần Java)
+6. [docs/study/archived/06-quan-he-model.md](docs/study/archived/06-quan-he-model.md) — Quan hệ 1:N giữa các model (Category ↔ Product)
+7. [docs/study/archived/07-tach-giao-dien-fragment.md](docs/study/archived/07-tach-giao-dien-fragment.md) — Tách giao diện: Layout tổng + trang con chỉ chứa lõi (layout-dialect)
+8. [docs/study/archived/08-giao-dien-category.md](docs/study/archived/08-giao-dien-category.md) — Làm giao diện web (list/thêm/sửa/xoá) cho Category

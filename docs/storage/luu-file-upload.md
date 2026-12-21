@@ -1,7 +1,7 @@
 # Lưu file upload (FileStorageService)
 
-> **Module:** `storage` (+ `config/WebConfig`) · **Bài học nguồn:** [bài 15](../study/15-anh-va-mo-ta-san-pham.md), [bài 16 Bước 2](../study/16-luot-xem-top-san-pham-redis.md#bước-2--mỗi-module-một-file-properties-đọc-qua-package-common), [bài 17](../study/17-lombok-slf4j-getter-setter.md) · **Cập nhật:** 2026-11-10
-> **Trạng thái code:** ✅ Hoàn thành phần Java · 🔄 Bài 15 Bước 11 chưa xong (chế độ thường chưa có volume cho ảnh) — theo code thật ngày 2026-11-10
+> **Module:** `storage` (+ `config/WebConfig`) · **Bài học nguồn:** [bài 15](../study/archived/15-anh-va-mo-ta-san-pham.md), [bài 16 Bước 2](../study/archived/16-luot-xem-top-san-pham-redis.md#bước-2--mỗi-module-một-file-properties-đọc-qua-package-common), [bài 17](../study/17-lombok-slf4j-getter-setter.md) · **Cập nhật:** 2026-12-21
+> **Trạng thái code:** ✅ Hoàn thành (bài 15 Bước 11 phần Docker làm ngày 2026-12-21) — theo code thật ngày 2026-12-21
 
 ## Chức năng này làm gì
 
@@ -63,7 +63,7 @@ File > 5MB (hoặc cả form > 6MB) → Tomcat từ chối trước khi tới co
 
 - **Ổ đĩa:** file nằm phẳng trong thư mục upload, tên dạng `3f2a9c1e-....jpg` (đuôi viết thường).
 - **MySQL:** chỉ lưu **tên file** ở cột `product.image_path` (không lưu đường dẫn, không lưu URL). `null` → hiện ảnh mặc định `static/images/product-default.jpg`.
-- Không có transaction chung giữa ổ đĩa và MySQL: file và dòng DB có thể lệch nhau (file mồ côi, xem [bài 15 bài tập 5](../study/15-anh-va-mo-ta-san-pham.md#bài-tập)).
+- Không có transaction chung giữa ổ đĩa và MySQL: file và dòng DB có thể lệch nhau (file mồ côi, xem [bài 15 bài tập 5](../study/archived/15-anh-va-mo-ta-san-pham.md#bài-tập)).
 
 ## Cấu hình
 
@@ -74,16 +74,14 @@ File > 5MB (hoặc cả form > 6MB) → Tomcat từ chối trước khi tới co
 | `spring.servlet.multipart.max-request-size` | `application.yml` | `6MB` (cả form) |
 | Đuôi file cho phép | hằng `ALLOWED_EXTENSION` trong code | `jpg, jpeg, png, gif, webp` (cố ý không có `svg`) |
 
-`uploads` thực sự nằm ở đâu ([bảng đầy đủ](../study/15-anh-va-mo-ta-san-pham.md#bước-11--docker-và-git-không-làm-mất-không-commit-nhầm-ảnh)):
+`uploads` thực sự nằm ở đâu ([bảng đầy đủ](../study/archived/15-anh-va-mo-ta-san-pham.md#bước-11--docker-và-git-không-làm-mất-không-commit-nhầm-ảnh)):
 
 | Cách chạy | Thư mục | Trạng thái |
 |---|---|---|
 | `docker-compose.dev.yml` | `/app/uploads` = `<project>/uploads` trên máy (project được mount) | ✅ Không cần sửa |
-| `docker-compose.yml` | `/app/uploads` **trong container** | ⚠️ Chưa có volume: build lại là mất ảnh |
+| `docker-compose.yml` | `/app/uploads` = volume `uploads_data` | ✅ Tạo lại container vẫn còn ảnh, `down -v` thì mất |
 | `./gradlew bootRun` | `<project>/uploads` | ✅ |
 
-> ⚠️ Khác bài học: bài 15 Bước 11 thêm volume `uploads_data:/app/uploads` vào service `app` của `docker-compose.yml` và thêm `uploads/` vào `.dockerignore`. Code thật **chưa có cả hai** (`.gitignore` thì đã có `uploads/`).
->
 > ⚠️ Khác bài học: bài 15 đọc cấu hình bằng `@Value("${app.upload.dir}")` trong `application.yml`. Code thật đã theo bài 16 Bước 2: đọc qua `AppConfig` từ `config/upload.properties`, `application.yml` không còn khối `app:`.
 >
 > ⚠️ Khác bài học: hằng trong code tên `ALLOWED_EXTENSION` (bài học: `ALLOWED_EXTENSIONS`). Message lỗi cũng khác: code báo `"ảnh không được hỗ trợ, chỉ nhận JPG, JPEG, PNG, GIF, WEBP"` và không kèm tên file gốc.
@@ -91,7 +89,7 @@ File > 5MB (hoặc cả form > 6MB) → Tomcat từ chối trước khi tới co
 ## Quy tắc & lưu ý khi sửa
 
 - **Chỉ class này biết đường dẫn thật.** Nơi khác chỉ cầm tên file, hoặc dùng `FileStorageService.URL_PREFIX` (không gõ tay `"/uploads/"`).
-- Không lưu ảnh upload vào `src/main/resources/static/` ([lý do](../study/15-anh-va-mo-ta-san-pham.md#-vì-sao-không-lưu-ảnh-upload-vào-srcmainresourcesstatic)).
+- Không lưu ảnh upload vào `src/main/resources/static/` ([lý do](../study/archived/15-anh-va-mo-ta-san-pham.md#-vì-sao-không-lưu-ảnh-upload-vào-srcmainresourcesstatic)).
 - Không dùng tên file gốc của người dùng. Mọi đường dẫn từ tên file phải đi qua `resolve()`.
 - `addResourceLocations` **bắt buộc** có `/` ở cuối, thiếu là 404 hết.
 - Thêm đuôi mới vào danh sách cho phép thì cân nhắc an toàn (SVG chứa được JavaScript).
@@ -111,6 +109,6 @@ File > 5MB (hoặc cả form > 6MB) → Tomcat từ chối trước khi tới co
 
 | Bài | Thay đổi |
 |---|---|
-| [15](../study/15-anh-va-mo-ta-san-pham.md) | Tạo `FileStorageService`, `WebConfig`; mở quyền `/uploads/**`; giới hạn multipart 5MB/6MB; `uploads/` vào `.gitignore` (Bước 11 phần Docker chưa làm) |
-| [16](../study/16-luot-xem-top-san-pham-redis.md#bước-2--mỗi-module-một-file-properties-đọc-qua-package-common) | Bỏ `@Value`, đọc `app.upload.dir` qua `AppConfig` từ `config/upload.properties` |
+| [15](../study/archived/15-anh-va-mo-ta-san-pham.md) | Tạo `FileStorageService`, `WebConfig`; mở quyền `/uploads/**`; giới hạn multipart 5MB/6MB; `uploads/` vào `.gitignore`; `uploads` vào `.dockerignore` và volume `uploads_data` vào `docker-compose.yml` (Bước 11, ngày 2026-12-21) |
+| [16](../study/archived/16-luot-xem-top-san-pham-redis.md#bước-2--mỗi-module-một-file-properties-đọc-qua-package-common) | Bỏ `@Value`, đọc `app.upload.dir` qua `AppConfig` từ `config/upload.properties` |
 | [17](../study/17-lombok-slf4j-getter-setter.md) | ⬜ Chưa làm. `FileStorageService` dùng `@Slf4j` thay dòng khai báo `Logger`. Bài tập 1: thay `getRoot()` viết tay bằng `@Getter` trên trường `root` |

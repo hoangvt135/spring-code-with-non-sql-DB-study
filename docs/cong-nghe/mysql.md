@@ -1,8 +1,8 @@
 # MySQL
 
-> **Dùng trong project từ:** [bài 01](../study/01-tong-quan.md) · **Phiên bản:** MySQL 8.4 (image `mysql:8.4` trong `docker-compose.yml` và `docker-compose.dev.yml`), driver `mysql-connector-j` 9.1.0 (theo Spring Boot 3.4.1) · **Tài liệu chính thức:** [MySQL 8.4 Reference Manual](https://dev.mysql.com/doc/refman/8.4/en/)
+> **Dùng trong project từ:** [bài 01](../study/archived/01-tong-quan.md) · **Phiên bản:** MySQL 8.4 (image `mysql:8.4` trong `docker-compose.yml` và `docker-compose.dev.yml`), driver `mysql-connector-j` 9.7.0 (theo Spring Boot 4.1.2) · **Tài liệu chính thức:** [MySQL 8.4 Reference Manual](https://dev.mysql.com/doc/refman/8.4/en/)
 >
-> 🔼 **Sau [bài 16.5](../study/16.5-nang-cap-spring-boot-4.md)** (người học chưa làm): Driver `mysql-connector-j` **9.7.0**. MySQL server (`mysql:8.4`) và schema không đổi.
+> 🔼 **Đổi ở [bài 16.5](../study/archived/16.5-nang-cap-spring-boot-4.md)** (đã làm): Driver `mysql-connector-j` 9.1.0 → **9.7.0**. MySQL server (`mysql:8.4`) và schema không đổi.
 
 ## Nó là gì, giải quyết vấn đề gì
 
@@ -38,7 +38,7 @@ ports:
 | Ai kết nối | Host | Cổng | Ví dụ |
 |---|---|---|---|
 | App chạy **trong** Docker (`app`, `app-dev`) | `mysql` (tên service) | `3306` | `DB_HOST: mysql`, `DB_PORT: 3306` trong docker-compose |
-| Công cụ trên **máy bạn** (DBeaver, Workbench, IntelliJ) | `localhost` | `3313` | [bài 03](../study/03-cheatsheet.md#làm-việc-với-mysql) |
+| Công cụ trên **máy bạn** (DBeaver, Workbench, IntelliJ) | `localhost` | `3313` | [bài 03](../study/archived/03-cheatsheet.md#làm-việc-với-mysql) |
 | App chạy bằng `./gradlew bootRun` trên máy bạn | `localhost` | `3313` | `DB_PORT=3313 ./gradlew bootRun` |
 | Lệnh `docker exec ... mysql` | (đang đứng **bên trong** container) | không cần ghi | [Tra cứu nhanh](#tra-cứu-nhanh) |
 
@@ -56,7 +56,7 @@ environment:
 
 - `${DB_NAME:-demo_db}`: lấy biến `DB_NAME` trong file `.env`, không có thì dùng `demo_db`. File `.env` (không đưa lên git) được tạo từ `.env.example`.
 - Image `mysql` dùng 4 biến này để tạo database `demo_db`, user `demo_user` (có toàn quyền trên `demo_db`) và mật khẩu cho `root`.
-- ⚠️ Việc tạo này **chỉ chạy một lần**, khi thư mục dữ liệu còn trống (volume mới). Đổi mật khẩu trong `.env` sau đó thì MySQL **vẫn giữ mật khẩu cũ**, app báo `Access denied for user 'demo_user'`. Muốn áp dụng thì phải `down -v` để tạo lại từ đầu ([bài 15.5](../study/15.5-reset-du-lieu-va-chay-lai-seeder.md#so-sánh-down--v-và-script-reset)).
+- ⚠️ Việc tạo này **chỉ chạy một lần**, khi thư mục dữ liệu còn trống (volume mới). Đổi mật khẩu trong `.env` sau đó thì MySQL **vẫn giữ mật khẩu cũ**, app báo `Access denied for user 'demo_user'`. Muốn áp dụng thì phải `down -v` để tạo lại từ đầu ([bài 15.5](../study/archived/15.5-reset-du-lieu-va-chay-lai-seeder.md#so-sánh-down--v-và-script-reset)).
 
 App đọc cùng các biến đó qua `application.yml`:
 
@@ -144,7 +144,7 @@ Hibernate chọn kiểu cột theo kiểu Java của trường:
 
 - **`VARCHAR(n)`**: `n` là số **ký tự**, không phải số byte. Với `utf8mb4`, mỗi ký tự tối đa 4 byte, nên chữ tiếng Việt có dấu vẫn tính là 1 ký tự.
 - **`DOUBLE`** là số thực dấu phẩy động, có thể sai số nhỏ khi cộng trừ. Với giá tiền ở dự án thật nên dùng `DECIMAL`. Project giữ `Double` cho đơn giản.
-- **`BLOB`** là kiểu cột chứa dữ liệu nhị phân (nội dung file ảnh). Project chỉ lưu **tên file** vào `image_path`, còn file nằm trong `uploads/`. Lý do: [BLOB là gì? Lưu ảnh vào DB hay ra file?](mongodb.md#blob-là-gì-document-của-mongodb-có-phải-là-tài-liệu-lưu-ảnh-vào-db-hay-ra-file) và [bài 15](../study/15-anh-va-mo-ta-san-pham.md).
+- **`BLOB`** là kiểu cột chứa dữ liệu nhị phân (nội dung file ảnh). Project chỉ lưu **tên file** vào `image_path`, còn file nằm trong `uploads/`. Lý do: [BLOB là gì? Lưu ảnh vào DB hay ra file?](mongodb.md#blob-là-gì-document-của-mongodb-có-phải-là-tài-liệu-lưu-ảnh-vào-db-hay-ra-file) và [bài 15](../study/archived/15-anh-va-mo-ta-san-pham.md).
 - **Đổi kiểu hoặc độ dài sau khi bảng đã có**: `ddl-auto: update` không làm, phải tự `ALTER TABLE` hoặc reset (xem [Hỏi đáp `@Column`](jpa-hibernate.md#column-vì-sao-có-trường-khai-báo-có-trường-không)).
 
 ### Khoá ngoại `category_id` và chuyện xoá danh mục
@@ -166,7 +166,7 @@ Ràng buộc này **không** có `ON DELETE`, nên MySQL dùng mặc định: **
 | Xoá danh mục **chưa** có sản phẩm nào | ✅ Được |
 | Xoá danh mục **còn** sản phẩm | ❌ MySQL báo lỗi 1451 `Cannot delete or update a parent row: a foreign key constraint fails (...)`. Spring đổi thành `DataIntegrityViolationException` → trang lỗi 500 |
 
-Khoá ngoại là **lưới an toàn cuối cùng** ở DB: nhờ nó, không bao giờ có sản phẩm trỏ tới danh mục "ma". Nhưng để người dùng thấy thông báo dễ hiểu thì phải kiểm tra trước ở service: bài tập 2 của [bài 08](../study/08-giao-dien-category.md#bài-tập) (`category.getProducts().isEmpty()`). Các hướng khác (ví dụ khi xoá danh mục thì gán `category_id = NULL` cho sản phẩm của nó) đều phải làm có chủ đích, và `ddl-auto: update` không sửa được ràng buộc khoá ngoại đã có. Hiện trạng code: [Quản lý danh mục](../category/quan-ly-danh-muc.md).
+Khoá ngoại là **lưới an toàn cuối cùng** ở DB: nhờ nó, không bao giờ có sản phẩm trỏ tới danh mục "ma". Nhưng để người dùng thấy thông báo dễ hiểu thì phải kiểm tra trước ở service: bài tập 2 của [bài 08](../study/archived/08-giao-dien-category.md#bài-tập) (`category.getProducts().isEmpty()`). Các hướng khác (ví dụ khi xoá danh mục thì gán `category_id = NULL` cho sản phẩm của nó) đều phải làm có chủ đích, và `ddl-auto: update` không sửa được ràng buộc khoá ngoại đã có. Hiện trạng code: [Quản lý danh mục](../category/quan-ly-danh-muc.md).
 
 ### Transaction
 
@@ -192,12 +192,12 @@ Phía Java điều khiển transaction thế nào (`@Transactional`, vì sao pro
 
 | Chỗ | Dùng gì | Bài học / doc |
 |---|---|---|
-| `docker-compose.yml`, `docker-compose.dev.yml` | Service `mysql`: image `mysql:8.4`, container `demo-mysql`, cổng `3313:3306`, volume `mysql_data`, healthcheck `mysqladmin ping` | [bài 01](../study/01-tong-quan.md), [docker.md](docker.md) |
+| `docker-compose.yml`, `docker-compose.dev.yml` | Service `mysql`: image `mysql:8.4`, container `demo-mysql`, cổng `3313:3306`, volume `mysql_data`, healthcheck `mysqladmin ping` | [bài 01](../study/archived/01-tong-quan.md), [docker.md](docker.md) |
 | `.env.example` → `.env` | `DB_NAME`, `DB_USERNAME`, `DB_PASSWORD`, `DB_ROOT_PASSWORD` | |
-| `application.yml` | `spring.datasource.*` (chuỗi kết nối), `spring.jpa.hibernate.ddl-auto: update` | [bài 02](../study/02-thuc-hanh-crud.md) |
-| Entity `Product`, `Category`, `User` | Hibernate sinh 3 bảng `product`, `category`, `users` | [bài 02](../study/02-thuc-hanh-crud.md), [bài 06](../study/06-quan-he-model.md), [bài 12](../study/12-dang-nhap-spring-security.md#bước-2--entity-user) |
-| `seed/DataSeeder.java` | App khởi động trên DB trống → tạo `admin` / `admin123`, 3 danh mục, 5 sản phẩm | [bài 13](../study/13-du-lieu-mau-seeder.md), [Dữ liệu mẫu](../seed/du-lieu-mau.md) |
-| `script/reset-db.sh` | `DROP DATABASE` + `CREATE DATABASE`, xoá MongoDB, Redis, `uploads/`, rồi chạy lại app cho seeder tạo dữ liệu | [bài 15.5](../study/15.5-reset-du-lieu-va-chay-lai-seeder.md) |
+| `application.yml` | `spring.datasource.*` (chuỗi kết nối), `spring.jpa.hibernate.ddl-auto: update` | [bài 02](../study/archived/02-thuc-hanh-crud.md) |
+| Entity `Product`, `Category`, `User` | Hibernate sinh 3 bảng `product`, `category`, `users` | [bài 02](../study/archived/02-thuc-hanh-crud.md), [bài 06](../study/archived/06-quan-he-model.md), [bài 12](../study/archived/12-dang-nhap-spring-security.md#bước-2--entity-user) |
+| `seed/DataSeeder.java` | App khởi động trên DB trống → tạo `admin` / `admin123`, 3 danh mục, 5 sản phẩm | [bài 13](../study/archived/13-du-lieu-mau-seeder.md), [Dữ liệu mẫu](../seed/du-lieu-mau.md) |
+| `script/reset-db.sh` | `DROP DATABASE` + `CREATE DATABASE`, xoá MongoDB, Redis, `uploads/`, rồi chạy lại app cho seeder tạo dữ liệu | [bài 15.5](../study/archived/15.5-reset-du-lieu-va-chay-lai-seeder.md) |
 | `management.endpoint.health.show-details: always` | `/actuator/health` có mục `db` cho biết MySQL còn sống không | [spring-boot.md](spring-boot.md) |
 
 Đoạn script reset chạm vào MySQL:
@@ -208,7 +208,7 @@ docker exec -e MYSQL_PWD="$DB_PASSWORD" demo-mysql \
 ```
 
 - `MYSQL_PWD` truyền mật khẩu qua biến môi trường, để client không in cảnh báo `Using a password on the command line interface can be insecure`.
-- `DROP DATABASE` xoá cả bảng lẫn bộ đếm `AUTO_INCREMENT`, nên dữ liệu mẫu mới lại có id 1, 2, 3... Đó là lý do phải xoá Redis cùng lúc ([bài 15.5](../study/15.5-reset-du-lieu-va-chay-lai-seeder.md#vì-sao-phải-xoá-cả-mongodb-và-redis-không-chỉ-mysql)).
+- `DROP DATABASE` xoá cả bảng lẫn bộ đếm `AUTO_INCREMENT`, nên dữ liệu mẫu mới lại có id 1, 2, 3... Đó là lý do phải xoá Redis cùng lúc ([bài 15.5](../study/archived/15.5-reset-du-lieu-va-chay-lai-seeder.md#vì-sao-phải-xoá-cả-mongodb-và-redis-không-chỉ-mysql)).
 - `demo_user` xoá và tạo lại được `demo_db` vì image `mysql` cấp cho `MYSQL_USER` toàn quyền trên database `MYSQL_DATABASE`.
 
 Chỗ code/tài liệu khác nhau:
@@ -231,7 +231,7 @@ Các lệnh dưới đây chạy ở terminal máy bạn, khi `demo-mysql` đang
 | `DESCRIBE product;` (hoặc `SHOW COLUMNS FROM product;`) | SQL | Xem cột, kiểu, `NULL`, khoá | Kiểm tra sau khi sửa entity |
 | `SHOW CREATE TABLE product\G` | SQL | Xem nguyên câu `CREATE TABLE`, gồm khoá ngoại, engine, charset | `\G` in dọc cho dễ đọc |
 | `SHOW INDEX FROM users;` | SQL | Xem index (khoá chính, `UNIQUE`) | |
-| `SELECT p.id, p.name, c.name FROM product p LEFT JOIN category c ON p.category_id = c.id;` | SQL | Sản phẩm kèm tên danh mục | Câu của [bài 06](../study/06-quan-he-model.md) |
+| `SELECT p.id, p.name, c.name FROM product p LEFT JOIN category c ON p.category_id = c.id;` | SQL | Sản phẩm kèm tên danh mục | Câu của [bài 06](../study/archived/06-quan-he-model.md) |
 | `SELECT username, role, password FROM users;` | SQL | Xem tài khoản | Mật khẩu là chuỗi BCrypt `$2a$10$...` |
 | `ALTER TABLE product MODIFY description VARCHAR(2000);` | SQL | Sửa cột mà `ddl-auto: update` bỏ qua | |
 | `SELECT VERSION();` | SQL | Xem phiên bản MySQL | Mong đợi `8.4.x` |
@@ -267,4 +267,4 @@ Kết nối từ công cụ đồ hoạ: host `localhost`, port `3313`, database
 - [MySQL 8.4 — Keywords and Reserved Words](https://dev.mysql.com/doc/refman/8.4/en/keywords.html): từ nào phải đặt trong dấu `` ` ``.
 - [MySQL 8.4 — Caching SHA-2 Pluggable Authentication](https://dev.mysql.com/doc/refman/8.4/en/caching-sha2-pluggable-authentication.html)
 - [Image `mysql` trên Docker Hub](https://hub.docker.com/_/mysql): ý nghĩa các biến `MYSQL_*`.
-- Trong repo: [jpa-hibernate.md](jpa-hibernate.md) (entity → bảng, `ddl-auto`, `@Transactional`), [docker.md](docker.md) (container, volume, network), [bài 15.5](../study/15.5-reset-du-lieu-va-chay-lai-seeder.md) (reset dữ liệu).
+- Trong repo: [jpa-hibernate.md](jpa-hibernate.md) (entity → bảng, `ddl-auto`, `@Transactional`), [docker.md](docker.md) (container, volume, network), [bài 15.5](../study/archived/15.5-reset-du-lieu-va-chay-lai-seeder.md) (reset dữ liệu).

@@ -6,7 +6,7 @@ Mỗi mục là một câu hỏi phát sinh trong lúc học, ghi rõ hỏi ở 
 
 ## Kiểu dữ liệu viết thường (`int`, `long`) và viết hoa (`Integer`, `Long`, `String`, `Duration`) khác nhau thế nào?
 
-> Hỏi ở: [Bài 16 — Bước 3: `ProductStatsService`](../study/16-luot-xem-top-san-pham-redis.md#bước-3--productstatsservice-mọi-thao-tác-với-redis) (thấy `private final Duration recentTtl;` nhưng `private final int recentLimit;`)
+> Hỏi ở: [Bài 16 — Bước 3: `ProductStatsService`](../study/archived/16-luot-xem-top-san-pham-redis.md#bước-3--productstatsservice-mọi-thao-tác-với-redis) (thấy `private final Duration recentTtl;` nhưng `private final int recentLimit;`)
 
 ### Viết hoa hay viết thường **có ý nghĩa**, không phải tuỳ thích
 
@@ -118,7 +118,7 @@ Với số nhỏ (-128 → 127) thì `==` "tình cờ" ra `true` do Java dùng l
 
 ## Dấu `()` và dấu `<>` khác nhau thế nào? (`List<Long>`, `new HashMap<>()`, generic)
 
-> Hỏi ở: [Bài 16 — Bước 3: `ProductStatsService`](../study/16-luot-xem-top-san-pham-redis.md#bước-3--productstatsservice-mọi-thao-tác-với-redis) (hàm thường dùng `()`, nhưng có chỗ lại có `<>`, ví dụ `Set<TypedTuple<String>>`, `new HashMap<>()`)
+> Hỏi ở: [Bài 16 — Bước 3: `ProductStatsService`](../study/archived/16-luot-xem-top-san-pham-redis.md#bước-3--productstatsservice-mọi-thao-tác-với-redis) (hàm thường dùng `()`, nhưng có chỗ lại có `<>`, ví dụ `Set<TypedTuple<String>>`, `new HashMap<>()`)
 
 ### Một câu: `()` chứa **giá trị**, `<>` chứa **kiểu**
 

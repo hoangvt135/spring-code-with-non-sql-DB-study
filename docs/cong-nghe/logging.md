@@ -1,8 +1,8 @@
 # Logging: SLF4J & Logback
 
-> **Dùng trong project từ:** [bài 13](../study/13-du-lieu-mau-seeder.md) (logger đầu tiên, trong `DataSeeder`) · **Phiên bản:** SLF4J 2.0.16 + Logback 1.5.12 (Spring Boot 3.4.1 tự chọn, kéo vào qua `spring-boot-starter-logging`, không có dòng nào trong `build.gradle`) · **Tài liệu chính thức:** [Spring Boot Logging](https://docs.spring.io/spring-boot/3.4/reference/features/logging.html), [SLF4J Manual](https://www.slf4j.org/manual.html), [Logback Manual](https://logback.qos.ch/manual/)
+> **Dùng trong project từ:** [bài 13](../study/archived/13-du-lieu-mau-seeder.md) (logger đầu tiên, trong `DataSeeder`) · **Phiên bản:** SLF4J 2.0.20 + Logback 1.5.38 (Spring Boot 4.1.2 tự chọn, kéo vào qua `spring-boot-starter-logging`, không có dòng nào trong `build.gradle`) · **Tài liệu chính thức:** [Spring Boot Logging](https://docs.spring.io/spring-boot/4.1/reference/features/logging.html), [SLF4J Manual](https://www.slf4j.org/manual.html), [Logback Manual](https://logback.qos.ch/manual/)
 >
-> 🔼 **Sau [bài 16.5](../study/16.5-nang-cap-spring-boot-4.md)** (người học chưa làm): SLF4J **2.0.20**, Logback **1.5.38**; file log mặc định UTF-8. Code log không phải sửa.
+> 🔼 **Đổi ở [bài 16.5](../study/archived/16.5-nang-cap-spring-boot-4.md)** (đã làm): SLF4J 2.0.16 → **2.0.20**, Logback 1.5.12 → **1.5.38**; file log mặc định UTF-8. Code log không phải sửa.
 
 ## Nó là gì, giải quyết vấn đề gì
 
@@ -137,7 +137,7 @@ Trong thư mục `logs/` của project lúc này có đúng 3 file: `app.log` v�
 
 Spring Boot chỉ cấu hình Logback **sau khi** đọc xong `application.yml` (phải đọc thì mới biết `logging.*`). Code nào chạy **trước** thời điểm đó mà ghi log bằng SLF4J thì dòng log có thể bị mất, sai định dạng, hoặc không vào file.
 
-`ModuleConfigLoader` (một `EnvironmentPostProcessor`, [bài 16 Bước 2](../study/16-luot-xem-top-san-pham-redis.md#bước-2--mỗi-module-một-file-properties-đọc-qua-package-common)) chính là code chạy sớm như vậy. Vì thế Spring Boot đưa vào constructor của nó một `DeferredLogFactory`:
+`ModuleConfigLoader` (một `EnvironmentPostProcessor`, [bài 16 Bước 2](../study/archived/16-luot-xem-top-san-pham-redis.md#bước-2--mỗi-module-một-file-properties-đọc-qua-package-common)) chính là code chạy sớm như vậy. Vì thế Spring Boot đưa vào constructor của nó một `DeferredLogFactory`:
 
 ```java
 private final Log log;   // org.apache.commons.logging.Log, KHÔNG phải SLF4J
@@ -163,12 +163,12 @@ Các class có log (kiểm tra ngày 2026-11-10, **trước** bài 17: vẫn kha
 
 | Class | Nhãn | Ghi gì | Bài |
 |---|---|---|---|
-| `seed/DataSeeder` | `[Seed]` | `info`: đã có/đã tạo admin, dữ liệu mẫu | [13](../study/13-du-lieu-mau-seeder.md) |
-| `nosql/NoSqlConnectionCheck` | `[NoSQL]` | `info` khi kết nối Mongo/Redis được, `error` khi không | [14](../study/14-moi-truong-mongodb-redis.md#cách-1-đọc-log-khởi-động) |
-| `storage/FileStorageService` | `[Upload]` | `info`: thư mục lưu file. `warn`: không xoá được file | [15](../study/15-anh-va-mo-ta-san-pham.md) |
-| `product/ProductService` | `[Product]` | `warn`: ảnh mặc định không tồn tại | [15](../study/15-anh-va-mo-ta-san-pham.md), [16](../study/16-luot-xem-top-san-pham-redis.md) |
-| `stats/ProductStatsService` | `[Stats]` | `info`: cấu hình đã đọc. `warn` (5 chỗ): Redis lỗi, dùng đường lui | [16](../study/16-luot-xem-top-san-pham-redis.md) |
-| `common/ModuleConfigLoader` | `[Config]` | `info`: file cấu hình đã nạp. Dùng `DeferredLogFactory` | [16](../study/16-luot-xem-top-san-pham-redis.md) |
+| `seed/DataSeeder` | `[Seed]` | `info`: đã có/đã tạo admin, dữ liệu mẫu | [13](../study/archived/13-du-lieu-mau-seeder.md) |
+| `nosql/NoSqlConnectionCheck` | `[NoSQL]` | `info` khi kết nối Mongo/Redis được, `error` khi không | [14](../study/archived/14-moi-truong-mongodb-redis.md#cách-1-đọc-log-khởi-động) |
+| `storage/FileStorageService` | `[Upload]` | `info`: thư mục lưu file. `warn`: không xoá được file | [15](../study/archived/15-anh-va-mo-ta-san-pham.md) |
+| `product/ProductService` | `[Product]` | `warn`: ảnh mặc định không tồn tại | [15](../study/archived/15-anh-va-mo-ta-san-pham.md), [16](../study/archived/16-luot-xem-top-san-pham-redis.md) |
+| `stats/ProductStatsService` | `[Stats]` | `info`: cấu hình đã đọc. `warn` (5 chỗ): Redis lỗi, dùng đường lui | [16](../study/archived/16-luot-xem-top-san-pham-redis.md) |
+| `common/ModuleConfigLoader` | `[Config]` | `info`: file cấu hình đã nạp. Dùng `DeferredLogFactory` | [16](../study/archived/16-luot-xem-top-san-pham-redis.md) |
 
 Mẫu chung của một chỗ "có đường lui", trích `ProductStatsService`:
 
@@ -243,7 +243,7 @@ File `logs/app.log` thì khác nhau theo chế độ:
 
 ## Đọc thêm
 
-- [Spring Boot — Logging](https://docs.spring.io/spring-boot/3.4/reference/features/logging.html): định dạng mặc định, `logging.level`, nhóm logger, ghi file, `logback-spring.xml`.
+- [Spring Boot — Logging](https://docs.spring.io/spring-boot/4.1/reference/features/logging.html): định dạng mặc định, `logging.level`, nhóm logger, ghi file, `logback-spring.xml`.
 - [SLF4J Manual](https://www.slf4j.org/manual.html) và [SLF4J FAQ](https://www.slf4j.org/faq.html): vì sao `{}` nhanh hơn nối chuỗi, cách in exception. SLF4J 2 có thêm kiểu viết `log.atInfo().addKeyValue("id", id).log("...")`, project chưa dùng.
 - [Logback Manual — Appenders](https://logback.qos.ch/manual/appenders.html): `RollingFileAppender`, `SizeAndTimeBasedRollingPolicy`, ý nghĩa `maxHistory`.
 - Actuator có endpoint `/actuator/loggers` để **đổi mức log lúc app đang chạy**. Project chỉ mở `health,info` nên chưa dùng được. Xem [spring-boot.md](spring-boot.md).
@@ -255,7 +255,7 @@ Các câu hỏi phát sinh trong lúc học, chuyển từ sổ tay chung sang �
 
 ### Dấu `{}` trong `log.info(...)` / `log.warn(...)` là gì?
 
-> Hỏi ở: [Bài 15 — Bước 4: `FileStorageService`: lưu và xoá file](../study/15-anh-va-mo-ta-san-pham.md#bước-4--filestorageservice-lưu-và-xoá-file). Cùng kiểu viết này cũng có ở [Bài 14](../study/14-moi-truong-mongodb-redis.md).
+> Hỏi ở: [Bài 15 — Bước 4: `FileStorageService`: lưu và xoá file](../study/archived/15-anh-va-mo-ta-san-pham.md#bước-4--filestorageservice-lưu-và-xoá-file). Cùng kiểu viết này cũng có ở [Bài 14](../study/archived/14-moi-truong-mongodb-redis.md).
 
 #### `{}` là chỗ trống, được điền lần lượt bằng các tham số phía sau
 
@@ -328,7 +328,7 @@ Viết `%s` trong `log.info` thì SLF4J không hiểu, nên sẽ in nguyên ch�
 
 ### Mỗi class đều phải tự khai báo logger. Có tạo một logger "common" rồi import vào được không?
 
-> Hỏi ở: [Bài 16](../study/16-luot-xem-top-san-pham-redis.md), khi thấy file nào cũng có dòng `private static final Logger log = LoggerFactory.getLogger(NoSqlConnectionCheck.class);`. Phần thực hành ở [**bài 17**](../study/17-lombok-slf4j-getter-setter.md).
+> Hỏi ở: [Bài 16](../study/archived/16-luot-xem-top-san-pham-redis.md), khi thấy file nào cũng có dòng `private static final Logger log = LoggerFactory.getLogger(NoSqlConnectionCheck.class);`. Phần thực hành ở [**bài 17**](../study/17-lombok-slf4j-getter-setter.md).
 
 #### Vì sao mỗi class lại có logger riêng?
 

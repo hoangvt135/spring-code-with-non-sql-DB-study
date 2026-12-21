@@ -1,8 +1,8 @@
 # Spring Security
 
-> **Dùng trong project từ:** [bài 12](../study/12-dang-nhap-spring-security.md) · **Phiên bản:** Spring Security 6.4.2 (theo Spring Boot 3.4.1, qua `spring-boot-starter-security`), `thymeleaf-extras-springsecurity6` 3.1.3 · **Tài liệu chính thức:** [Spring Security 6.4 Reference](https://docs.spring.io/spring-security/reference/6.4/index.html)
+> **Dùng trong project từ:** [bài 12](../study/archived/12-dang-nhap-spring-security.md) · **Phiên bản:** Spring Security 7.1.2 (theo Spring Boot 4.1.2, qua `spring-boot-starter-security`), `thymeleaf-extras-springsecurity6` 3.1.5 · **Tài liệu chính thức:** [Spring Security 7.1 Reference](https://docs.spring.io/spring-security/reference/7.1/index.html)
 >
-> 🔼 **Sau [bài 16.5](../study/16.5-nang-cap-spring-boot-4.md)** (người học chưa làm): Spring Security **7.1**. `SecurityConfig` **không phải sửa**; `thymeleaf-extras-springsecurity6` (bản 3.1.5) vẫn là bản dùng cho Security 7.
+> 🔼 **Đổi ở [bài 16.5](../study/archived/16.5-nang-cap-spring-boot-4.md)** (đã làm): Spring Security 6.4 → **7.1**. `SecurityConfig` **không phải sửa**; `thymeleaf-extras-springsecurity6` (bản 3.1.5) vẫn là bản dùng cho Security 7 (tên có số 6 là tên lịch sử).
 
 ## Nó là gì, giải quyết vấn đề gì
 
@@ -52,14 +52,14 @@ DispatcherServlet → Controller → Service → ...
 
 ### Bean `SecurityFilterChain`: mình tự khai báo luật
 
-Spring Boot có sẵn cấu hình mặc định: khoá mọi URL, trang login tiếng Anh tự sinh, một user tên `user` với mật khẩu ngẫu nhiên in trong log (`Using generated security password: ...`). Đó là thứ bạn thấy ở [bài 12 Bước 1](../study/12-dang-nhap-spring-security.md#bước-1--thêm-thư-viện-và-thử-khoá-cửa).
+Spring Boot có sẵn cấu hình mặc định: khoá mọi URL, trang login tiếng Anh tự sinh, một user tên `user` với mật khẩu ngẫu nhiên in trong log (`Using generated security password: ...`). Đó là thứ bạn thấy ở [bài 12 Bước 1](../study/archived/12-dang-nhap-spring-security.md#bước-1--thêm-thư-viện-và-thử-khoá-cửa).
 
 Khi mình tự khai báo:
 
 - một bean **`SecurityFilterChain`** → Spring Boot bỏ chuỗi filter mặc định, dùng luật của mình;
 - một bean **`UserDetailsService`** (ở đây là `UserService`) → Spring Boot bỏ user `user` tự sinh, hỏi `UserService` để tìm user.
 
-Cách viết là **lambda DSL**: `http.formLogin(form -> form.loginPage("/login"))`. Cách đọc chuỗi này đã có trong [bài 12 Bước 4](../study/12-dang-nhap-spring-security.md#bước-4--securityconfig-luật-gác-cổng). Tài liệu trên mạng viết cho Spring Security 5 (`extends WebSecurityConfigurerAdapter`, `antMatchers`, `authorizeRequests`, `.and()`) **không chạy** với bản 6: các hàm đó đã bị xoá hoặc thay tên.
+Cách viết là **lambda DSL**: `http.formLogin(form -> form.loginPage("/login"))`. Cách đọc chuỗi này đã có trong [bài 12 Bước 4](../study/archived/12-dang-nhap-spring-security.md#bước-4--securityconfig-luật-gác-cổng). Tài liệu trên mạng viết cho Spring Security 5 (`extends WebSecurityConfigurerAdapter`, `antMatchers`, `authorizeRequests`, `.and()`) **không chạy** với bản 6: các hàm đó đã bị xoá hoặc thay tên.
 
 ### SecurityContext và session: "đã đăng nhập" được nhớ ở đâu
 
@@ -122,7 +122,7 @@ public PasswordEncoder passwordEncoder() {
 | `passwordEncoder.encode("admin123")` | `UserService.register()`, `DataSeeder` | `password_hash('admin123', PASSWORD_BCRYPT)` |
 | `passwordEncoder.matches(raw, hash)` | Spring tự gọi lúc đăng nhập | `password_verify($raw, $hash)` |
 
-BCrypt là hàm băm **một chiều**, **có salt ngẫu nhiên** (cùng mật khẩu, mỗi lần encode ra chuỗi khác), và **cố ý chậm** để dò mật khẩu tốn thời gian. Giải thích chuỗi `$2a$10$...`: [bài 12](../study/12-dang-nhap-spring-security.md#bcrypt-vì-sao-không-lưu-mật-khẩu-gốc). Hàm `password_hash` của PHP cũng dùng BCrypt (chuỗi `$2y$...`), và `BCryptPasswordEncoder` đọc được cả dạng `$2y$`. BCrypt chỉ xét tối đa 72 byte đầu của mật khẩu.
+BCrypt là hàm băm **một chiều**, **có salt ngẫu nhiên** (cùng mật khẩu, mỗi lần encode ra chuỗi khác), và **cố ý chậm** để dò mật khẩu tốn thời gian. Giải thích chuỗi `$2a$10$...`: [bài 12](../study/archived/12-dang-nhap-spring-security.md#bcrypt-vì-sao-không-lưu-mật-khẩu-gốc). Hàm `password_hash` của PHP cũng dùng BCrypt (chuỗi `$2y$...`), và `BCryptPasswordEncoder` đọc được cả dạng `$2y$`. BCrypt chỉ xét tối đa 72 byte đầu của mật khẩu.
 
 Project dùng thẳng `BCryptPasswordEncoder`. Spring còn có `DelegatingPasswordEncoder` (lưu kèm tiền tố `{bcrypt}$2a$...` để sau này đổi thuật toán mà mật khẩu cũ vẫn dùng được); project chưa cần.
 
@@ -132,9 +132,9 @@ Project dùng thẳng `BCryptPasswordEncoder`. Spring còn có `DelegatingPasswo
 
 Cách chặn: mỗi session có một **token bí mật**. Form thật của app chứa token trong ô ẩn `_csrf`. `CsrfFilter` kiểm tra mọi request **làm thay đổi dữ liệu** (POST, PUT, PATCH, DELETE): thiếu hoặc sai token → **403**. Trang lạ không đọc được nội dung trang của bạn nên không biết token.
 
-- **Ai chèn token?** Thymeleaf, khi form có `th:action` và `method="post"`. Viết `action="..."` thường thì không có token → 403 ([bài 12 Bước 8](../study/12-dang-nhap-spring-security.md#bước-8--csrf-vì-sao-form-cũ-vẫn-chạy-và-vì-sao-bắt-buộc-dùng-thaction)). Giống `@csrf` trong Blade, nhưng tự động.
+- **Ai chèn token?** Thymeleaf, khi form có `th:action` và `method="post"`. Viết `action="..."` thường thì không có token → 403 ([bài 12 Bước 8](../study/archived/12-dang-nhap-spring-security.md#bước-8--csrf-vì-sao-form-cũ-vẫn-chạy-và-vì-sao-bắt-buộc-dùng-thaction)). Giống `@csrf` trong Blade, nhưng tự động.
 - **Giá trị token đổi mỗi lần tải trang** (Spring Security 6 "che" token bằng một giá trị ngẫu nhiên để chống tấn công BREACH). Token gốc trong session vẫn là một.
-- **GET không được kiểm tra.** CSRF chỉ bảo vệ các method thay đổi dữ liệu, vì quy ước HTTP là GET chỉ để đọc. Project đang vi phạm quy ước này: link Xoá là `GET /products/{id}/delete` và `GET /categories/{id}/delete`. Trang lạ chỉ cần dụ bạn bấm một link (hoặc chèn `<img src=".../products/5/delete">`) là xoá được. Trình duyệt mới có cơ chế cookie `SameSite` giảm bớt rủi ro, nhưng không nên trông vào. Cách sửa: [bài 12, bài tập 4](../study/12-dang-nhap-spring-security.md#bài-tập) (đổi sang form POST).
+- **GET không được kiểm tra.** CSRF chỉ bảo vệ các method thay đổi dữ liệu, vì quy ước HTTP là GET chỉ để đọc. Project đang vi phạm quy ước này: link Xoá là `GET /products/{id}/delete` và `GET /categories/{id}/delete`. Trang lạ chỉ cần dụ bạn bấm một link (hoặc chèn `<img src=".../products/5/delete">`) là xoá được. Trình duyệt mới có cơ chế cookie `SameSite` giảm bớt rủi ro, nhưng không nên trông vào. Cách sửa: [bài 12, bài tập 4](../study/archived/12-dang-nhap-spring-security.md#bài-tập) (đổi sang form POST).
 - **`/api/**` tắt CSRF**: `csrf.ignoringRequestMatchers("/api/**")`. Curl/Postman không có trang HTML để lấy token, và dùng Basic chứ không dựa vào cookie. Lưu ý: trình duyệt đã đăng nhập bằng form vẫn gửi cookie tới `/api/**`, vì project dùng chung một chuỗi filter. Rủi ro thực tế thấp (API nhận JSON và dùng PUT/DELETE, trang lạ gửi kiểu này sẽ bị trình duyệt kiểm tra CORS), nhưng dự án thật thường tách một chuỗi filter riêng cho `/api/**` không dùng session.
 
 ### `permitAll`, `authenticated` và thứ tự luật
@@ -151,7 +151,7 @@ Cách chặn: mỗi session có một **token bí mật**. Form thật của app
 - Luật được xét **từ trên xuống**, gặp luật khớp đầu tiên là dừng. `anyRequest()` phải đứng **cuối**.
 - `**` khớp mọi thứ phía sau (`/css/**` khớp `/css/app.css`), `*` khớp đúng một đoạn (`/products/*/delete`).
 - **`/error` phải mở**: khi có lỗi (404, 500), Spring Boot chuyển nội bộ sang `/error` để vẽ trang lỗi. Request nội bộ này cũng đi qua Spring Security. Không mở thì người dùng thấy trang login thay vì trang 404.
-- **`/uploads/**` mở** ([bài 15 Bước 6](../study/15-anh-va-mo-ta-san-pham.md#bước-6--securityconfig-cho-phép-xem-ảnh)): ảnh sản phẩm là nội dung công khai. Không mở thì thẻ `<img>` nhận về trang login, ảnh hiện thành ảnh vỡ.
+- **`/uploads/**` mở** ([bài 15 Bước 6](../study/archived/15-anh-va-mo-ta-san-pham.md#bước-6--securityconfig-cho-phép-xem-ảnh)): ảnh sản phẩm là nội dung công khai. Không mở thì thẻ `<img>` nhận về trang login, ảnh hiện thành ảnh vỡ.
 - `.formLogin(...).permitAll()` và `.logout(...).permitAll()` tự mở các URL của đăng nhập/đăng xuất (`/login`, `/login?error`, `/logout`, `/login?logout`). `/login` vẫn ghi trong `requestMatchers` là thừa nhưng vô hại.
 
 ### Logout
@@ -160,7 +160,7 @@ Cách chặn: mỗi session có một **token bí mật**. Form thật của app
 .logout(logout -> logout.logoutSuccessUrl("/login?logout").permitAll())
 ```
 
-Spring tự xử lý `POST /logout`: huỷ session, xoá `SecurityContext`, xoá CSRF token, rồi chuyển tới `/login?logout`. Vì CSRF đang bật, **chỉ nhận POST**, nên nút Đăng xuất trong `layout.html` là một `<form th:action="@{/logout}" method="post">`. Lý do không cho đăng xuất bằng GET: [bài 12 Bước 9](../study/12-dang-nhap-spring-security.md#bước-9--nav-xin-chào-an--nút-đăng-xuất).
+Spring tự xử lý `POST /logout`: huỷ session, xoá `SecurityContext`, xoá CSRF token, rồi chuyển tới `/login?logout`. Vì CSRF đang bật, **chỉ nhận POST**, nên nút Đăng xuất trong `layout.html` là một `<form th:action="@{/logout}" method="post">`. Lý do không cho đăng xuất bằng GET: [bài 12 Bước 9](../study/archived/12-dang-nhap-spring-security.md#bước-9--nav-xin-chào-an--nút-đăng-xuất).
 
 ### `Principal`: ai đang gửi request
 
@@ -172,7 +172,7 @@ public String detail(@PathVariable Long id, Principal principal, Model model) {
 }
 ```
 
-`java.security.Principal` là interface có sẵn của Java. Khai báo nó làm tham số của method controller là Spring MVC tự truyền vào. Object thật bên trong chính là `Authentication` của Spring Security, `getName()` trả về username (cái tên đã đưa vào `withUsername(...)`). Chưa đăng nhập thì `principal` là `null`; ở `/products/**` không xảy ra vì mọi trang đó đều bắt đăng nhập ([bài 16 Bước 5](../study/16-luot-xem-top-san-pham-redis.md#bước-5--productviewcontroller-trang-chi-tiết)).
+`java.security.Principal` là interface có sẵn của Java. Khai báo nó làm tham số của method controller là Spring MVC tự truyền vào. Object thật bên trong chính là `Authentication` của Spring Security, `getName()` trả về username (cái tên đã đưa vào `withUsername(...)`). Chưa đăng nhập thì `principal` là `null`; ở `/products/**` không xảy ra vì mọi trang đó đều bắt đăng nhập ([bài 16 Bước 5](../study/archived/16-luot-xem-top-san-pham-redis.md#bước-5--productviewcontroller-trang-chi-tiết)).
 
 Cần nhiều hơn tên thì có thể nhận `Authentication authentication` (thêm `getAuthorities()`), hoặc `@AuthenticationPrincipal UserDetails user`. Ngoài controller (trong service) thì dùng `SecurityContextHolder.getContext().getAuthentication()`. Project chỉ cần tên nên `Principal` là đủ.
 
@@ -202,7 +202,7 @@ org.springframework.security.core.userdetails.User
 
 `.roles("ADMIN")` tự thêm tiền tố `ROLE_`, và `hasRole("ADMIN")` cũng tự thêm `ROLE_` khi so. Vì vậy role trong DB chỉ ghi `ADMIN` (ghi `ROLE_ADMIN` thì `.roles(...)` ném lỗi). Muốn so đúng nguyên chuỗi thì dùng `hasAuthority("ROLE_ADMIN")`.
 
-Hiện mọi user đã đăng nhập đều làm được mọi việc. Muốn chỉ `ADMIN` được xoá thì thêm luật **trước** `anyRequest()` ([bài 12, bài tập 3](../study/12-dang-nhap-spring-security.md#bài-tập)):
+Hiện mọi user đã đăng nhập đều làm được mọi việc. Muốn chỉ `ADMIN` được xoá thì thêm luật **trước** `anyRequest()` ([bài 12, bài tập 3](../study/archived/12-dang-nhap-spring-security.md#bài-tập)):
 
 ```java
 .requestMatchers("/products/*/delete", "/categories/*/delete").hasRole("ADMIN")
@@ -214,15 +214,15 @@ User không đủ quyền sẽ nhận **403**. Cách khác là phân quyền nga
 
 | File | Vai trò | Bài học |
 |---|---|---|
-| `build.gradle` | `spring-boot-starter-security`, `thymeleaf-extras-springsecurity6` | [12 Bước 1](../study/12-dang-nhap-spring-security.md#bước-1--thêm-thư-viện-và-thử-khoá-cửa) |
-| `config/SecurityConfig.java` | Bean `SecurityFilterChain` (luật URL, form login, logout, HTTP Basic, CSRF) và bean `PasswordEncoder` | [12 Bước 4](../study/12-dang-nhap-spring-security.md#bước-4--securityconfig-luật-gác-cổng), [15 Bước 6](../study/15-anh-va-mo-ta-san-pham.md#bước-6--securityconfig-cho-phép-xem-ảnh) |
-| `user/User.java`, `UserRepository.java` | Bảng `users`, `findByUsername`, `existsByUsername` | [12 Bước 2–3](../study/12-dang-nhap-spring-security.md#bước-2--entity-user) |
-| `user/UserService.java` | `register()` (kiểm tra trùng tên, mật khẩu ≥ 6 ký tự, `encode`, ép role `USER`) và `loadUserByUsername()` | [12 Bước 5](../study/12-dang-nhap-spring-security.md#bước-5--userservice-đăng-ký--trả-lời-user-x-là-ai) |
-| `user/AuthController.java` | Chỉ `GET /login`, `GET/POST /register`. **Không** có `POST /login`, `POST /logout` | [12 Bước 6](../study/12-dang-nhap-spring-security.md#bước-6--authcontroller) |
-| `templates/auth/login.html`, `register.html` | Form `th:action` (có CSRF token), đọc `${param.error}`, `${param.logout}`, `${param.registered}` | [12 Bước 7](../study/12-dang-nhap-spring-security.md#bước-7--template-đăng-nhập--đăng-ký) |
-| `templates/fragments/layout.html` | `sec:authorize`, `sec:authentication="name"`, form đăng xuất POST | [12 Bước 9](../study/12-dang-nhap-spring-security.md#bước-9--nav-xin-chào-an--nút-đăng-xuất) |
-| `product/ProductViewController.java` | `Principal principal` ở trang chi tiết → `principal.getName()` | [16 Bước 5](../study/16-luot-xem-top-san-pham-redis.md#bước-5--productviewcontroller-trang-chi-tiết) |
-| `seed/DataSeeder.java` | Tạo `admin` / `admin123` role `ADMIN`, mật khẩu qua `passwordEncoder.encode(...)` | [13 Bước 2](../study/13-du-lieu-mau-seeder.md#bước-2--tạo-user-admin) |
+| `build.gradle` | `spring-boot-starter-security`, `thymeleaf-extras-springsecurity6` | [12 Bước 1](../study/archived/12-dang-nhap-spring-security.md#bước-1--thêm-thư-viện-và-thử-khoá-cửa) |
+| `config/SecurityConfig.java` | Bean `SecurityFilterChain` (luật URL, form login, logout, HTTP Basic, CSRF) và bean `PasswordEncoder` | [12 Bước 4](../study/archived/12-dang-nhap-spring-security.md#bước-4--securityconfig-luật-gác-cổng), [15 Bước 6](../study/archived/15-anh-va-mo-ta-san-pham.md#bước-6--securityconfig-cho-phép-xem-ảnh) |
+| `user/User.java`, `UserRepository.java` | Bảng `users`, `findByUsername`, `existsByUsername` | [12 Bước 2–3](../study/archived/12-dang-nhap-spring-security.md#bước-2--entity-user) |
+| `user/UserService.java` | `register()` (kiểm tra trùng tên, mật khẩu ≥ 6 ký tự, `encode`, ép role `USER`) và `loadUserByUsername()` | [12 Bước 5](../study/archived/12-dang-nhap-spring-security.md#bước-5--userservice-đăng-ký--trả-lời-user-x-là-ai) |
+| `user/AuthController.java` | Chỉ `GET /login`, `GET/POST /register`. **Không** có `POST /login`, `POST /logout` | [12 Bước 6](../study/archived/12-dang-nhap-spring-security.md#bước-6--authcontroller) |
+| `templates/auth/login.html`, `register.html` | Form `th:action` (có CSRF token), đọc `${param.error}`, `${param.logout}`, `${param.registered}` | [12 Bước 7](../study/archived/12-dang-nhap-spring-security.md#bước-7--template-đăng-nhập--đăng-ký) |
+| `templates/fragments/layout.html` | `sec:authorize`, `sec:authentication="name"`, form đăng xuất POST | [12 Bước 9](../study/archived/12-dang-nhap-spring-security.md#bước-9--nav-xin-chào-an--nút-đăng-xuất) |
+| `product/ProductViewController.java` | `Principal principal` ở trang chi tiết → `principal.getName()` | [16 Bước 5](../study/archived/16-luot-xem-top-san-pham-redis.md#bước-5--productviewcontroller-trang-chi-tiết) |
+| `seed/DataSeeder.java` | Tạo `admin` / `admin123` role `ADMIN`, mật khẩu qua `passwordEncoder.encode(...)` | [13 Bước 2](../study/archived/13-du-lieu-mau-seeder.md#bước-2--tạo-user-admin) |
 
 Toàn bộ luật nằm trong một chuỗi gọi trên `http`:
 
@@ -284,7 +284,7 @@ Mô tả chức năng đầy đủ: [Đăng nhập, đăng ký](../user/dang-nha
 | Trang login không có CSS / ảnh sản phẩm vỡ | Chưa `permitAll()` cho `/css/**`, `/uploads/**` | Thêm vào `requestMatchers` |
 | Đã đăng nhập, mở URL sai mà bị đẩy về `/login` thay vì trang 404 | Chưa mở `/error` | Thêm `"/error"` vào `permitAll()` |
 | App không khởi động: `Can't configure requestMatchers after anyRequest` | Luật đặt sau `anyRequest()` | Đưa `anyRequest()` xuống cuối |
-| Log vẫn có `Using generated security password`, trang login tiếng Anh | `UserService` thiếu `@Service` hoặc chưa `implements UserDetailsService` | Kiểm tra [bài 12 Bước 5](../study/12-dang-nhap-spring-security.md#bước-5--userservice-đăng-ký--trả-lời-user-x-là-ai) |
+| Log vẫn có `Using generated security password`, trang login tiếng Anh | `UserService` thiếu `@Service` hoặc chưa `implements UserDetailsService` | Kiểm tra [bài 12 Bước 5](../study/archived/12-dang-nhap-spring-security.md#bước-5--userservice-đăng-ký--trả-lời-user-x-là-ai) |
 | Đăng nhập đúng mật khẩu vẫn `?error`, log `Encoded password does not look like BCrypt` | Mật khẩu trong DB là chữ thường (insert tay) | Đăng ký lại qua `/register`, hoặc lưu qua `passwordEncoder.encode(...)` |
 | Một user cụ thể không đăng nhập được, các user khác bình thường | Cột `role` của user đó là `NULL` (insert tay; cột cho phép `NULL`) → `.roles(null)` lỗi | `UPDATE users SET role='USER' WHERE role IS NULL;` |
 | Ghi role `ROLE_ADMIN` trong DB → lỗi `ROLE_ADMIN cannot start with ROLE_` | `.roles(...)` tự thêm tiền tố | Lưu `ADMIN` |
@@ -298,12 +298,12 @@ Mô tả chức năng đầy đủ: [Đăng nhập, đăng ký](../user/dang-nha
 
 ## Đọc thêm
 
-- [Architecture (filter chain, `DelegatingFilterProxy`, `FilterChainProxy`)](https://docs.spring.io/spring-security/reference/6.4/servlet/architecture.html)
-- [Username/Password: Form Login](https://docs.spring.io/spring-security/reference/6.4/servlet/authentication/passwords/form.html) và [Basic Authentication](https://docs.spring.io/spring-security/reference/6.4/servlet/authentication/passwords/basic.html)
-- [`UserDetailsService` và `DaoAuthenticationProvider`](https://docs.spring.io/spring-security/reference/6.4/servlet/authentication/passwords/dao-authentication-provider.html)
-- [Password Storage (BCrypt, `DelegatingPasswordEncoder`)](https://docs.spring.io/spring-security/reference/6.4/features/authentication/password-storage.html)
-- [CSRF](https://docs.spring.io/spring-security/reference/6.4/servlet/exploits/csrf.html): vì sao GET phải "an toàn", token được lưu và kiểm tra thế nào.
-- [Authorize HttpServletRequests](https://docs.spring.io/spring-security/reference/6.4/servlet/authorization/authorize-http-requests.html): `requestMatchers`, `hasRole`, thứ tự luật.
-- [Method Security](https://docs.spring.io/spring-security/reference/6.4/servlet/authorization/method-security.html): `@PreAuthorize`.
+- [Architecture (filter chain, `DelegatingFilterProxy`, `FilterChainProxy`)](https://docs.spring.io/spring-security/reference/7.1/servlet/architecture.html)
+- [Username/Password: Form Login](https://docs.spring.io/spring-security/reference/7.1/servlet/authentication/passwords/form.html) và [Basic Authentication](https://docs.spring.io/spring-security/reference/7.1/servlet/authentication/passwords/basic.html)
+- [`UserDetailsService` và `DaoAuthenticationProvider`](https://docs.spring.io/spring-security/reference/7.1/servlet/authentication/passwords/dao-authentication-provider.html)
+- [Password Storage (BCrypt, `DelegatingPasswordEncoder`)](https://docs.spring.io/spring-security/reference/7.1/features/authentication/password-storage.html)
+- [CSRF](https://docs.spring.io/spring-security/reference/7.1/servlet/exploits/csrf.html): vì sao GET phải "an toàn", token được lưu và kiểm tra thế nào.
+- [Authorize HttpServletRequests](https://docs.spring.io/spring-security/reference/7.1/servlet/authorization/authorize-http-requests.html): `requestMatchers`, `hasRole`, thứ tự luật.
+- [Method Security](https://docs.spring.io/spring-security/reference/7.1/servlet/authorization/method-security.html): `@PreAuthorize`.
 - [Thymeleaf + Spring Security integration](https://github.com/thymeleaf/thymeleaf-extras-springsecurity): mọi thuộc tính `sec:`.
 - Trong repo: [Đăng nhập, đăng ký](../user/dang-nhap-dang-ky.md), [spring-web-mvc.md](spring-web-mvc.md) (controller nhận tham số), [thymeleaf.md](thymeleaf.md), [mysql.md](mysql.md) (bảng `users`).
