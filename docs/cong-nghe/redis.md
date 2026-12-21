@@ -460,3 +460,85 @@ public Product save(...) { ... }
 ```
 
 Bật bằng `@EnableCaching`. Khi có Redis, Spring Boot tự dùng Redis làm nơi chứa cache: mỗi mục là một key dạng `products::3`. Những điểm bài 19 sẽ phải xử lý: mặc định cache lưu object bằng JDK serialization (class phải `Serializable`, và xem bằng `redis-cli` không đọc được), nên cần cấu hình serializer JSON. `Product` có quan hệ `Category` lazy nên dễ lỗi khi serialize. Và cần đặt thời hạn cho cache (`spring.cache.redis.time-to-live`). Tài liệu: [Spring Boot Caching](https://docs.spring.io/spring-boot/reference/io/caching.html).
+
+## Hỏi đáp
+
+Các câu hỏi phát sinh trong lúc học.
+
+### Lượt xem lưu trong RAM của Redis, vậy đưa hệ thống vào bảo trì (maintain) có bị mất không?
+
+> Hỏi khi đọc lại [bài 16](../study/16-luot-xem-top-san-pham-redis.md#đánh-đổi-redis-có-làm-mất-dữ-liệu-không) (lượt xem lưu ở Redis).
+
+**Bảo trì có kế hoạch, tắt đúng cách thì không mất.** Redis làm việc trong RAM, nhưng có chụp (snapshot) dữ liệu xuống file `/data/dump.rdb`. File này nằm trong volume `redis_data`, sống ngoài container (xem [Độ bền dữ liệu](#độ-bền-dữ-liệu-rdb-snapshot-và-volume-redis_data)). Khi Redis bật lại, nó đọc file này vào RAM.
+
+Mất hay không phụ thuộc vào **cách tắt**, không phụ thuộc vào việc "có bảo trì hay không":
+
+| Cách dừng hệ thống | Lượt xem | Vì sao |
+|---|---|---|
+| `docker stop`, `docker compose down`, `restart` | ✅ Còn đủ | Redis nhận tín hiệu tắt (`SIGTERM`), **chụp lần cuối** rồi mới thoát |
+| Tắt / khởi động lại máy chủ đúng cách (Docker được tắt trước) | ✅ Còn đủ | Như trên: Docker gửi `SIGTERM` cho từng container |
+| Cập nhật image Redis (ví dụ 7.4 → 8.x), tạo lại container | ✅ Còn | Bản mới đọc được file `dump.rdb` của bản cũ. Không làm ngược lại (bản cũ đọc file bản mới) |
+| Mất điện, máy treo, `docker kill`, `wsl --shutdown`, hết RAM bị hệ điều hành giết | ⚠️ Mất phần **chưa chụp** | Redis không kịp chụp lần cuối. Mặc định có thể mất tới 1 giờ thay đổi nếu ít người xem (lịch `save 3600 1 300 100 60 10000`) |
+| Redis chụp lần cuối lâu hơn 10 giây (dữ liệu rất lớn) | ⚠️ Mất phần chưa chụp | `docker stop` chỉ chờ 10 giây rồi giết hẳn. Dữ liệu lượt xem của project rất nhỏ (vài trăm byte) nên không gặp |
+| `docker compose ... down -v`, xoá volume `redis_data` | ❌ Mất sạch | Xoá luôn file `dump.rdb` |
+| Chuyển sang máy chủ khác mà không mang theo volume | ❌ Mất sạch | Redis mới bắt đầu với volume trống |
+
+**Trước khi bảo trì, chụp chủ động cho chắc:**
+
+```bash
+docker exec demo-redis redis-cli SAVE          # chụp ngay, xong mới trả "OK"
+docker exec demo-redis redis-cli INFO persistence | grep rdb_changes_since_last_save   # 0 = không còn gì chưa lưu
+docker cp demo-redis:/data/dump.rdb ./redis-backup.rdb    # (tuỳ chọn) sao lưu ra ngoài
+```
+
+| Lệnh | Của ai | Làm gì | Trả về |
+|---|---|---|---|
+| `SAVE` | Redis | Chụp toàn bộ dữ liệu xuống `dump.rdb` **ngay**, chặn các lệnh khác cho tới khi xong | `OK` |
+| `INFO persistence` | Redis | Báo tình trạng lưu đĩa. `rdb_changes_since_last_save` = số thay đổi chưa được chụp | Danh sách `tên:giá trị` |
+| `docker cp <container>:<đường dẫn> <đích>` | Docker | Copy file từ trong container ra máy | Không có |
+
+**Vì sao project chấp nhận rủi ro này:** theo quy tắc của [bài 16](../study/16-luot-xem-top-san-pham-redis.md#quy-tắc-của-bài-này), lượt xem là **dữ liệu phụ**: mất vài lượt cũng không ai để ý. Dữ liệu chính (sản phẩm, danh mục, user) nằm ở MySQL. Muốn chỉ mất tối đa khoảng 1 giây khi sập đột ngột thì bật AOF (`--appendonly yes`, [bài 14 bài tập 2](../study/14-moi-truong-mongodb-redis.md)).
+
+### Trên AWS, instance lỗi thì bị thay bằng instance mới và deploy lại. Vậy Redis (lượt xem) nên đặt ở đâu để không mất? Các cách hay dùng là gì?
+
+> Hỏi tiếp sau câu [bảo trì có mất lượt xem không](#lượt-xem-lưu-trong-ram-của-redis-vậy-đưa-hệ-thống-vào-bảo-trì-maintain-có-bị-mất-không), liên hệ với kinh nghiệm học AWS. Tổng hợp từ tài liệu AWS và The Twelve-Factor App (link ở cuối mục).
+
+**Vấn đề thật không nằm ở RAM mà ở chỗ dữ liệu nằm cùng máy với app.** Volume `redis_data` (và `mysql_data`, thư mục `uploads/`) nằm trên ổ đĩa của chính máy chạy Docker. Ở máy local thì restart không sao. Nhưng trên AWS, nếu chạy cả `docker compose` trên **một EC2**, rồi EC2 đó hỏng và Auto Scaling Group tạo EC2 mới thay vào, thì ổ đĩa cũ bị xoá theo. Lúc đó mất **cả** lượt xem, MySQL lẫn ảnh upload, chứ không riêng Redis.
+
+**Nguyên tắc chung: instance chạy app phải "stateless"** (không giữ dữ liệu cần sống lâu). Đây là yếu tố VI của [The Twelve-Factor App](https://12factor.net/processes): mọi thứ cần giữ lại phải nằm ở một *backing service* (dịch vụ bên ngoài như DB, cache, kho file). Nhờ vậy instance app hỏng thì cứ thay và deploy lại, không mất gì.
+
+| Dữ liệu của project | Đang nằm ở (local) | Trên AWS thường đặt ở |
+|---|---|---|
+| Sản phẩm, danh mục, user | MySQL, volume `mysql_data` | **Amazon RDS** (MySQL được AWS quản lý, có backup tự động) |
+| Ảnh upload | Thư mục `uploads/` | **Amazon S3** |
+| Lượt xem, "Bạn vừa xem" | Redis, volume `redis_data` | **Amazon ElastiCache** hoặc **MemoryDB** (xem dưới) |
+
+#### Các cách hay dùng cho Redis
+
+| Cách | Làm gì | Khi máy chứa Redis hỏng | Hợp với |
+|---|---|---|---|
+| **1. ElastiCache (Valkey / Redis OSS), bật Multi-AZ** | AWS chạy Redis giúp bạn: 1 node chính + node phụ (replica) ở vùng sẵn sàng (AZ) khác. Node chính hỏng thì replica tự lên thay trong vài giây (*automatic failover*), AWS tự tạo replica mới | Gần như không mất. Replica chép **không đồng bộ** nên có thể mất vài lần ghi cuối | Cache, bộ đếm, session: **lượt xem của project thuộc loại này** |
+| **2. ElastiCache + snapshot hằng ngày lên S3** | Đặt giờ chụp tự động mỗi ngày, giữ N ngày. Có thể tạo cụm mới từ snapshot | Khôi phục về bản chụp gần nhất (mất tối đa khoảng 1 ngày) | Đi kèm cách 1, phòng khi xoá nhầm hoặc hỏng cả cụm |
+| **3. MemoryDB** (hoặc ElastiCache bật tuỳ chọn *durability*) | Redis dùng như **DB chính**: mỗi lệnh ghi phải được lưu vào nhật ký giao dịch nằm ở nhiều AZ rồi mới coi là xong | Không mất dữ liệu đã ghi xong | Khi dữ liệu trong Redis **không được phép mất** và không có bản nào ở MySQL |
+| **4. Tự chạy Redis trên EC2 riêng** | Thư mục `/data` để trên một ổ EBS riêng (không bị xoá theo instance), bật AOF, định kỳ copy `dump.rdb` lên S3 hoặc chụp EBS | Gắn ổ EBS sang EC2 mới, Redis đọc lại file | Học tập, chi phí thấp. Phải tự lo failover, vá lỗi, backup |
+
+Ngoài chọn chỗ đặt Redis, **thiết kế code** cũng giúp không sợ mất:
+
+- **Redis chỉ giữ dữ liệu phụ, có thể dựng lại.** Đây là quy tắc project đã chọn từ [bài 16](../study/16-luot-xem-top-san-pham-redis.md#quy-tắc-của-bài-này). Cache (bài 19) mất thì chỉ chậm một lúc, app tự nạp lại từ MySQL.
+- **Định kỳ đồng bộ bộ đếm về MySQL** (*write-behind*). Một job chạy vài phút một lần, chép lượt xem từ Redis sang một cột hoặc bảng trong MySQL. Redis mất thì nạp lại từ MySQL, chỉ mất phần chưa kịp đồng bộ. Dùng khi lượt xem bắt đầu "quan trọng" (ví dụ dùng để trả tiền cho người bán).
+- **App vẫn sống khi Redis chết.** Project đã làm ở bài 16: timeout ngắn + `catch (DataAccessException e)` ([xem trên](#redis-chết-thì-app-phải-sống-timeout--dataaccessexception)). Lúc failover vài giây, trang vẫn mở được, chỉ là lượt xem tạm hiện `0`.
+
+**Với project này, nếu đưa lên AWS:** lượt xem là dữ liệu phụ, nên **cách 1 (ElastiCache Multi-AZ) + cách 2 (snapshot hằng ngày)** là đủ. Chỉ cần MemoryDB hoặc đồng bộ về MySQL nếu sau này lượt xem trở thành dữ liệu không được mất.
+
+Lưu ý khi đọc tài liệu AWS:
+
+- Trên ElastiCache for Redis OSS, **Multi-AZ và AOF không bật cùng lúc được**. AWS dùng replica thay cho AOF.
+- Không có replica (chỉ 1 node) thì node chính hỏng là node mới **bắt đầu trống**, phải khôi phục từ snapshot.
+- Valkey là bản Redis mã nguồn mở do cộng đồng tách ra, dùng thay thế trực tiếp được. AWS hiện khuyên dùng Valkey cho cụm mới và tính giá rẻ hơn. Code Spring (`StringRedisTemplate`) không phải sửa gì.
+
+Nguồn (tra ngày 2026-11-20, các chi tiết theo phiên bản nên kiểm tra lại trước khi áp dụng):
+
+- [The Twelve-Factor App: VI. Processes](https://12factor.net/processes)
+- [ElastiCache: Multi-AZ và automatic failover](https://docs.aws.amazon.com/AmazonElastiCache/latest/dg/AutoFailover.html)
+- [ElastiCache: Resilience](https://docs.aws.amazon.com/AmazonElastiCache/latest/dg/disaster-recovery-resiliency.html), [Well-Architected Lens: Reliability Pillar](https://docs.aws.amazon.com/AmazonElastiCache/latest/dg/ReliabilityPillar.html)
+- [What is MemoryDB](https://docs.aws.amazon.com/memorydb/latest/devguide/what-is-memorydb.html), [MemoryDB FAQs](https://aws.amazon.com/memorydb/faqs/)

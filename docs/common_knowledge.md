@@ -41,6 +41,10 @@ Trang này là **cửa vào** của mọi tài liệu kiến thức trong `docs/
 
 Mọi câu hỏi đã hỏi trong lúc học, xếp theo tài liệu chứa câu trả lời.
 
+**Docker & Docker Compose**
+
+- [Bật container dev mất 5–10 phút mới vào được app. Vì sao, cải thiện thế nào?](cong-nghe/docker.md#bật-container-dev-mất-510-phút-mới-vào-được-app-vì-sao-cải-thiện-thế-nào)
+
 **Spring Boot**
 
 - [`management.endpoints` và `management.endpoint` (có/không có chữ `s`) khác nhau thế nào?](cong-nghe/spring-boot.md#managementendpoints-và-managementendpoint-cókhông-có-chữ-s-khác-nhau-thế-nào)
@@ -55,6 +59,11 @@ Mọi câu hỏi đã hỏi trong lúc học, xếp theo tài liệu chứa câu
 **MongoDB**
 
 - [BLOB là gì? "Document" của MongoDB có phải là "tài liệu"? Lưu ảnh vào DB hay ra file?](cong-nghe/mongodb.md#blob-là-gì-document-của-mongodb-có-phải-là-tài-liệu-lưu-ảnh-vào-db-hay-ra-file)
+
+**Redis**
+
+- [Lượt xem lưu trong RAM của Redis, vậy đưa hệ thống vào bảo trì (maintain) có bị mất không?](cong-nghe/redis.md#lượt-xem-lưu-trong-ram-của-redis-vậy-đưa-hệ-thống-vào-bảo-trì-maintain-có-bị-mất-không)
+- [Trên AWS, instance lỗi thì bị thay và deploy lại. Redis (lượt xem) nên đặt ở đâu để không mất? Các cách hay dùng?](cong-nghe/redis.md#trên-aws-instance-lỗi-thì-bị-thay-bằng-instance-mới-và-deploy-lại-vậy-redis-lượt-xem-nên-đặt-ở-đâu-để-không-mất-các-cách-hay-dùng-là-gì)
 
 **Logging: SLF4J & Logback**
 

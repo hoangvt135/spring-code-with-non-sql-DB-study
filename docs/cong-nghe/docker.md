@@ -336,6 +336,7 @@ Viết tắt: `DC` = `docker compose -f docker-compose.dev.yml` (chế độ dev
 | Ảnh upload mất sau `docker compose up --build` (chế độ thường) | `uploads/` nằm trong container, chưa có volume | Thêm `uploads_data` ([bài 15 Bước 11](../study/15-anh-va-mo-ta-san-pham.md#chế-độ-thường-docker-composeyml-phải-thêm-volume)) |
 | Chế độ thường: log `[NoSQL]` báo lỗi, `/actuator/health` trả 503 | `docker-compose.yml` chưa có `mongo`, `redis` | Dùng chế độ dev, hoặc làm bài 14 Bước 2 |
 | Sửa file mà hot reload không chạy (hay gặp trên WSL2) | Sự kiện thay đổi file không truyền vào container | [bài 04 — nếu hot reload không tự kích hoạt](../study/04-hot-reload.md#nếu-hot-reload-không-tự-kích-hoạt) |
+| Bật chế độ dev mất 5–10 phút mới vào được app | WSL2 hết RAM phải dùng swap (nhiều JVM của VSCode + Gradle cùng chạy); Gradle biên dịch lại từ đầu mỗi lần bật container | Xem [Hỏi đáp](#bật-container-dev-mất-510-phút-mới-vào-được-app-vì-sao-cải-thiện-thế-nào) |
 | Giá trị trong `application.yml` thành `-localhost` | Viết cú pháp compose `${X:-y}` vào file của Spring | Spring dùng `${X:y}` |
 
 ## Đọc thêm
@@ -351,3 +352,58 @@ Viết tắt: `DC` = `docker compose -f docker-compose.dev.yml` (chế độ dev
   - [Networking in Compose](https://docs.docker.com/compose/how-tos/networking/): vì sao tên service là hostname.
   - [Volumes](https://docs.docker.com/engine/storage/volumes/), [Bind mounts](https://docs.docker.com/engine/storage/bind-mounts/).
   - [Compose CLI reference](https://docs.docker.com/reference/cli/docker/compose/): mọi lệnh `docker compose ...`.
+
+## Hỏi đáp
+
+Các câu hỏi phát sinh trong lúc học.
+
+### Bật container dev mất 5–10 phút mới vào được app. Vì sao, cải thiện thế nào?
+
+> Hỏi sau [bài 16.5](../study/16.5-nang-cap-spring-boot-4.md) (Spring Boot 4.1.2, image `gradle:9.8.2-jdk25`), khi chạy chế độ dev ([bài 04](../study/04-hot-reload.md)). Số liệu đo ngày 2026-12-15 từ `docker logs -t`, `docker inspect`, `free -m`.
+
+**Thời gian thật của một lần `up` (tổng ≈ 9 phút):**
+
+| Giai đoạn | Thời gian | Bình thường (máy đủ RAM) |
+|---|---|---|
+| Tạo và bật `mysql`, `mongo`, `redis` | 21 giây | vài giây |
+| MySQL khởi động tới `ready for connections` | 1 phút 23 giây | 10–20 giây |
+| Chờ healthcheck rồi mới bật `app-dev` (`depends_on: service_healthy`) | 1 phút 11 giây | vài giây |
+| Gradle bật daemon | 40 giây | 5–10 giây |
+| Gradle cấu hình project + `compileJava` | ~2 phút 30 giây | 20–30 giây |
+| `bootRun` mở JVM tới lúc in banner Spring | ~1 phút 45 giây | vài giây |
+| Spring khởi động (`Started DemoApplication in 67.978 seconds`) | ~1 phút | 6–10 giây |
+
+Giai đoạn nào cũng chậm gấp 5–10 lần. Đó là dấu hiệu **máy thiếu tài nguyên**, không phải code có vấn đề.
+
+**Nguyên nhân chính: WSL2 hết RAM, phải dùng swap.** `.wslconfig` chỉ cấp cho WSL `memory=6GB`, `processors=4` (Windows có 16 GB). Lúc đo, RAM trống còn 181 MB và swap đã dùng 2,5 GB. Có 6 tiến trình Java cùng chạy:
+
+| Tiến trình | Ở đâu | RAM (RSS) |
+|---|---|---|
+| Java Language Server của VSCode (`jdt.ls`, extension `redhat.java`) | Host | ~870 MB, **được phép lên tới 8 GB** (`-Xmx8G` trong [`.vscode/settings.json`](../../.vscode/settings.json)) |
+| 2 Gradle daemon do VSCode bật (import project, extension Gradle) | Host | ~440 + ~480 MB |
+| 2 Gradle daemon trong `app-dev` (`classes --continuous` và `bootRun` là 2 lệnh Gradle riêng, mỗi lệnh một daemon) | Container | ~410 + ~370 MB |
+| App Spring Boot | Container | ~320 MB |
+
+Cộng thêm MySQL, MongoDB, VSCode server (Node.js) là vượt 6 GB. Khi hết RAM, Linux đẩy bộ nhớ ra swap (file trên ổ đĩa, chậm hơn RAM hàng trăm lần), mọi tiến trình đều phải chờ đọc lại từ swap.
+
+**Nguyên nhân phụ:**
+- **Mỗi lần bật container, Gradle quên hết lịch sử build** nên luôn biên dịch lại toàn bộ. Gradle ghi "lần trước đã build gì" trong thư mục `.gradle/` của project, mà ở chế độ dev thư mục này là `tmpfs` (nằm trong RAM, tắt container là mất; xem bẫy `Timeout waiting to lock` ở trên).
+- **2 lệnh Gradle bắt đầu cùng lúc** (`classes --continuous` và `bootRun`), cả hai cùng cấu hình project và cùng muốn biên dịch, tranh nhau CPU vốn đã thiếu.
+- **Healthcheck của MongoDB chạy `mongosh`** (một chương trình Node.js khá nặng) 5 giây một lần, cũng tốn RAM lúc máy đang thiếu.
+
+**Các cách cải thiện, xếp theo hiệu quả:**
+
+| # | Cách | Sửa ở đâu | Ước tính |
+|---|---|---|---|
+| 1 | Hạ trần RAM của Java Language Server: `-Xmx8G` → `-Xmx2G` | [`.vscode/settings.json`](../../.vscode/settings.json), mục `java.jdt.ls.vmargs`. Sau đó *Ctrl+Shift+P → Java: Clean Java Language Server Workspace* hoặc tải lại VSCode | Lớn |
+| 2 | Cấp thêm RAM cho WSL: `memory=6GB` → `memory=10GB` (Windows còn ~6 GB) | `C:\Users\<tên>\.wslconfig`, rồi chạy `wsl --shutdown` trong PowerShell và mở lại | Lớn |
+| 3 | Giữ lịch sử build của Gradle qua các lần bật container: thêm `--project-cache-dir /home/gradle/.gradle/project-cache` vào **cả 2** lệnh `gradle` trong `command:` của `app-dev`. Thư mục đó nằm trong volume `gradle_cache` (không mất khi tắt container) và vẫn tách khỏi `.gradle/` của VSCode (không quay lại lỗi tranh khoá) | [`docker-compose.dev.yml`](../../docker-compose.dev.yml) | Trung bình: lần sau không sửa code thì `compileJava` báo `UP-TO-DATE`, bỏ qua bước biên dịch |
+| 4 | Biên dịch 1 lần trước, xong mới bật song song `--continuous` và `bootRun`, để 2 lệnh Gradle không giành nhau lúc đầu | `command:` của `app-dev` | Nhỏ đến trung bình |
+| 5 | Đừng `down` mỗi lần nghỉ: để `mysql`, `mongo`, `redis` chạy nền (đã có `restart: unless-stopped`). Sửa code thì DevTools tự reload, không cần bật lại container | Thói quen | Bỏ được 2–3 phút chờ DB mỗi lần |
+| 6 | Tắt bớt Gradle daemon của VSCode khi không dùng: `./gradlew --stop` trên host | Thói quen | Nhỏ |
+
+Không nên tối ưu ở tầng Spring (`spring.main.lazy-initialization`, tắt `show-sql`...): Spring mất ~1 phút chỉ vì máy đang swap, máy đủ RAM thì chỉ còn 6–10 giây. Làm cách 1 + 2 trước, đo lại bằng `docker logs -t demo-app-dev`, rồi mới tính tiếp.
+
+Cách kiểm tra máy có đang thiếu RAM: `free -m` (cột `free` còn rất ít và dòng `Swap` có `used` lớn là đang swap), `docker stats --no-stream` (RAM từng container).
+
+Dòng `Starting a Gradle Daemon, 8 busy Daemons could not be reused` lúc khởi động là vô hại: đó là thông tin daemon của các container cũ còn ghi lại trong volume `gradle_cache`, các daemon đó đã chết theo container.

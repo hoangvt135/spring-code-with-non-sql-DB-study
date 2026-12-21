@@ -24,3 +24,5 @@ logs/
 *.class
 
 .claude
+
+internal
