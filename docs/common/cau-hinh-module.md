@@ -1,6 +1,6 @@
 # Cấu hình theo module (`config/<module>.properties` + AppConfig)
 
-> **Module:** `common` (`ModuleConfigLoader`, `AppConfig`) · **Bài học nguồn:** [bài 16 Bước 2](../study/archived/16-luot-xem-top-san-pham-redis.md#bước-2--mỗi-module-một-file-properties-đọc-qua-package-common), [bài 16.5](../study/archived/16.5-nang-cap-spring-boot-4.md), [bài 17](../study/17-lombok-slf4j-getter-setter.md) · **Cập nhật:** 2026-12-21
+> **Module:** `common` (`ModuleConfigLoader`, `AppConfig`) · **Bài học nguồn:** [bài 16 Bước 2](../study/archived/16-luot-xem-top-san-pham-redis.md#bước-2--mỗi-module-một-file-properties-đọc-qua-package-common), [bài 16.5](../study/archived/16.5-nang-cap-spring-boot-4.md), [bài 17](../study/archived/17-lombok-slf4j-getter-setter.md) · **Cập nhật:** 2026-12-21
 > **Trạng thái code:** ✅ Hoàn thành — theo code thật ngày 2026-12-21
 
 ## Chức năng này làm gì
@@ -101,4 +101,4 @@ Cú pháp file `.properties`:
 | [15](../study/archived/15-anh-va-mo-ta-san-pham.md#bước-1--cấu-hình-trong-applicationyml) | Cấu hình `app.upload.dir`, `app.product.default-image` nằm trong khối `app:` của `application.yml`, đọc bằng `@Value` |
 | [16 Bước 2](../study/archived/16-luot-xem-top-san-pham-redis.md#bước-2--mỗi-module-một-file-properties-đọc-qua-package-common) | Tách ra `config/{upload,product,stats}.properties`; thêm `ModuleConfigLoader`, `spring.factories`, `AppConfig`; bỏ khối `app:`; xoá `stats/StatsProperties.java` |
 | [16.5](../study/archived/16.5-nang-cap-spring-boot-4.md) | Spring Boot 4: `ModuleConfigLoader` import `org.springframework.boot.EnvironmentPostProcessor` (package cũ `...boot.env` bị đánh dấu sẽ xoá); key trong `META-INF/spring.factories` đổi theo. `DeferredLogFactory` không đổi |
-| [17](../study/17-lombok-slf4j-getter-setter.md) | Không đổi code. `ModuleConfigLoader` **giữ** `DeferredLogFactory`, không dùng `@Slf4j`, vì nó chạy trước khi hệ thống log sẵn sàng |
+| [17](../study/archived/17-lombok-slf4j-getter-setter.md) | Không đổi code. `ModuleConfigLoader` **giữ** `DeferredLogFactory`, không dùng `@Slf4j`, vì nó chạy trước khi hệ thống log sẵn sàng |

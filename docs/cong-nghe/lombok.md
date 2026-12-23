@@ -1,8 +1,8 @@
 # Lombok
 
-> **Dùng trong project từ:** [bài 17](../study/17-lombok-slf4j-getter-setter.md) · **Phiên bản:** Lombok 1.18.48 (Spring Boot 4.1.2 tự chọn, nên `build.gradle` không ghi số phiên bản; bản này đã hỗ trợ JDK 25 mà project đang dùng. Trước [bài 16.5](../study/archived/16.5-nang-cap-spring-boot-4.md) là 1.18.36) · **Tài liệu chính thức:** [projectlombok.org/features](https://projectlombok.org/features/), [Cài với Gradle](https://projectlombok.org/setup/gradle)
+> **Dùng trong project từ:** [bài 17](../study/archived/17-lombok-slf4j-getter-setter.md) · **Phiên bản:** Lombok 1.18.48 (Spring Boot 4.1.2 tự chọn, nên `build.gradle` không ghi số phiên bản; bản này đã hỗ trợ JDK 25 mà project đang dùng. Trước [bài 16.5](../study/archived/16.5-nang-cap-spring-boot-4.md) là 1.18.36) · **Tài liệu chính thức:** [projectlombok.org/features](https://projectlombok.org/features/), [Cài với Gradle](https://projectlombok.org/setup/gradle)
 
-> **Trạng thái hiện tại (kiểm tra ngày 2026-12-21):** người học **chưa làm** bài 17. `build.gradle` **chưa có** Lombok. 5 class vẫn khai báo logger bằng `LoggerFactory.getLogger(...)`, và 3 entity `Product`, `Category`, `User` vẫn viết getter/setter bằng tay. Mọi đoạn "project dùng thế nào" dưới đây mô tả trạng thái **sau** khi làm xong bài 17.
+> **Trạng thái hiện tại (kiểm tra ngày 2026-12-23):** người học **đã làm xong** bài 17 (chưa commit). `build.gradle` có Lombok; `Product`, `Category`, `User` dùng `@Getter @Setter`; `ProductStatsService`, `ProductService`, `DataSeeder`, `FileStorageService`, `NoSqlConnectionCheck` dùng `@Slf4j`; `ModuleConfigLoader` giữ `DeferredLogFactory`. Bài tập chưa làm: `FileStorageService.getRoot()` vẫn viết tay.
 
 ## Nó là gì, giải quyết vấn đề gì
 
@@ -33,7 +33,7 @@ Product.class (có ĐỦ getter/setter, y như bạn tự viết)
 `javac` (trình biên dịch Java) cho phép cắm thêm **annotation processor**: chương trình chạy trong lúc biên dịch để xử lý annotation. Annotation processor bình thường chỉ được **tạo file mới**. Lombok thì khác: nó dùng API nội bộ của `javac` để **sửa thẳng** class đang biên dịch. Hai hệ quả:
 
 - File `.java` **không đổi**. Bạn không thấy method nào trong code, nhưng gọi `product.getName()` vẫn biên dịch được.
-- Lombok phụ thuộc vào cấu trúc bên trong của `javac`, nên mỗi khi Java ra bản mới thì phải có bản Lombok mới tương ứng. Dùng Lombok quá cũ với JDK quá mới sẽ lỗi biên dịch. Để Spring Boot chọn phiên bản (1.18.36, chạy tốt với Java 21) là cách an toàn nhất.
+- Lombok phụ thuộc vào cấu trúc bên trong của `javac`, nên mỗi khi Java ra bản mới thì phải có bản Lombok mới tương ứng. Dùng Lombok quá cũ với JDK quá mới sẽ lỗi biên dịch. Để Spring Boot chọn phiên bản (hiện là 1.18.48, chạy tốt với JDK 25) là cách an toàn nhất.
 
 ### Hai dòng trong Gradle: `compileOnly` + `annotationProcessor`
 
@@ -47,7 +47,7 @@ annotationProcessor 'org.projectlombok:lombok'
 | `compileOnly` | Cho code **thấy** các annotation (`import lombok.Getter;` biên dịch được). Không đóng gói vào app khi chạy | `package lombok does not exist` |
 | `annotationProcessor` | Bảo `javac` **chạy** Lombok trong lúc biên dịch | `javac` hiểu chữ `@Getter` nhưng không ai sinh code → hàng loạt `cannot find symbol: method getName()` |
 
-Không ghi số phiên bản vì plugin `io.spring.dependency-management` tự lấy bản Spring Boot đã chọn. Test (`src/test/`) cần thêm `testCompileOnly` và `testAnnotationProcessor`. Xem thêm [gradle.md](gradle.md) và [bài 17 Bước 1](../study/17-lombok-slf4j-getter-setter.md#bước-1--buildgradle-thêm-lombok).
+Không ghi số phiên bản vì plugin `io.spring.dependency-management` tự lấy bản Spring Boot đã chọn. Test (`src/test/`) cần thêm `testCompileOnly` và `testAnnotationProcessor`. Xem thêm [gradle.md](gradle.md) và [bài 17 Bước 1](../study/archived/17-lombok-slf4j-getter-setter.md#bước-1--buildgradle-thêm-lombok).
 
 ### `@Slf4j`: sinh dòng khai báo logger
 
@@ -121,7 +121,7 @@ Nếu sau này thật sự cần `toString()` cho entity, cách an toàn là t�
 
 Trình soạn thảo cũng phải "biết" Lombok, nếu không nó sẽ báo `getName()` không tồn tại (vì trong file `.java` đúng là không có).
 
-- **VSCode**: extension *Language Support for Java by Red Hat* đã kèm sẵn hỗ trợ Lombok, không phải cài thêm. Build trong Docker chạy được mà VSCode vẫn gạch đỏ: `Ctrl+Shift+P` → **Java: Clean Java Language Server Workspace** ([bài 17 Bước 4](../study/17-lombok-slf4j-getter-setter.md#bước-4--vscode-không-gạch-đỏ)).
+- **VSCode**: extension *Language Support for Java by Red Hat* đã kèm sẵn hỗ trợ Lombok, không phải cài thêm. Build trong Docker chạy được mà VSCode vẫn gạch đỏ: `Ctrl+Shift+P` → **Java: Clean Java Language Server Workspace** ([bài 17 Bước 4](../study/archived/17-lombok-slf4j-getter-setter.md#bước-4--vscode-không-gạch-đỏ)).
 - **IntelliJ IDEA**: plugin Lombok có sẵn. Lần đầu mở project, IntelliJ hỏi bật *annotation processing*, chọn bật.
 
 Gạch đỏ trong IDE và lỗi biên dịch thật là **hai chuyện khác nhau**. Thứ quyết định là log của container `demo-app-dev`.
@@ -146,7 +146,7 @@ Lombok đọc file `lombok.config` ở thư mục gốc project (nếu có), ví
 
 ## Project này dùng nó thế nào
 
-Sau bài 17 (theo [bài 17 — Ý tưởng](../study/17-lombok-slf4j-getter-setter.md#ý-tưởng)):
+Sau bài 17 (theo [bài 17 — Ý tưởng](../study/archived/17-lombok-slf4j-getter-setter.md#ý-tưởng)):
 
 | File | Dùng | Thay cho |
 |---|---|---|
@@ -227,4 +227,37 @@ Liên quan: [logging.md](logging.md) (logger mà `@Slf4j` sinh ra), [jpa-hiberna
 - [Lombok features](https://projectlombok.org/features/): mỗi annotation một trang, có code "With Lombok" và "Vanilla Java" (code tương đương khi viết tay) đặt cạnh nhau. Đây là cách nhanh nhất để hiểu một annotation sinh ra gì.
 - [Lombok — Gradle setup](https://projectlombok.org/setup/gradle).
 - [Lombok — delombok](https://projectlombok.org/features/delombok).
-- [Bài 17](../study/17-lombok-slf4j-getter-setter.md): hướng dẫn từng bước, phần kiểm tra và bài tập (bài tập 3 và 4 cho bạn tự thấy bẫy `@ToString` và `@Data`).
+- [Bài 17](../study/archived/17-lombok-slf4j-getter-setter.md): hướng dẫn từng bước, phần kiểm tra và bài tập (bài tập 3 và 4 cho bạn tự thấy bẫy `@ToString` và `@Data`).
+
+## Hỏi đáp
+
+### Dùng `@Getter` `@Setter` thay cho getter, setter viết tay thì lợi và hại gì?
+
+> Hỏi ở [bài 17 Bước 3](../study/archived/17-lombok-slf4j-getter-setter.md#bước-3--getter-và-setter-cho-entity), khi thấy getter/setter của `Product` được thay bằng `@Getter` / `@Setter`.
+
+Trước hết: **lúc chạy, hai cách giống hệt nhau**. Lombok sinh method vào file `.class` lúc biên dịch, nên app không chậm hơn, không thêm thư viện lúc chạy, JSON và form không đổi. Khác biệt chỉ nằm ở **lúc viết và đọc code**.
+
+**Lợi**
+
+| Lợi | Ví dụ trong project |
+|---|---|
+| Ít code, entity đọc là thấy ngay dữ liệu gồm những gì | `Product` có 6 trường thì bỏ được 12 method (khoảng 50 dòng) |
+| Thêm trường chỉ cần khai báo trường | Thêm `stock` vào `Product`: không phải viết `getStock()` / `setStock()` |
+| Đổi tên trường thì getter/setter đổi theo | Viết tay: đổi `imagePath` thành `image` mà quên sửa method thì getter vẫn tên `getImagePath()`, Thymeleaf và JSON vẫn dùng tên cũ |
+| Hết lỗi copy-paste mà trình biên dịch không bắt được | Viết tay dễ có `setDescription(String d) { this.name = d; }`: vẫn biên dịch, chỉ sai dữ liệu lúc chạy |
+| Method viết tay còn lại **nổi bật**: thấy là biết nó có logic riêng | Ngược lại, khi 12 method đều viết tay, một method có logic khác thường bị lẫn giữa đám method "nhàm chán" |
+
+**Hại**
+
+| Hại | Ví dụ / hệ quả |
+|---|---|
+| Code "vô hình" | Tìm chữ `getName` trong `Product.java` không thấy định nghĩa; người mới vào dự án dễ bối rối |
+| Phụ thuộc công cụ | Cần 2 dòng Gradle, IDE phải hỗ trợ (không thì gạch đỏ). Lombok bám vào bên trong `javac`, nên nâng JDK là phải nâng Lombok theo |
+| Mặc định mở **mọi** trường | `@Setter` trên class sinh setter cho cả `id`. Viết tay thì có thể cố ý không viết setter cho trường không được sửa. Cần chặn thì phải nhớ thêm `@Setter(AccessLevel.NONE)` |
+| Muốn có logic thì vẫn phải viết tay, và Lombok **nhường im lặng** | Viết tay `setName` có `trim()` thì Lombok bỏ qua method đó, không báo gì. Lâu ngày quên là có bản viết tay, gặp "getter lạ" |
+| Khó đặt breakpoint trong getter/setter | Không có dòng code để đặt. Muốn biết ai sửa trường thì phải dùng *field watchpoint* của debugger |
+| Dễ trượt sang annotation nguy hiểm | Đã quen `@Getter @Setter` thì dễ thấy `@Data` trên mạng "gọn hơn nữa". Với entity có quan hệ 2 chiều, `@Data` gây `StackOverflowError` (xem [bảng các annotation khác](#các-annotation-khác-biết-để-đọc-code-trên-mạng)) |
+
+**Khi nào vẫn nên viết tay?** Khi getter/setter **có logic**: kiểm tra giá trị, chuẩn hoá (`trim()`, viết thường), hoặc getter tính toán (ví dụ `getDisplayPrice()` ghép giá với đơn vị). Hai cách **dùng chung được** trong một class: đặt `@Getter @Setter` trên class, rồi viết tay đúng method cần logic, Lombok sẽ dùng bản của bạn cho method đó.
+
+**Vì sao project chọn Lombok cho entity?** Entity trong project là "túi dữ liệu": logic nghiệp vụ (ví dụ chặn giá âm) nằm ở Service, không nằm trong setter. Getter/setter vì vậy toàn là code lặp không có logic, đúng loại code Lombok sinh tốt nhất, nên lợi nhiều hơn hại. Cách viết tay vẫn hoàn toàn hợp lệ: trước bài 17 cả project viết như vậy.

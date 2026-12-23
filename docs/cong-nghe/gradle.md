@@ -102,7 +102,7 @@ Từ đứng trước tọa độ là **configuration**: nó quyết định th�
 Hai điều rút ra:
 
 - **`runtimeOnly` là cố ý.** Nếu bạn `import com.mysql...` trong code thì sẽ lỗi biên dịch: đó là dấu hiệu đang viết code dính chặt vào MySQL, thứ mà JPA giúp tránh.
-- **Lombok cần cả `compileOnly` lẫn `annotationProcessor`.** Thiếu cái đầu thì `import lombok.Getter` lỗi; thiếu cái sau thì `javac` hiểu chữ `@Getter` nhưng không ai sinh code ([bài 17 Bước 1](../study/17-lombok-slf4j-getter-setter.md#bước-1--buildgradle-thêm-lombok)).
+- **Lombok cần cả `compileOnly` lẫn `annotationProcessor`.** Thiếu cái đầu thì `import lombok.Getter` lỗi; thiếu cái sau thì `javac` hiểu chữ `@Getter` nhưng không ai sinh code ([bài 17 Bước 1](../study/archived/17-lombok-slf4j-getter-setter.md#bước-1--buildgradle-thêm-lombok)).
 
 Thư viện còn kéo theo **thư viện phụ thuộc** (transitive). `spring-boot-starter-webmvc` (tên cũ trước Spring Boot 4: `spring-boot-starter-web`) kéo Spring MVC, Tomcat nhúng, Jackson; `spring-boot-starter-data-redis` kéo Lettuce. Đó là lý do dòng `implementation` ít mà `~/.gradle/caches` nặng cả trăm MB. Xem cây phụ thuộc bằng `gradle dependencies --configuration runtimeClasspath`.
 
@@ -169,7 +169,7 @@ Các tuỳ chọn dòng lệnh hay gặp trong project:
 
 | Đường dẫn | Chứa gì |
 |---|---|
-| `build/classes/java/main/` | File `.class` (đây là chỗ `javap` đọc ở [bài 17](../study/17-lombok-slf4j-getter-setter.md)) |
+| `build/classes/java/main/` | File `.class` (đây là chỗ `javap` đọc ở [bài 17](../study/archived/17-lombok-slf4j-getter-setter.md)) |
 | `build/resources/main/` | Bản copy của `src/main/resources/` |
 | `build/libs/` | File `.jar` sau `bootJar` / `build`: `demo-0.0.1-SNAPSHOT.jar` (tên = `rootProject.name` + `version`) |
 | `build/generated/sources/annotationProcessor/` | Chỗ dành cho code mà annotation processor sinh ra **dưới dạng file `.java`**. Lombok không ghi file nào: nó chèn code ngay trong lúc `javac` biên dịch, nên thư mục này trống |
@@ -200,7 +200,7 @@ command: >
 - Lệnh 2 (`bootRun`): chạy app với classpath trỏ vào `build/classes` + `build/resources` + thư viện, **có** DevTools vì đây là `developmentOnly`. DevTools thấy `build/` đổi thì restart app ([spring-boot.md](spring-boot.md)).
 - `user: "1000:1000"`: file trong `build/` thuộc về user của bạn, không phải `root`.
 - `/app/.gradle` là `tmpfs` (nằm trong RAM của container): tránh tranh khoá với Gradle mà VSCode chạy trên host (lỗi `Timeout waiting to lock ... buildOutputCleanup`).
-- Sửa `build.gradle` thì `bootRun` **không** nhận thư viện mới: classpath của nó đã chốt từ lúc khởi động. Phải `docker compose -f docker-compose.dev.yml restart app-dev` ([bài 14 Bước 3](../study/archived/14-moi-truong-mongodb-redis.md#bước-3--thêm-thư-viện-vào-buildgradle), [bài 17 Bước 1](../study/17-lombok-slf4j-getter-setter.md#bước-1--buildgradle-thêm-lombok)).
+- Sửa `build.gradle` thì `bootRun` **không** nhận thư viện mới: classpath của nó đã chốt từ lúc khởi động. Phải `docker compose -f docker-compose.dev.yml restart app-dev` ([bài 14 Bước 3](../study/archived/14-moi-truong-mongodb-redis.md#bước-3--thêm-thư-viện-vào-buildgradle), [bài 17 Bước 1](../study/archived/17-lombok-slf4j-getter-setter.md#bước-1--buildgradle-thêm-lombok)).
 
 **Chế độ thường** (`Dockerfile`): build 2 giai đoạn.
 
@@ -233,7 +233,7 @@ Hai điểm cần biết về `Dockerfile` hiện tại:
 | [12](../study/archived/12-dang-nhap-spring-security.md#bước-1--thêm-thư-viện-và-thử-khoá-cửa) | `spring-boot-starter-security`, `thymeleaf-extras-springsecurity6` |
 | [14](../study/archived/14-moi-truong-mongodb-redis.md#bước-3--thêm-thư-viện-vào-buildgradle) | `spring-boot-starter-data-mongodb`, `spring-boot-starter-data-redis` |
 | [16.5](../study/archived/16.5-nang-cap-spring-boot-4.md) | Plugin Spring Boot `4.1.2`, `starter-web` → `starter-webmvc`, bỏ số phiên bản layout-dialect, khối `-Xlint:deprecation`; Bài tập 1: toolchain 25 |
-| [17](../study/17-lombok-slf4j-getter-setter.md#bước-1--buildgradle-thêm-lombok) | `compileOnly` + `annotationProcessor` `org.projectlombok:lombok` (kiểm tra ngày 2026-12-21: `build.gradle` **chưa** có 2 dòng này) |
+| [17](../study/archived/17-lombok-slf4j-getter-setter.md#bước-1--buildgradle-thêm-lombok) | `compileOnly` + `annotationProcessor` `org.projectlombok:lombok` (kiểm tra ngày 2026-12-23: `build.gradle` **đã có** 2 dòng này, Lombok 1.18.48 do Spring Boot 4.1.2 chọn) |
 
 **Chạy Gradle trên host** (ít dùng, cần JDK 25): chỉ bật DB bằng Docker, rồi truyền cổng qua biến môi trường, ví dụ `DB_PORT=3313 MONGO_PORT=27018 REDIS_PORT=6380 ./gradlew bootRun` ([bài 14](../study/archived/14-moi-truong-mongodb-redis.md#chạy-app-ngay-trên-máy-không-docker-thì-sao)). Đừng chạy cùng lúc với container `app-dev`: hai bên dùng chung thư mục `build/` và cổng.
 
@@ -270,7 +270,7 @@ Hai điểm cần biết về `Dockerfile` hiện tại:
 | Chạy `./gradlew` trên host báo không tìm thấy Java 25 | Toolchain đòi JDK 25, máy chỉ có bản khác | Cài JDK 25, hoặc chạy bằng Docker như bình thường |
 | File trong `build/` thuộc `root`, VSCode/host không xoá được | Container chạy Gradle bằng `root` | Giữ `user: "1000:1000"` trong compose; sửa quyền bằng `sudo chown -R $USER build` |
 | Đổi `Dockerfile` sang `gradle build` thì `COPY ... *.jar app.jar` lỗi | `build` sinh thêm `...-plain.jar`, có 2 file khớp `*.jar` | Giữ `bootJar`, hoặc chỉ rõ tên file |
-| Lombok: `cannot find symbol: method getName()` | Thiếu dòng `annotationProcessor` | Thêm đủ 2 dòng ([bài 17](../study/17-lombok-slf4j-getter-setter.md#bước-1--buildgradle-thêm-lombok)) |
+| Lombok: `cannot find symbol: method getName()` | Thiếu dòng `annotationProcessor` | Thêm đủ 2 dòng ([bài 17](../study/archived/17-lombok-slf4j-getter-setter.md#bước-1--buildgradle-thêm-lombok)) |
 | `./gradlew test` báo thành công mà không chạy test nào | Chưa có thư mục `src/test/java` | Bình thường. Muốn có test thì tạo thư mục đó trước |
 | Ghi phiên bản tay cho thư viện của Spring, app lỗi lạ lúc chạy (`NoSuchMethodError`, `ClassNotFoundException`) | Phiên bản ghi tay thắng BOM, nhưng lệch với các thư viện Spring khác | Bỏ số phiên bản, để BOM chọn |
 | `docker compose up --build` lần nào cũng tải lại thư viện, rất lâu | `Dockerfile` không có bước tải thư viện riêng trước `COPY src` | Biết vậy; dùng chế độ dev khi đang code |
@@ -281,5 +281,5 @@ Hai điểm cần biết về `Dockerfile` hiện tại:
 - Tài liệu chính thức: [Gradle 9.8.2 User Manual](https://docs.gradle.org/9.8.2/userguide/userguide.html), các mục [Gradle Wrapper](https://docs.gradle.org/9.8.2/userguide/gradle_wrapper.html), [Java Plugin](https://docs.gradle.org/9.8.2/userguide/java_plugin.html), [Continuous Build](https://docs.gradle.org/9.8.2/userguide/continuous_builds.html), [Toolchains](https://docs.gradle.org/9.8.2/userguide/toolchains.html).
 - Plugin Spring Boot cho Gradle: [Spring Boot Gradle Plugin 4.1](https://docs.spring.io/spring-boot/4.1/gradle-plugin/index.html), [Phản ứng với plugin khác](https://docs.spring.io/spring-boot/4.1/gradle-plugin/reacting.html).
 - Plugin quản lý phiên bản: [Dependency Management Plugin](https://docs.spring.io/dependency-management-plugin/docs/current/reference/html/).
-- Bài học: [03 Cheatsheet](../study/archived/03-cheatsheet.md#gradle-chạy-app-trực-tiếp-trên-máy-không-qua-docker) · [04 Hot reload](../study/archived/04-hot-reload.md) · [14 Bước 3](../study/archived/14-moi-truong-mongodb-redis.md#bước-3--thêm-thư-viện-vào-buildgradle) · [17 Bước 1](../study/17-lombok-slf4j-getter-setter.md#bước-1--buildgradle-thêm-lombok).
+- Bài học: [03 Cheatsheet](../study/archived/03-cheatsheet.md#gradle-chạy-app-trực-tiếp-trên-máy-không-qua-docker) · [04 Hot reload](../study/archived/04-hot-reload.md) · [14 Bước 3](../study/archived/14-moi-truong-mongodb-redis.md#bước-3--thêm-thư-viện-vào-buildgradle) · [17 Bước 1](../study/archived/17-lombok-slf4j-getter-setter.md#bước-1--buildgradle-thêm-lombok).
 - Tài liệu liên quan: [spring-boot.md](spring-boot.md) (DevTools, starter) · [docker.md](docker.md) (2 chế độ chạy) · [lombok.md](lombok.md).

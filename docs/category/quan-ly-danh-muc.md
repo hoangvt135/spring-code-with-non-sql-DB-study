@@ -1,6 +1,6 @@
 # Quản lý danh mục
 
-> **Module:** `com.example.demo.category` · **Bài học nguồn:** [bài 06](../study/archived/06-quan-he-model.md), [bài 08](../study/archived/08-giao-dien-category.md), [bài 10](../study/archived/10-trang-404.md), [bài 11](../study/archived/11-chon-danh-muc-cho-san-pham.md), [bài 17](../study/17-lombok-slf4j-getter-setter.md) · **Cập nhật:** 2026-11-10
+> **Module:** `com.example.demo.category` · **Bài học nguồn:** [bài 06](../study/archived/06-quan-he-model.md), [bài 08](../study/archived/08-giao-dien-category.md), [bài 10](../study/archived/10-trang-404.md), [bài 11](../study/archived/11-chon-danh-muc-cho-san-pham.md), [bài 17](../study/archived/17-lombok-slf4j-getter-setter.md) · **Cập nhật:** 2026-12-23
 > **Trạng thái code:** ✅ Hoàn thành (CRUD web + REST) — theo code thật ngày 2026-11-10. Bài tập "xoá an toàn" của bài 08 chưa làm.
 
 ## Chức năng này làm gì
@@ -112,7 +112,7 @@ Không có.
 | [10](../study/archived/10-trang-404.md#bước-3--service-ném-notfoundexception) | `findById` ném `NotFoundException` → 404 thay vì 500 |
 | [11](../study/archived/11-chon-danh-muc-cho-san-pham.md#bước-4--nhận-categoryid-khi-lưu) | `ProductViewController` dùng `CategoryService` cho dropdown và gán danh mục khi lưu sản phẩm |
 | [13](../study/archived/13-du-lieu-mau-seeder.md) | Seeder tạo 3 danh mục mẫu |
-| [17](../study/17-lombok-slf4j-getter-setter.md) | ⬜ Chưa làm. `Category` dùng `@Getter @Setter` (bỏ 6 getter/setter viết tay). `@JsonIgnore` vẫn đặt trên trường `products`. Không dùng `@Data` vì quan hệ 2 chiều với `Product` gây `StackOverflowError` |
+| [17](../study/archived/17-lombok-slf4j-getter-setter.md) | ✅ Bước 3 (2026-12-23, chưa commit). `Category` dùng `@Getter @Setter` (đã bỏ 6 getter/setter viết tay). `@JsonIgnore` vẫn đặt trên trường `products`. Không dùng `@Data` vì quan hệ 2 chiều với `Product` gây `StackOverflowError` |
 
 Các điểm code khác bài học:
 - ⚠️ Khác bài học: message 404 trong code là `"không tìm thấy category id " + id`, bài 10 ghi `"Không tìm thấy danh mục id=" + id`.

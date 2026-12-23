@@ -7,18 +7,17 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
 import org.springframework.dao.DataAccessException;
 import org.springframework.data.redis.core.StringRedisTemplate;
 import org.springframework.data.redis.core.ZSetOperations.TypedTuple;
 import org.springframework.stereotype.Service;
 
 import com.example.demo.common.AppConfig;
+import lombok.extern.slf4j.Slf4j;
 
+@Slf4j
 @Service
 public class ProductStatsService {
-    private static final Logger log = LoggerFactory.getLogger(ProductStatsService.class);
     private static final String VIEWS_KEY = "demo:product:views";
     private static final String RECENT_KEY_PREFIX = "demo:recent:";
     private final StringRedisTemplate redisTemplate;

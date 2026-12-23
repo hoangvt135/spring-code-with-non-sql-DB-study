@@ -15,31 +15,30 @@ Quy ước (xem thêm mục "Kế hoạch đang chờ" trong [CLAUDE.md](../CLAU
 ```
 13 Seeder ✅ → 14 Mongo + Redis ✅ → 15 Ảnh & mô tả ✅ → 15.5 Reset & seeder ✅
    → 16 Redis: lượt xem ✅ → 16.5 Nâng cấp Spring Boot 4.1.2 ✅ (+ Bài tập 1: JDK 25)
-   → 17 Lombok @Slf4j + @Getter/@Setter (ĐÃ VIẾT, chưa làm — bài tiếp theo)
+   → 17 Lombok @Slf4j + @Getter/@Setter ✅ (Bài tập chưa làm)
    → 18 MongoDB: đánh giá (CHƯA VIẾT) → 19 Redis cache (CHƯA VIẾT)
 ```
 
 Lộ trình 16 → 17 → 18 do người học chốt ngày 2026-10-28: Redis trước (dễ), Mongo sau, cache để cuối (vì dễ vướng lỗi serialize). Ngày 2026-11-04 người học chèn thêm bài log làm **bài 17**, nên MongoDB dời xuống **18** và cache xuống **19**.
 
-### Tiến độ code của người học (chụp ngày 2026-12-21, sẽ cũ dần, nên kiểm tra lại code trước khi dựa vào)
+### Tiến độ code của người học (chụp ngày 2026-12-23, sẽ cũ dần, nên kiểm tra lại code trước khi dựa vào)
 
 Tài liệu chi tiết từng chức năng theo code thật nằm ở `docs/<module>/` (tạo ngày 2026-11-10).
 
-- **Đã archive (`docs/study/archived/`, các lần kiểm tra sau bỏ qua):** bài 01, 02, 03, 04, 05, 06, 07, 08, 09, 10, 11, 12, 13, 14, 15, 15.5, 16, 16.5. Bài 01, 03, 09 là lý thuyết. Bài 06 Bước 5 (`findByCategoryId` + `GET /api/products/by-category/{categoryId}`) người học đã làm ngày 2026-12-21 (chưa commit). Câu hỏi "bỏ qua bước này hay bài nên bỏ" trong mục 3 (Sửa các sai sót) đã có câu trả lời nên đã xoá.
+- **Đã archive (`docs/study/archived/`, các lần kiểm tra sau bỏ qua):** bài 01, 02, 03, 04, 05, 06, 07, 08, 09, 10, 11, 12, 13, 14, 15, 15.5, 16, 16.5, 17. Bài 01, 03, 09 là lý thuyết. Bài 06 Bước 5 (`findByCategoryId` + `GET /api/products/by-category/{categoryId}`) người học đã làm ngày 2026-12-21 (chưa commit). Câu hỏi "bỏ qua bước này hay bài nên bỏ" trong mục 3 (Sửa các sai sót) đã có câu trả lời nên đã xoá.
 - Bài 12 (đã archive): Bước 9 người học **cố ý bỏ** khối `!isAuthenticated()` (trang đăng nhập không cần menu) và CSS `.nav-user`, `.alert` (chỉ là trang trí). Chốt ngày 2026-12-21, tính bài là xong.
 - Bài 14, 15 (đã archive ngày 2026-12-21, chưa commit): `docker-compose.yml` chế độ thường đã có `mongo`, `redis` (bài 14 Bước 2) và volume `uploads_data` (bài 15 Bước 11). ⚠️ Khác bài: file này còn chép thừa từ bản dev biến `GRADLE_USER_HOME` và volume `gradle_cache` (không dùng, vô hại).
 - Bài 15.5 (đã archive): Bước 1 chỉ 1/5 lời gọi `createProduct` có mô tả (`"test"` cho iPhone 15). Người học chốt ngày 2026-12-21: dữ liệu mẫu không cần đủ như bài, tính là xong. Cũng chốt **bỏ** việc seed thêm nhiều user thường (mục Đang chờ cũ từ 2026-10-28). Script ở `script/reset-db.sh` (bài ghi `scripts/`).
-- Sót nhỏ của bài 16 (đã archive): `ProductService` còn `import ...annotation.Value` thừa, field `productRepository` thiếu `final`. Bài 17 Bước 2 nhắc xoá.
+- Sót nhỏ của bài 16 (đã archive): field `productRepository` trong `ProductService` thiếu `final` (vô hại, không bài nào bắt buộc). Dòng `import ...annotation.Value` thừa đã xoá trong bài 17.
 - Bài 16.5 (đã archive) có làm cả **Bài tập 1** (JDK 25). Comment trong `build.gradle` vẫn ghi "Dùng Java 21" (comment cũ).
-- Bài 17: chưa làm (`build.gradle` chưa có Lombok, 5 class vẫn khai báo `LoggerFactory.getLogger`). Bài viết khi còn JDK 21; Lombok 1.18.48 do Spring Boot 4.1.2 chọn đã hỗ trợ JDK 25, nên làm theo bài được.
-
+- Bài 17 (đã archive ngày 2026-12-23, chưa commit): cả 5 class có log (`ProductStatsService`, `NoSqlConnectionCheck`, `DataSeeder`, `ProductService`, `FileStorageService`) dùng `@Slf4j`, không còn import `org.slf4j`. `ModuleConfigLoader` giữ `DeferredLogFactory` đúng bài. `Product`, `Category`, `User` dùng `@Getter @Setter`, không dùng Lombok bị cấm. Bài tập chưa làm (`FileStorageService.getRoot()` vẫn viết tay, chưa có `log.debug`).
 ---
 
 ## Đang chờ
 
 ### 1. Viết bài 18 — Đánh giá sản phẩm bằng MongoDB
 
-- **Lên kế hoạch:** 2026-10-28. **Viết khi** người học làm xong [bài 17](study/17-lombok-slf4j-getter-setter.md), để bám theo code thật của họ. Entity `Review` (nếu là class Java) dùng `@Getter`/`@Setter` theo quy tắc Lombok trong CLAUDE.md. (Lúc lên kế hoạch đây là bài 17. Ngày 2026-11-04 dời thành 18.)
+- **Lên kế hoạch:** 2026-10-28. **Viết khi** người học làm xong [bài 17](study/archived/17-lombok-slf4j-getter-setter.md), để bám theo code thật của họ. Entity `Review` (nếu là class Java) dùng `@Getter`/`@Setter` theo quy tắc Lombok trong CLAUDE.md. (Lúc lên kế hoạch đây là bài 17. Ngày 2026-11-04 dời thành 18.)
 - **Phạm vi đã chốt:** mỗi sản phẩm có danh sách đánh giá (số sao 1–5, nội dung, người viết lấy từ `Principal`, thời gian) và điểm sao trung bình. Học: `@Document`, `MongoRepository` (phải `extends MongoRepository`, xem bài 14), query method kiểu `findByProductIdOrderByCreatedAtDesc`, **document lồng nhau** (danh sách trả lời nằm bên trong đánh giá), **aggregation** để tính điểm trung bình.
 - **Những điểm phải dạy:** liên kết 2 DB bằng `productId` (không có JOIN, không có khoá ngoại). Xoá sản phẩm ở MySQL thì **tự xoá** đánh giá ở Mongo, giống cách bài 16 dọn Redis. Script reset của bài 15.5 đã xoá Mongo. Seeder có thể seed vài đánh giá mẫu.
 - **Nơi hiển thị:** trang chi tiết `products/detail.html` của bài 16.

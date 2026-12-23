@@ -2,9 +2,6 @@ package com.example.demo.product;
 
 import java.util.List;
 
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
-import org.springframework.beans.factory.annotation.Value;
 import org.springframework.core.io.ClassPathResource;
 import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
@@ -15,9 +12,11 @@ import java.util.HashMap;
 import java.util.Map;
 import com.example.demo.common.AppConfig;
 import com.example.demo.stats.ProductStatsService;
+import lombok.extern.slf4j.Slf4j;
+
+@Slf4j
 @Service
 public class ProductService {
-    private static final Logger log = LoggerFactory.getLogger(ProductService.class);
     private ProductRepository productRepository;
     private final FileStorageService fileStorageService;
     private final ProductStatsService productStatsService;

@@ -7,7 +7,7 @@
 
 Bài này dùng thư viện **Lombok** để bỏ 2 kiểu code đó. Bài cũng thêm một mục ngắn về cách **dùng log cho đúng**.
 
-> **Làm sau [bài 16.5](archived/16.5-nang-cap-spring-boot-4.md)** (nâng cấp Spring Boot 4.1.2). Bài này dùng được trên cả 2 nền, chỉ khác số phiên bản Lombok mà Spring Boot tự chọn.
+> **Làm sau [bài 16.5](16.5-nang-cap-spring-boot-4.md)** (nâng cấp Spring Boot 4.1.2). Bài này dùng được trên cả 2 nền, chỉ khác số phiên bản Lombok mà Spring Boot tự chọn.
 
 Mục tiêu khi xong bài:
 
@@ -24,7 +24,7 @@ Mục tiêu khi xong bài:
 
 ### Sao không tạo một logger chung trong `common/` rồi import vào?
 
-Câu này đã được trả lời trong [sổ tay kiến thức chung](../cong-nghe/logging.md#mỗi-class-đều-phải-tự-khai-báo-logger-có-tạo-một-logger-common-rồi-import-vào-được-không). Tóm tắt:
+Câu này đã được trả lời trong [sổ tay kiến thức chung](../../cong-nghe/logging.md#mỗi-class-đều-phải-tự-khai-báo-logger-có-tạo-một-logger-common-rồi-import-vào-được-không). Tóm tắt:
 
 - Tham số `ProductStatsService.class` chính là **tên của logger**, được in ra trên từng dòng log. Dùng chung một logger thì dòng nào cũng mang cùng một tên, không còn biết dòng log đến từ class nào. Cấu hình `logging.level.com.example.demo: DEBUG` cũng không bật/tắt theo package được nữa.
 - Java không có cách nào "import" một biến mà biến đó **tự biết** nó đang nằm trong class nào. Vì vậy mỗi class vẫn phải có một dòng khai báo, hoặc để công cụ **sinh hộ** dòng đó.
@@ -104,7 +104,7 @@ Hai dòng làm 2 việc khác nhau, **thiếu dòng nào cũng lỗi**:
 - `compileOnly`: cho `javac` thấy các annotation `@Getter`, `@Slf4j`... để code `import lombok.Getter;` biên dịch được. Thư viện **không** được đóng gói vào app khi chạy.
 - `annotationProcessor`: bảo `javac` **chạy** Lombok trong lúc biên dịch. Thiếu dòng này thì `javac` vẫn hiểu chữ `@Getter`, nhưng không ai sinh getter cả.
 
-Không ghi số phiên bản: plugin `io.spring.dependency-management` lấy phiên bản Lombok mà Spring Boot đã chọn sẵn (Spring Boot 4.1.2 sau [bài 16.5](archived/16.5-nang-cap-spring-boot-4.md) chọn `1.18.48`; nếu bạn chưa làm bài 16.5 thì Spring Boot 3.4.1 chọn `1.18.36`), giống như các `spring-boot-starter-*` khác.
+Không ghi số phiên bản: plugin `io.spring.dependency-management` lấy phiên bản Lombok mà Spring Boot đã chọn sẵn (Spring Boot 4.1.2 sau [bài 16.5](16.5-nang-cap-spring-boot-4.md) chọn `1.18.48`; nếu bạn chưa làm bài 16.5 thì Spring Boot 3.4.1 chọn `1.18.36`), giống như các `spring-boot-starter-*` khác.
 
 > Chỉ khi viết test trong `src/test/` có dùng Lombok mới cần thêm `testCompileOnly` và `testAnnotationProcessor` (cùng tên thư viện). Project hiện chưa có test nên chưa cần.
 
@@ -183,7 +183,7 @@ Vì vậy Spring Boot đưa vào constructor một `DeferredLogFactory`: logger 
 | Annotation / hàm | Của ai | Làm gì | Sinh ra / trả về |
 |---|---|---|---|
 | `@Slf4j` | Lombok (`lombok.extern.slf4j.Slf4j`) | Sinh trường logger cho class lúc biên dịch | `private static final org.slf4j.Logger log = org.slf4j.LoggerFactory.getLogger(<Class>.class);` |
-| `log.info(...)`, `log.warn(...)` | SLF4J (`org.slf4j.Logger`) | Ghi log, dấu `{}` là chỗ trống ([sổ tay](../cong-nghe/logging.md#dấu--trong-loginfo--logwarn-là-gì)) | `void` |
+| `log.info(...)`, `log.warn(...)` | SLF4J (`org.slf4j.Logger`) | Ghi log, dấu `{}` là chỗ trống ([sổ tay](../../cong-nghe/logging.md#dấu--trong-loginfo--logwarn-là-gì)) | `void` |
 
 ---
 
@@ -340,12 +340,12 @@ Ngoài ra còn 2 vấn đề khác:
 
 ## Bước 4 — VSCode không gạch đỏ
 
-Extension **Language Support for Java by Red Hat** (VSCode đang dùng) **đã có sẵn** hỗ trợ Lombok, không phải cài thêm gì. Sau Bước 1, VSCode tự đọc lại `build.gradle` (có thể hiện thông báo hỏi đồng bộ, chọn **Yes** / **Always**).
+Extension **Language Support for Java by Red Hat** (VSCode đang dùng) **đã có sẵn** hỗ trợ Lombok, không phải cài thêm gì. Nhưng VSCode chỉ biết có Lombok sau khi **đọc lại `build.gradle`**. Project đặt `"java.configuration.updateBuildConfiguration": "interactive"` trong `.vscode/settings.json`, nên sau Bước 1 VSCode chỉ **hiện thông báo hỏi** có đồng bộ không (chọn **Yes** / **Always**). Lỡ bỏ qua thông báo đó thì VSCode vẫn dùng danh sách thư viện cũ, không có Lombok.
 
-Nếu build trong Docker chạy được (log có `Started DemoApplication`) mà VSCode **vẫn gạch đỏ** `log` hoặc `getName()`:
+Nếu build trong Docker chạy được (log có `Started DemoApplication`) mà VSCode **vẫn gạch đỏ** `log` hoặc `getName()`, hay báo `lombok cannot be resolved to a type` / `Slf4j cannot be resolved to a type`:
 
-1. `Ctrl+Shift+P` → **Java: Clean Java Language Server Workspace** → **Reload and delete**.
-2. Đợi thanh trạng thái phía dưới chạy xong (chữ "Java: Ready").
+1. Mở `build.gradle`, `Ctrl+Shift+P` → **Java: Reload Projects** (hoặc chuột phải vào `build.gradle` → **Reload Projects**). Đợi thanh trạng thái phía dưới chạy xong (chữ "Java: Ready"). Thường đến đây là hết lỗi.
+2. Vẫn còn lỗi thì làm mạnh tay hơn: `Ctrl+Shift+P` → **Java: Clean Java Language Server Workspace** → **Reload and delete**, rồi đợi "Java: Ready".
 
 Gạch đỏ trong VSCode và lỗi biên dịch thật là **hai chuyện khác nhau**: thứ quyết định là log của container `demo-app-dev`.
 
@@ -365,7 +365,7 @@ Gạch đỏ trong VSCode và lỗi biên dịch thật là **hai chuyện khác
 | `debug` | Chi tiết để **gỡ lỗi**, xảy ra **thường xuyên** (mỗi request, mỗi vòng lặp) | Chưa có. Ví dụ: `log.debug("[Stats] +1 lượt xem sản phẩm {}", productId);` |
 | `trace` | Còn chi tiết hơn `debug` (từng bước nhỏ) | Hầu như không cần trong project này |
 
-Mức nào được in ra là do `application.yml` quyết định (khối `logging:` có sẵn trong file từ khi tạo project, chưa bài nào dạy riêng; chi tiết ở [tài liệu Logging](../cong-nghe/logging.md)):
+Mức nào được in ra là do `application.yml` quyết định (khối `logging:` có sẵn trong file từ khi tạo project, chưa bài nào dạy riêng; chi tiết ở [tài liệu Logging](../../cong-nghe/logging.md)):
 
 ```yaml
 logging:
@@ -378,7 +378,7 @@ Vì vậy `log.debug(...)` trong code của mình **có hiện** khi chạy dev.
 
 ### `e.getMessage()` hay `e`?
 
-Cách viết và sự khác nhau đã có trong [sổ tay](../cong-nghe/logging.md#egetmessage-và-e-khác-nhau-thế-nào). Áp vào project:
+Cách viết và sự khác nhau đã có trong [sổ tay](../../cong-nghe/logging.md#egetmessage-và-e-khác-nhau-thế-nào). Áp vào project:
 
 - `ProductStatsService` ghi `e.getMessage()` là **đúng**: khi Redis chết thì **mỗi lần mở trang** lại có một dòng `warn`. In cả stack trace (vài chục dòng) cho mỗi request thì log ngập rất nhanh, mà nguyên nhân đã rõ ("Unable to connect to Redis").
 - Lỗi **không lường trước**, cần biết xảy ra ở dòng code nào, thì truyền `e` vào **cuối** (không có `{}` cho nó) để SLF4J in cả stack trace:
@@ -392,7 +392,7 @@ Cách viết và sự khác nhau đã có trong [sổ tay](../cong-nghe/logging.
 ### 3 điều không nên
 
 - **Không log mật khẩu và dữ liệu nhạy cảm**, kể cả mật khẩu đã mã hoá. Đừng `log.info("{}", user)` (thêm một lý do không dùng `@ToString`, xem Bước 3).
-- **Không nối chuỗi bằng `+`**: dùng `{}`. Lý do trong [sổ tay](../cong-nghe/logging.md#vì-sao-không-nối-chuỗi-bằng--cho-nhanh). Ngoại lệ duy nhất trong project là `ModuleConfigLoader` (Bước 2).
+- **Không nối chuỗi bằng `+`**: dùng `{}`. Lý do trong [sổ tay](../../cong-nghe/logging.md#vì-sao-không-nối-chuỗi-bằng--cho-nhanh). Ngoại lệ duy nhất trong project là `ModuleConfigLoader` (Bước 2).
 - **Không `log.error` rồi `throw` lại cùng một lỗi**: lỗi sẽ bị in 2 lần ở 2 nơi. Hoặc xử lý và ghi log, hoặc ném lên cho nơi khác xử lý.
 
 ### Gắn nhãn `[Module]` ở đầu câu log
@@ -483,7 +483,7 @@ Toàn bộ các bước trên đã được chạy thử trên một bản sao c
 | Hàng chục lỗi `cannot find symbol`, kèm `symbol: variable log` và `symbol: method getId()` / `getName()` | Thiếu dòng `annotationProcessor`: `javac` hiểu chữ `@Getter` nhưng không ai sinh code. Hoặc có đủ 2 dòng nhưng **chưa restart** `app-dev` | Xem Bước 1, nhớ `restart app-dev` |
 | `error: package lombok does not exist`, `cannot find symbol: class Slf4j` (hoặc `Getter`, `Setter`) | Thiếu dòng `compileOnly` | Xem Bước 1 |
 | `warning: Field 'log' already exists.` (build vẫn chạy) | Có `@Slf4j` nhưng **chưa xoá** dòng `private static final Logger log = ...` cũ. Lombok thấy đã có biến `log` nên bỏ qua | Xoá dòng cũ và 2 dòng `import org.slf4j...` |
-| Build chạy được, nhưng VSCode gạch đỏ `log` hoặc `getXxx()` | VSCode chưa đọc lại `build.gradle` | Bước 4: **Java: Clean Java Language Server Workspace** |
+| Build chạy được, nhưng VSCode gạch đỏ `log` hoặc `getXxx()`, hoặc báo `lombok cannot be resolved to a type`, `Slf4j cannot be resolved to a type` | VSCode chưa đọc lại `build.gradle` (lỡ bỏ qua thông báo hỏi đồng bộ) | Bước 4: **Java: Reload Projects**, vẫn lỗi thì **Java: Clean Java Language Server Workspace** |
 | Một getter trả kết quả "lạ", khác giá trị của trường | Còn sót một getter **viết tay** có logic riêng. Lombok thấy đã có method trùng tên nên dùng bản viết tay, không báo gì | Tìm và xoá method viết tay còn sót trong entity |
 | `java.lang.StackOverflowError` khi log một entity, bỏ entity vào `HashSet`, hoặc lúc debug | Dùng `@Data`, `@ToString` hoặc `@EqualsAndHashCode` trên entity có quan hệ 2 chiều | Chỉ dùng `@Getter @Setter`. Xem cuối Bước 3 |
 | `LazyInitializationException` khi log một `Category` | `@ToString` (hoặc `@Data`) đụng vào danh sách lazy `products` | Như trên |
@@ -503,4 +503,4 @@ Toàn bộ các bước trên đã được chạy thử trên một bản sao c
 
 ➡️ Bài sau: **18 — Đánh giá sản phẩm bằng MongoDB** (`MongoRepository`, document lồng nhau, tính điểm trung bình).
 
-➡️ Quay lại tổng quan: [../README.md](../../README.md)
+➡️ Quay lại tổng quan: [../README.md](../../../README.md)

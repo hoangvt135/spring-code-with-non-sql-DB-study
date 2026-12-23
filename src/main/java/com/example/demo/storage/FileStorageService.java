@@ -7,16 +7,15 @@ import java.nio.file.Paths;
 import java.util.Set;
 import java.util.UUID;
 
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
 import org.springframework.util.StringUtils;
 import org.springframework.web.multipart.MultipartFile;
 import com.example.demo.common.AppConfig;
+import lombok.extern.slf4j.Slf4j;
 
+@Slf4j
 @Service
 public class FileStorageService {
-    private static final Logger log = LoggerFactory.getLogger(FileStorageService.class);
 
     public static final String URL_PREFIX = "/uploads/";
 

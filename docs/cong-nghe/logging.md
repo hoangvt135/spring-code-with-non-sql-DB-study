@@ -37,7 +37,7 @@ private static final Logger log = LoggerFactory.getLogger(ProductStatsService.cl
 
 - `LoggerFactory.getLogger(...)` (SLF4J) trả về một `Logger` có **tên** là tên đầy đủ của class: `com.example.demo.stats.ProductStatsService`.
 - `static final`: cả class dùng chung một logger, tạo một lần.
-- Tên biến `log` chỉ là quy ước. Lombok `@Slf4j` cũng sinh đúng tên này ([bài 17](../study/17-lombok-slf4j-getter-setter.md#bước-2--slf4j-bỏ-dòng-khai-báo-logger), [lombok.md](lombok.md)).
+- Tên biến `log` chỉ là quy ước. Lombok `@Slf4j` cũng sinh đúng tên này ([bài 17](../study/archived/17-lombok-slf4j-getter-setter.md#bước-2--slf4j-bỏ-dòng-khai-báo-logger), [lombok.md](lombok.md)).
 
 Tên logger có dấu chấm nên tạo thành **cây cha-con** theo package: `com` → `com.example` → `com.example.demo` → `com.example.demo.stats.ProductStatsService`. Gốc của cây là **`root`**. Cấu hình mức cho một nút thì mọi nút con **kế thừa**, trừ khi nút con được cấu hình riêng. Vì vậy không nên dùng chung một logger cho cả app (xem [Hỏi đáp](#mỗi-class-đều-phải-tự-khai-báo-logger-có-tạo-một-logger-common-rồi-import-vào-được-không)).
 
@@ -50,12 +50,12 @@ Từ thấp đến cao: `TRACE < DEBUG < INFO < WARN < ERROR`. Mỗi mức có m
 | `ERROR` | Một chức năng **hỏng**, cần người vào xem | `[NoSQL] không kết nối được Redis` |
 | `WARN` | Bất thường nhưng app **vẫn chạy tiếp** được | `[Stats] Redis lỗi, ...`, `[Upload] không xóa được file ...` |
 | `INFO` | Sự kiện bình thường, đáng biết, **ít** xảy ra | `[Seed] đã tạo admin`, `[Config] đã nạp ...` |
-| `DEBUG` | Chi tiết để gỡ lỗi, xảy ra **thường xuyên** | Chưa có (bài tập 2 của [bài 17](../study/17-lombok-slf4j-getter-setter.md#bài-tập)) |
+| `DEBUG` | Chi tiết để gỡ lỗi, xảy ra **thường xuyên** | Chưa có (bài tập 2 của [bài 17](../study/archived/17-lombok-slf4j-getter-setter.md#bài-tập)) |
 | `TRACE` | Còn chi tiết hơn | Hầu như không dùng |
 
 Cấu hình đặt **ngưỡng**: logger đặt mức `INFO` thì in `INFO`, `WARN`, `ERROR`, bỏ `DEBUG` và `TRACE`. PSR-3 bên PHP có 8 mức (`notice`, `critical`, `alert`, `emergency`...). SLF4J chỉ có 5, và **không có `FATAL`**.
 
-Cách chọn mức đúng ở [bài 17 Bước 5](../study/17-lombok-slf4j-getter-setter.md#bước-5--dùng-log-cho-đúng).
+Cách chọn mức đúng ở [bài 17 Bước 5](../study/archived/17-lombok-slf4j-getter-setter.md#bước-5--dùng-log-cho-đúng).
 
 ### `logging.level`: bật/tắt theo package
 
@@ -151,7 +151,7 @@ log.info("[Config] đã nạp config/" + file.getFilename() + " (" + props.size(
 
 Logger "hoãn" này **giữ lại** các dòng log trong bộ nhớ. Khi Logback đã được cấu hình xong, Spring Boot mới in chúng ra. Có thể thấy điều này trong `logs/app.log`: dòng `[Config] đã nạp ...` đứng **sau** dòng `Starting DemoApplication` và `No active profile set`, dù thực ra nó chạy trước.
 
-Kiểu `Log` này theo API Commons Logging. Nó **không hiểu `{}`**, nên ở đây phải nối chuỗi bằng `+`. Lombok cũng không có annotation sinh ra loại logger này, nên class này giữ cách khai báo tay ([bài 17](../study/17-lombok-slf4j-getter-setter.md#vì-sao-moduleconfigloader-không-dùng-slf4j)).
+Kiểu `Log` này theo API Commons Logging. Nó **không hiểu `{}`**, nên ở đây phải nối chuỗi bằng `+`. Lombok cũng không có annotation sinh ra loại logger này, nên class này giữ cách khai báo tay ([bài 17](../study/archived/17-lombok-slf4j-getter-setter.md#vì-sao-moduleconfigloader-không-dùng-slf4j)).
 
 ### Quy ước nhãn `[Module]`
 
@@ -159,7 +159,7 @@ Mọi câu log trong project mở đầu bằng nhãn module: `[Seed]`, `[NoSQL]
 
 ## Project này dùng nó thế nào
 
-Các class có log (kiểm tra ngày 2026-11-10, **trước** bài 17: vẫn khai báo tay bằng `LoggerFactory`):
+Các class có log (kiểm tra ngày 2026-12-23, **sau** bài 17: 5 class đầu dùng `@Slf4j`, `ModuleConfigLoader` dùng `DeferredLogFactory`):
 
 | Class | Nhãn | Ghi gì | Bài |
 |---|---|---|---|
@@ -183,7 +183,7 @@ try {
 
 Mức `warn` vì app vẫn chạy được. Ghi `e.getMessage()` thay vì `e` vì Redis chết thì **mỗi lần mở trang** lại có một dòng, in cả stack trace thì log ngập rất nhanh. Doc module: [lượt xem & top](../product/luot-xem-va-top-san-pham.md), [lưu file upload](../storage/luu-file-upload.md), [kiểm tra kết nối NoSQL](../nosql/kiem-tra-ket-noi-mongo-redis.md), [cấu hình module](../common/cau-hinh-module.md).
 
-**Sau bài 17** (người học chưa làm), 5 class đầu đổi sang `@Slf4j`. Câu log và tên logger in ra giữ nguyên. `ModuleConfigLoader` giữ nguyên.
+**Từ bài 17** (làm xong ngày 2026-12-23), 5 class đầu dùng `@Slf4j` thay cho dòng khai báo `LoggerFactory.getLogger(...)`. Câu log và tên logger in ra giữ nguyên. `ModuleConfigLoader` giữ nguyên.
 
 ### Xem log khi chạy bằng Docker
 
@@ -328,7 +328,7 @@ Viết `%s` trong `log.info` thì SLF4J không hiểu, nên sẽ in nguyên ch�
 
 ### Mỗi class đều phải tự khai báo logger. Có tạo một logger "common" rồi import vào được không?
 
-> Hỏi ở: [Bài 16](../study/archived/16-luot-xem-top-san-pham-redis.md), khi thấy file nào cũng có dòng `private static final Logger log = LoggerFactory.getLogger(NoSqlConnectionCheck.class);`. Phần thực hành ở [**bài 17**](../study/17-lombok-slf4j-getter-setter.md).
+> Hỏi ở: [Bài 16](../study/archived/16-luot-xem-top-san-pham-redis.md), khi thấy file nào cũng có dòng `private static final Logger log = LoggerFactory.getLogger(NoSqlConnectionCheck.class);`. Phần thực hành ở [**bài 17**](../study/archived/17-lombok-slf4j-getter-setter.md).
 
 #### Vì sao mỗi class lại có logger riêng?
 
@@ -376,6 +376,51 @@ public class ProductService {
 }
 ```
 
-Để dùng được, phải thêm Lombok vào `build.gradle` (2 dòng `compileOnly` và `annotationProcessor`). Chi tiết ở [bài 17](../study/17-lombok-slf4j-getter-setter.md#bước-1--buildgradle-thêm-lombok).
+Để dùng được, phải thêm Lombok vào `build.gradle` (2 dòng `compileOnly` và `annotationProcessor`). Chi tiết ở [bài 17](../study/archived/17-lombok-slf4j-getter-setter.md#bước-1--buildgradle-thêm-lombok).
 
-> Hiện project không có lỗi copy-paste nào: kiểm tra ngày 2026-11-04 thì cả 5 file khai báo logger đều ghi đúng tên class của chính nó.
+> Hiện project không còn chỗ nào có thể chép nhầm: từ bài 17 (2026-12-23) cả 5 class dùng `@Slf4j`, Lombok tự lấy đúng tên class. Trước đó, kiểm tra ngày 2026-11-04 thì cả 5 dòng khai báo tay cũng đều ghi đúng tên class.
+
+#### Truyền tên class vào hàm log chung rồi nối vào câu log được không?
+
+> Hỏi ở: [Bài 17 — Tư vấn trước khi code](../study/archived/17-lombok-slf4j-getter-setter.md#sao-không-tạo-một-logger-chung-trong-common-rồi-import-vào).
+
+Ý tưởng: viết một hàm log chung nhận thêm tham số class, rồi nối tên class vào đầu câu log.
+
+```java
+// ❌ common/AppLog.java
+public final class AppLog {
+    private static final Logger log = LoggerFactory.getLogger("app");
+
+    public static void info(Class<?> from, String msg, Object... args) {
+        log.info("[" + from.getSimpleName() + "] " + msg, args);
+    }
+    // ... còn phải viết thêm debug / warn / error, kể cả bản nhận exception
+}
+
+// Trong ProductService:
+private static final Class<?> ME = ProductService.class;   // vẫn 1 dòng khai báo mỗi class
+AppLog.info(ME, "đã lưu sản phẩm {}", id);
+```
+
+**Chạy được**, và đọc mắt thường vẫn thấy tên class. Nhưng cách này chỉ đưa tên class vào **chữ**. Hệ thống log thì làm việc theo **tên logger**, nên vẫn còn mấy vấn đề:
+
+| Vấn đề | Giải thích |
+|---|---|
+| **Không gọn hơn** | Mỗi class vẫn phải có 1 dòng `ME = ProductService.class`, đúng bằng dòng khai báo `Logger`. Copy sang file khác mà quên sửa thì vẫn ghi sai tên, y như cũ |
+| **Mất bật/tắt theo package** | `logging.level` lọc theo tên logger, không đọc nội dung câu log. Mọi dòng đều thuộc logger `app`, nên không thể "chỉ bật DEBUG cho `stats`" hay "tắt bớt log của `seed`" nữa |
+| **Lệch với log của thư viện** | Log của Spring, Hibernate có tên ở cột logger, còn log của mình thì tên nằm trong câu chữ. Các công cụ gom log (ELK, Loki, CloudWatch) lọc theo trường `logger`, sẽ thấy mọi log của mình đều là `app` |
+| **Phải tự viết lại API của SLF4J** | 5 mức log × các kiểu tham số (`{}`, exception ở cuối). Viết thiếu là mất tính năng, ví dụ exception không in stack trace |
+| **Vị trí gọi bị sai** | Nếu bật in số dòng / tên method (`%L`, `%M` của Logback), mọi dòng sẽ chỉ về `AppLog.info`, không phải chỗ gọi thật |
+| **Tốn công khi log đang tắt** | Phép nối chuỗi `"[" + ... + msg` chạy cả khi mức đó đang tắt, mất cái lợi của `{}` ([xem trên](#dấu--trong-loginfo--logwarn-là-gì)) |
+
+Nếu sửa cho đúng, tức là dùng chính class được truyền vào làm tên logger:
+
+```java
+public static void info(Class<?> from, String msg, Object... args) {
+    LoggerFactory.getLogger(from).info(msg, args);
+}
+```
+
+thì vấn đề 2 và 3 hết, nhưng lúc này hàm chung chỉ là **gọi lại `LoggerFactory.getLogger(X.class)`**, và mỗi lần gọi phải truyền thêm class. Tức là quay về đúng cách SLF4J đã làm sẵn: mỗi class một logger mang tên của nó. Muốn bớt dòng khai báo thì dùng `@Slf4j` ([bài 17 Bước 2](../study/archived/17-lombok-slf4j-getter-setter.md#bước-2--slf4j-bỏ-dòng-khai-báo-logger)).
+
+**Ghi nhãn vào câu log vẫn có ích**, nhưng là để **bổ sung** cho tên logger, không thay thế nó. Project đang làm đúng như vậy với nhãn `[Module]` (`[Stats]`, `[Upload]`...): tên logger cho biết class nào, nhãn cho biết thuộc module nào để `grep` nhanh ([Quy ước nhãn `[Module]`](#quy-ước-nhãn-module)).

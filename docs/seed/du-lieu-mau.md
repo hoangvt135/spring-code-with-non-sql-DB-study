@@ -1,6 +1,6 @@
 # Dữ liệu mẫu (DataSeeder) và reset dữ liệu
 
-> **Module:** `seed` (+ script `script/reset-db.sh`) · **Bài học nguồn:** [bài 13](../study/archived/13-du-lieu-mau-seeder.md), [bài 15.5](../study/archived/15.5-reset-du-lieu-va-chay-lai-seeder.md), [bài 17](../study/17-lombok-slf4j-getter-setter.md) · **Cập nhật:** 2026-12-21
+> **Module:** `seed` (+ script `script/reset-db.sh`) · **Bài học nguồn:** [bài 13](../study/archived/13-du-lieu-mau-seeder.md), [bài 15.5](../study/archived/15.5-reset-du-lieu-va-chay-lai-seeder.md), [bài 17](../study/archived/17-lombok-slf4j-getter-setter.md) · **Cập nhật:** 2026-12-23
 > **Trạng thái code:** ✅ Hoàn thành — theo code thật ngày 2026-12-21
 
 ## Chức năng này làm gì
@@ -99,4 +99,4 @@ Script xoá: database MySQL `DB_NAME` (mặc định `demo_db`), database MongoD
 |---|---|
 | [13](../study/archived/13-du-lieu-mau-seeder.md) | Tạo `DataSeeder`: admin + 3 danh mục + 5 sản phẩm, idempotent |
 | [15.5](../study/archived/15.5-reset-du-lieu-va-chay-lai-seeder.md) | Thêm overload `createProduct(..., description)`, dùng cho 1 sản phẩm mẫu (mô tả `"test"`, ngày 2026-12-21); thêm script reset (đặt ở `script/`) |
-| [17](../study/17-lombok-slf4j-getter-setter.md) | ⬜ Chưa làm. `DataSeeder` dùng `@Slf4j` thay dòng khai báo `Logger` |
+| [17](../study/archived/17-lombok-slf4j-getter-setter.md) | ✅ Bước 2 (2026-12-23, chưa commit). `DataSeeder` dùng `@Slf4j` thay dòng khai báo `Logger`. Không đổi logic |

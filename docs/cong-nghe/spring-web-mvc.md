@@ -291,3 +291,63 @@ Doc theo chức năng: [product/quan-ly-san-pham.md](../product/quan-ly-san-pham
 - Jackson: [Jackson annotations](https://github.com/FasterXML/jackson-annotations/wiki/Jackson-Annotations).
 - Bài học: [02 CRUD API](../study/archived/02-thuc-hanh-crud.md) · [05 Thymeleaf](../study/archived/05-giao-dien-thymeleaf.md) · [09 Kiến thức controller](../study/archived/09-kien-thuc-controller.md) · [10 Trang 404](../study/archived/10-trang-404.md) · [11 Chọn danh mục](../study/archived/11-chon-danh-muc-cho-san-pham.md) · [15 Ảnh và upload](../study/archived/15-anh-va-mo-ta-san-pham.md).
 - Tài liệu liên quan: [spring-boot.md](spring-boot.md) · [thymeleaf.md](thymeleaf.md) · [spring-security.md](spring-security.md) · [jpa-hibernate.md](jpa-hibernate.md).
+
+## Hỏi đáp
+
+### Chuẩn hoá dữ liệu nhập (ví dụ `trim()`) nên làm ở form, controller, service hay setter?
+
+> Hỏi ở [bài 17 Bước 3](../study/archived/17-lombok-slf4j-getter-setter.md#bước-3--getter-và-setter-cho-entity), tiếp câu hỏi [lợi và hại của `@Getter` / `@Setter`](lombok.md#dùng-getter-setter-thay-cho-getter-setter-viết-tay-thì-lợi-và-hại-gì): muốn cắt khoảng trắng thừa thì có bắt buộc viết setter tay không?
+
+**Không bắt buộc.** Làm ở đâu cũng được, miễn là **mọi đường dữ liệu đi vào** đều qua chỗ đó. Trong project, một entity có nhiều "lối vào":
+
+| Lối vào | Ví dụ | Spring điền dữ liệu bằng |
+|---|---|---|
+| Form web | `ProductViewController.save(@ModelAttribute Product ...)` → `ProductService.save` | Data binding, gọi **setter** |
+| REST API (JSON) | `ProductController.create(@RequestBody Product)` → `ProductService.create` / `update` | Jackson, cũng gọi **setter** |
+| Code tự tạo | `DataSeeder` | Gọi setter trực tiếp |
+
+So sánh 4 chỗ:
+
+| Chỗ | Được | Mất |
+|---|---|---|
+| **Form** (HTML / JavaScript) | Người dùng thấy ngay | **Không đủ**: gọi thẳng `/api/products` bằng `curl` là bỏ qua form. Chỉ dùng thêm cho tiện, không thay được kiểm tra phía server |
+| **Controller** | Gần chỗ nhận dữ liệu | Phải làm ở **cả 2** controller (`ProductController` và `ProductViewController`), dễ quên một bên. Cách tự động `@InitBinder` (dưới đây) chỉ áp cho form, **không** áp cho JSON |
+| **Service** | Đúng quy ước project: logic nằm ở Service, cả 2 controller dùng chung | `ProductService` có 3 lối (`create`, `update`, `save`), nên gom vào một hàm `private` rồi gọi ở cả 3. `DataSeeder` gọi thẳng repository thì không qua |
+| **Setter** (entity) | Phủ mọi lối vào ở trên, kể cả seeder | Logic **ẩn trong entity**; với Lombok thì phải viết tay riêng setter đó |
+
+Hibernate trong project đọc/ghi thẳng vào **trường** (vì `@Id` đặt trên trường), không gọi setter. Vì vậy setter có `trim()` không chạy khi đọc dữ liệu từ DB lên, chỉ chạy khi form, JSON hoặc code gọi setter.
+
+**Với project này, nên làm ở Service**, theo quy tắc "logic nghiệp vụ nằm ở Service" (giống chặn giá âm). Ví dụ:
+
+```java
+// ProductService
+private void normalize(Product p) {
+    if (p.getName() != null) {
+        p.setName(p.getName().trim());
+    }
+}
+// gọi normalize(...) ở đầu create(), update(), save()
+```
+
+Chỗ đáng làm nhất là `UserService.register`: không cắt khoảng trắng thì `"admin "` và `"admin"` thành 2 tài khoản khác nhau, người dùng đăng nhập không được mà không hiểu vì sao.
+
+**Cách tự động ở controller: `@InitBinder` + `StringTrimmerEditor`** (biết để đọc code trên mạng):
+
+```java
+@InitBinder
+public void initBinder(WebDataBinder binder) {
+    binder.registerCustomEditor(String.class, new StringTrimmerEditor(true));
+}
+```
+
+Method này đặt trong một controller thì mọi trường `String` nhận từ **form và tham số URL** của controller đó đều tự được `trim()`, chuỗi rỗng thành `null`. JSON (`@RequestBody`) do Jackson đọc nên **không** bị ảnh hưởng.
+
+| Hàm | Của ai | Làm gì | Trả về |
+|---|---|---|---|
+| `@InitBinder` | Spring Web MVC (`org.springframework.web.bind.annotation`) | Đánh dấu method cấu hình data binding, chạy trước mỗi lần controller điền dữ liệu vào object | (annotation) |
+| `WebDataBinder` | Spring Web MVC | Object làm việc điền dữ liệu request vào object Java | |
+| `registerCustomEditor(Class, PropertyEditor)` | `WebDataBinder` (kế thừa từ Spring Core) | Đăng ký cách chuyển chuỗi trong request thành giá trị của kiểu `Class` | `void` |
+| `new StringTrimmerEditor(boolean emptyAsNull)` | Spring Core (`org.springframework.beans.propertyeditors`) | Bộ chuyển đổi: cắt khoảng trắng đầu/cuối; `true` thì chuỗi rỗng thành `null` | Object `StringTrimmerEditor` |
+| `String.trim()` | Java (`java.lang.String`) | Bỏ khoảng trắng ở đầu và cuối chuỗi | `String` mới (chuỗi gốc không đổi) |
+
+Muốn áp cho mọi controller thì phải đặt `@InitBinder` trong một class `@ControllerAdvice`. Đó là kiểu cấu hình toàn cục mà project chưa dùng.

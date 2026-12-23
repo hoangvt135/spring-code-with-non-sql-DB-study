@@ -36,6 +36,8 @@ Trang này là **cửa vào** của mọi tài liệu kiến thức trong `docs/
 | [Java: kiểu dữ liệu và generic](kien-thuc/java-kieu-du-lieu.md) | Kiểu nguyên thuỷ và wrapper, generic `<>` |
 | [Java: ngoại lệ (exception)](kien-thuc/java-ngoai-le.md) | Bắt lỗi rộng hay hẹp, checked exception |
 | [Java: toán tử](kien-thuc/java-toan-tu.md) | `&&`, `\|\|` và cơ chế đoản mạch |
+| [Java: annotation](kien-thuc/java-annotation.md) | Các nhãn `@...` (`@Service`, `@Entity`, `@Getter`): là gì, ai đọc, gắn vào đâu |
+| [Java: `import`](kien-thuc/java-import.md) | Dòng `import` làm gì, import thừa / trùng có sao không |
 
 ## Tra cứu theo câu hỏi
 
@@ -51,6 +53,10 @@ Mọi câu hỏi đã hỏi trong lúc học, xếp theo tài liệu chứa câu
 - [Đưa hằng số (ví dụ `RECENT_TTL` 30 ngày) sang `application.yml` được không? `@Value` có đọc được `Duration` không?](cong-nghe/spring-boot.md#đưa-hằng-số-ví-dụ-recent_ttl-30-ngày-sang-applicationyml-được-không-value-có-đọc-được-duration-không)
 - [Mỗi module một class cấu hình riêng (`StatsProperties`, `ProductProperties`) được không? `@ConfigurationProperties` là gì?](cong-nghe/spring-boot.md#mỗi-module-một-class-cấu-hình-riêng-statsproperties-productproperties-được-không-configurationproperties-là-gì)
 - [Java có file cấu hình kiểu `.ini` của PHP (`key = "value"`) không? Có cần tự viết hàm đọc chung không?](cong-nghe/spring-boot.md#java-có-file-cấu-hình-kiểu-ini-của-php-key--value-không-có-cần-tự-viết-hàm-đọc-chung-không)
+
+**Spring Web MVC**
+
+- [Chuẩn hoá dữ liệu nhập (ví dụ `trim()`) nên làm ở form, controller, service hay setter?](cong-nghe/spring-web-mvc.md#chuẩn-hoá-dữ-liệu-nhập-ví-dụ-trim-nên-làm-ở-form-controller-service-hay-setter)
 
 **Spring Data JPA & Hibernate**
 
@@ -69,6 +75,11 @@ Mọi câu hỏi đã hỏi trong lúc học, xếp theo tài liệu chứa câu
 
 - [Dấu `{}` trong `log.info(...)` / `log.warn(...)` là gì?](cong-nghe/logging.md#dấu--trong-loginfo--logwarn-là-gì)
 - [Mỗi class đều phải tự khai báo logger. Có tạo một logger "common" rồi import vào được không?](cong-nghe/logging.md#mỗi-class-đều-phải-tự-khai-báo-logger-có-tạo-một-logger-common-rồi-import-vào-được-không)
+- [Truyền tên class vào hàm log chung rồi nối vào câu log được không?](cong-nghe/logging.md#truyền-tên-class-vào-hàm-log-chung-rồi-nối-vào-câu-log-được-không)
+
+**Lombok**
+
+- [Dùng `@Getter` `@Setter` thay cho getter, setter viết tay thì lợi và hại gì?](cong-nghe/lombok.md#dùng-getter-setter-thay-cho-getter-setter-viết-tay-thì-lợi-và-hại-gì)
 
 **Đọc bài học và tự tra cứu**
 
@@ -93,6 +104,15 @@ Mọi câu hỏi đã hỏi trong lúc học, xếp theo tài liệu chứa câu
 **Java: toán tử**
 
 - [`return a() && b() && c();` hoạt động thế nào? (toán tử `&&` và cơ chế "đoản mạch")](kien-thuc/java-toan-tu.md#return-a--b--c-hoạt-động-thế-nào-toán-tử--và-cơ-chế-đoản-mạch)
+
+**Java: annotation**
+
+- [Những thứ bắt đầu bằng dấu `@` (như `@Service`, `@Getter`) gọi là gì?](kien-thuc/java-annotation.md#những-thứ-bắt-đầu-bằng-dấu--như-service-getter-gọi-là-gì)
+- [Có tài liệu nào quy định mỗi annotation làm gì, của thư viện nào không?](kien-thuc/java-annotation.md#có-tài-liệu-nào-quy-định-mỗi-annotation-làm-gì-của-thư-viện-nào-không)
+
+**Java: `import`**
+
+- [Import thừa (import mà không dùng) có làm hệ thống chạy chậm đi không?](kien-thuc/java-import.md#import-thừa-import-mà-không-dùng-có-làm-hệ-thống-chạy-chậm-đi-không)
 
 ---
 

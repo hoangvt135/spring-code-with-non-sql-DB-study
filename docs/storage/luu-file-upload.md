@@ -1,6 +1,6 @@
 # Lưu file upload (FileStorageService)
 
-> **Module:** `storage` (+ `config/WebConfig`) · **Bài học nguồn:** [bài 15](../study/archived/15-anh-va-mo-ta-san-pham.md), [bài 16 Bước 2](../study/archived/16-luot-xem-top-san-pham-redis.md#bước-2--mỗi-module-một-file-properties-đọc-qua-package-common), [bài 17](../study/17-lombok-slf4j-getter-setter.md) · **Cập nhật:** 2026-12-21
+> **Module:** `storage` (+ `config/WebConfig`) · **Bài học nguồn:** [bài 15](../study/archived/15-anh-va-mo-ta-san-pham.md), [bài 16 Bước 2](../study/archived/16-luot-xem-top-san-pham-redis.md#bước-2--mỗi-module-một-file-properties-đọc-qua-package-common), [bài 17](../study/archived/17-lombok-slf4j-getter-setter.md) · **Cập nhật:** 2026-12-23
 > **Trạng thái code:** ✅ Hoàn thành (bài 15 Bước 11 phần Docker làm ngày 2026-12-21) — theo code thật ngày 2026-12-21
 
 ## Chức năng này làm gì
@@ -111,4 +111,4 @@ File > 5MB (hoặc cả form > 6MB) → Tomcat từ chối trước khi tới co
 |---|---|
 | [15](../study/archived/15-anh-va-mo-ta-san-pham.md) | Tạo `FileStorageService`, `WebConfig`; mở quyền `/uploads/**`; giới hạn multipart 5MB/6MB; `uploads/` vào `.gitignore`; `uploads` vào `.dockerignore` và volume `uploads_data` vào `docker-compose.yml` (Bước 11, ngày 2026-12-21) |
 | [16](../study/archived/16-luot-xem-top-san-pham-redis.md#bước-2--mỗi-module-một-file-properties-đọc-qua-package-common) | Bỏ `@Value`, đọc `app.upload.dir` qua `AppConfig` từ `config/upload.properties` |
-| [17](../study/17-lombok-slf4j-getter-setter.md) | ⬜ Chưa làm. `FileStorageService` dùng `@Slf4j` thay dòng khai báo `Logger`. Bài tập 1: thay `getRoot()` viết tay bằng `@Getter` trên trường `root` |
+| [17](../study/archived/17-lombok-slf4j-getter-setter.md) | ✅ Bước 2 (2026-12-23, chưa commit). `FileStorageService` dùng `@Slf4j` thay dòng khai báo `Logger`. Không đổi logic. ⬜ Bài tập 1 (chưa làm): thay `getRoot()` viết tay bằng `@Getter` trên trường `root` |

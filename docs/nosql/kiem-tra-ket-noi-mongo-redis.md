@@ -1,6 +1,6 @@
 # Kiểm tra kết nối MongoDB và Redis (NoSqlConnectionCheck)
 
-> **Module:** `nosql` · **Bài học nguồn:** [bài 14](../study/archived/14-moi-truong-mongodb-redis.md), [bài 16 Bước 1](../study/archived/16-luot-xem-top-san-pham-redis.md#bước-1--applicationyml-timeout-cho-redis) (timeout Redis), [bài 16.5](../study/archived/16.5-nang-cap-spring-boot-4.md), [bài 17](../study/17-lombok-slf4j-getter-setter.md) · **Cập nhật:** 2026-12-21
+> **Module:** `nosql` · **Bài học nguồn:** [bài 14](../study/archived/14-moi-truong-mongodb-redis.md), [bài 16 Bước 1](../study/archived/16-luot-xem-top-san-pham-redis.md#bước-1--applicationyml-timeout-cho-redis) (timeout Redis), [bài 16.5](../study/archived/16.5-nang-cap-spring-boot-4.md), [bài 17](../study/archived/17-lombok-slf4j-getter-setter.md) · **Cập nhật:** 2026-12-23
 > **Trạng thái code:** ✅ Hoàn thành ở cả chế độ dev và chế độ thường (bài 14 Bước 2 làm ngày 2026-12-21) — theo code thật ngày 2026-12-21
 
 ## Chức năng này làm gì
@@ -102,4 +102,4 @@ Chạy app ngay trên máy (không Docker): `DB_PORT=3313 MONGO_PORT=27018 REDIS
 | [14](../study/archived/14-moi-truong-mongodb-redis.md) | Thêm `mongo`, `redis` vào `docker-compose.dev.yml`, và Bước 2 (làm ngày 2026-12-21) vào `docker-compose.yml`; 2 starter; cấu hình kết nối + health; tạo `NoSqlConnectionCheck` |
 | [16 Bước 1](../study/archived/16-luot-xem-top-san-pham-redis.md#bước-1--applicationyml-timeout-cho-redis) | Thêm `timeout: 2s`, `connect-timeout: 2s` cho Redis |
 | [16.5](../study/archived/16.5-nang-cap-spring-boot-4.md) | Spring Boot 4: `spring.data.mongodb.uri` → `spring.mongodb.uri` (tên cũ bị bỏ qua → kết nối nhầm `localhost:27017`). Redis giữ `spring.data.redis.*` |
-| [17](../study/17-lombok-slf4j-getter-setter.md) | ⬜ Chưa làm. `NoSqlConnectionCheck` dùng `@Slf4j` thay dòng khai báo `Logger` |
+| [17](../study/archived/17-lombok-slf4j-getter-setter.md) | ✅ Bước 2 (2026-12-23, chưa commit). `NoSqlConnectionCheck` dùng `@Slf4j` thay dòng khai báo `Logger`. Không đổi logic |

@@ -1,6 +1,6 @@
 # Lượt xem sản phẩm, Top xem nhiều và "Bạn vừa xem"
 
-> **Module:** `product` (code ở package `stats`) · **Bài học nguồn:** [bài 16](../study/archived/16-luot-xem-top-san-pham-redis.md), [bài 16.5](../study/archived/16.5-nang-cap-spring-boot-4.md), [bài 17](../study/17-lombok-slf4j-getter-setter.md) · **Cập nhật:** 2026-12-21
+> **Module:** `product` (code ở package `stats`) · **Bài học nguồn:** [bài 16](../study/archived/16-luot-xem-top-san-pham-redis.md), [bài 16.5](../study/archived/16.5-nang-cap-spring-boot-4.md), [bài 17](../study/archived/17-lombok-slf4j-getter-setter.md) · **Cập nhật:** 2026-12-23
 > **Trạng thái code:** ✅ Hoàn thành — theo code thật ngày 2026-12-21: code của Bước 1–8 đã có đủ, người học báo đã xong bài 16 (2026-11-10). Chế độ thường có Redis từ ngày 2026-12-21 (bài 14 Bước 2)
 
 ## Chức năng này làm gì
@@ -144,4 +144,4 @@ File `src/main/resources/config/stats.properties`, đọc **một lần** trong 
 | [14](../study/archived/14-moi-truong-mongodb-redis.md) | Thêm service `redis` vào `docker-compose.dev.yml`, `spring-boot-starter-data-redis`, cấu hình `spring.data.redis` |
 | [16](../study/archived/16-luot-xem-top-san-pham-redis.md) | Tạo chức năng: timeout Redis (Bước 1), `config/stats.properties` + `AppConfig` (Bước 2), `ProductStatsService` (Bước 3), `topViewed` / `recentlyViewed` / dọn Redis khi xoá (Bước 4), `detail()` (Bước 5), `detail.html` (Bước 6), khung Top + cột Lượt xem (Bước 7), CSS (Bước 8) |
 | [16.5](../study/archived/16.5-nang-cap-spring-boot-4.md) | `detail()` đưa thêm `imageUrl` (ảnh lớn) và `imageUrls` (ảnh "Bạn vừa xem") vào model; `detail.html` không gọi `@productService` nữa. Code Redis không đổi |
-| [17](../study/17-lombok-slf4j-getter-setter.md) | ⬜ Chưa làm. `ProductStatsService` dùng `@Slf4j` thay dòng khai báo `Logger`. Không đổi logic |
+| [17](../study/archived/17-lombok-slf4j-getter-setter.md) | ✅ Bước 2 (2026-12-23, chưa commit). `ProductStatsService` dùng `@Slf4j` thay dòng khai báo `Logger`, đã xoá 2 dòng import `org.slf4j`. Không đổi logic |
